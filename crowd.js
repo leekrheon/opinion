@@ -14,7 +14,7 @@
   let loading=null;
   const loadThree=()=>window.THREE?Promise.resolve():(loading||(loading=new Promise((res,rej)=>{const s=document.createElement('script');s.src=THREE_URL;s.onload=res;s.onerror=rej;document.head.appendChild(s);})));
 
-  const CAP=120,PLAY_SEC=45,MAX_BIG=5,MAX_REPLY=3;
+  const CAP=120,PLAY_SEC=45,MAX_BIG=3,MAX_REPLY=3;
   const COL={base:0x6e7178,neu:0xa3a6ad,pos2:0x1747b8,pos1:0x3d68cc,neg2:0xb4161d,neg1:0xc94a50};
   const K={Positive:'pos',Negative:'neg',Neutral:'neu'};
   const DOOR={x:12.6,z:-1.2,ry:-Math.PI/2+.35},X0=-11.5,X1=9.5;
@@ -243,7 +243,8 @@
     b.innerHTML=`<div class="cb-in">${inner}<i class="cb-tail"></i></div>`;
     if(p.sent)b.dataset.s=p.sent;
     st.bubbles.appendChild(b);
-    const o={p,el:b,born:st.t,life:kind==='big'?3+lv*.6:1.5,big:kind==='big'};p.talkUntil=st.t+o.life;
+    const shown=(b.textContent||'').length;
+    const o={p,el:b,born:st.t,life:kind==='big'?Math.max(3.2,1.6+shown/7):1.5,big:kind==='big'}; // 읽는 속도 약 7자/초 기준p.talkUntil=st.t+o.life;
     st.bub.push(o);p.lastTalk=st.t;
     requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.add('on')));
     if(kind==='big'||p.strength>=2)contagion(p);
@@ -254,10 +255,10 @@
   }
   function project(p,out){out.copy(p.g.position);out.y=1.95*p.size*st.cs+p.g.position.y;out.project(st.cam);return [(out.x*.5+.5)*st.W,(-out.y*.5+.5)*st.H];}
   /* 큰 말풍선은 화면 위 사각형이 다른 큰 말풍선과 겹치지 않을 때만 */
-  function estRect(p){const [x,y]=project(p,st.tmp);const lv=Math.min(3,Math.floor(Math.log10(1+p.tr.likes)));const w=[155,180,210,235][lv],h=lv>1?64:52;return {l:x-w/2,r:x+w/2,t:y-h-12,b:y};}
+  function estRect(p){const [x,y]=project(p,st.tmp);const lv=Math.min(3,Math.floor(Math.log10(1+p.tr.likes)));const w=[145,165,190,215][lv],h=lv>1?60:50;return {l:x-w/2,r:x+w/2,t:y-h-12,b:y};}
   function overlaps(r){
     for(const b of st.bub){if(!b.big)continue;const e=b.el.getBoundingClientRect(),s=st.el.getBoundingClientRect();
-      const q={l:e.left-s.left-8,r:e.right-s.left+8,t:e.top-s.top-8,b:e.bottom-s.top+8};
+      const q={l:e.left-s.left-18,r:e.right-s.left+18,t:e.top-s.top-14,b:e.bottom-s.top+14};
       if(r.l<q.r&&r.r>q.l&&r.t<q.b&&r.b>q.t)return true;}
     return false;
   }
@@ -398,7 +399,7 @@
        p.armL.rotation.z+=(zL-p.armL.rotation.z)*L;p.armR.rotation.z+=(zR-p.armR.rotation.z)*L;}
       if(p.target)p.mat.color.lerp(p.target,Math.min(1,dt*3.5));
     }
-    if(st.people.length>3&&st.t-st.lastChat>.22&&!st.paused){st.lastChat=st.t;speak();}
+    if(st.people.length>3&&st.t-st.lastChat>.9&&!st.paused){st.lastChat=st.t;speak();}
     const W=st.W,Hh=st.H;
     st.bub=st.bub.filter(b=>{
       if(st.t-b.born>b.life||!b.p.g.parent){b.el.classList.remove('on');b.el.classList.add('off');setTimeout(()=>b.el.remove(),500);return false;}
@@ -414,7 +415,7 @@
     {const live=st.bub.filter(b=>b.el.classList.contains('on')&&st.t-b.born>.15&&!b.el.classList.contains('cb-pin')).map(b=>{const r=b.el.firstChild.getBoundingClientRect();return {b,r};});
      live.sort((x,y)=>(y.b.big-x.b.big)||(x.b.born-y.b.born));
      for(let i=0;i<live.length;i++)for(let j=0;j<i;j++){const A=live[i].r,B=live[j].r;
-       if(A.left<B.right+6&&A.right>B.left-6&&A.top<B.bottom+6&&A.bottom>B.top-6){live[i].b.life=Math.min(live[i].b.life,st.t-live[i].b.born);break;}}}
+       if(A.left<B.right+6&&A.right>B.left-6&&A.top<B.bottom+6&&A.bottom>B.top-6){const bb=live[i].b;if(st.t-bb.born>bb.life*.6)bb.life=Math.min(bb.life,st.t-bb.born);break;}}}
     if(st.t-(st.lastHud||0)>.1){st.lastHud=st.t;updateHud();}
     renderer.render(st.scene,cam);
     st.raf=requestAnimationFrame(loop);
