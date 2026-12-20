@@ -252,7 +252,7 @@
     return false;
   }
   function tryBig(p,force){
-    if(p.tr.t.length<4||p.tr.emojiOnly)return false;
+    if(!p.tr.t)return false;
     if(st.bub.filter(b=>b.big).length>=MAX_BIG&&!force)return false;
     if(overlaps(estRect(p)))return false;
     bubble(p,'big');return true;
@@ -264,10 +264,7 @@
     let r=Math.random()*w.reduce((a,b)=>a+b,0),p=ready[0];
     for(let i=0;i<ready.length;i++){r-=w[i];if(r<=0){p=ready[i];break;}}
     const tr=p.tr;
-    if(tr.emojiOnly){bubble(p,'emoji');return;}
-    if(tryBig(p))return;
-    // 실제 내용을 말할 자리가 없을 때만 가끔 짧은 반응(질문·웃음·하트), 의미 없는 '···'는 드물게
-    if(tr.question)bubble(p,'q');else if(tr.laugh)bubble(p,'laugh');else if(tr.love)bubble(p,'heart');
+    tryBig(p); // 실제 댓글 문장만 말한다(자리가 없으면 이번엔 쉰다)
   }
 
   /* ── 시계·재생 컨트롤 ── */
