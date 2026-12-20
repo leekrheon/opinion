@@ -454,8 +454,15 @@
        if(p.walkAmp>.01){lA=Math.sin(p.walkPh)*p.walkAmp;lB=-lA;aL=-lA*.7;aR=lA*.7;}
        const speaking=st.t<(p.talkUntil||0);
        if(!speaking&&p.huddling&&st.t<p.huddleUntil)p.head.rotation.x=Math.sin(st.t*2.2+p.phase)*.08; // 듣는 사람 끄덕임
-       if(speaking){const k=st.t-p.lastTalk;aR=-1.75+Math.sin(st.t*5.5+p.phase)*.22;zR=-.25-Math.sin(st.t*3.1)*.12;if(p.strength>=2)aL=-.6+Math.sin(st.t*4)*.15;}
-       if(reacting){if(p.react==='cheer'){aL=aR=-2.7;zL=.35;zR=-.35;}else if(p.react==='recoil'){aL=aR=-.9;}else if(p.react==='stomp'){zL=.3;zR=-.3;aL=aR=.15;}}
+       if(speaking){ // 팔 동작은 댓글 내용에 근거: 기본은 작은 손짓
+         const t=p.tr.t,sw=Math.sin(st.t*4.5+p.phase);
+         const praise=/최고|사랑|응원|대박|감사|고마|레전드|미쳤|좋아/.test(t),complain=/왜|별로|실망|짜증|화나|어이없|아쉽|이해가 안|최악/.test(t);
+         if(p.tr.ts){aR=-1.45;zR=-.05;}                                   // 영상 시점(▶) 언급 → 앞을 가리킴
+         else if(p.tr.question){aR=-1.05+sw*.06;zR=-.2;}                 // 질문 → 한 손을 들어 물음
+         else if(p.sent==='pos'&&p.strength>=2&&praise){aL=aR=-1.35+sw*.1;zL=.25;zR=-.25;} // 강한 칭찬 → 두 팔 들어 환호
+         else if(p.sent==='neg'&&p.strength>=2&&complain){aL=aR=-.35;zL=.45;zR=-.45;}      // 강한 불만 → 팔 벌려 어이없음
+         else{aR=-.38+sw*.12;zR=-.12;}}                                     // 그 외 → 가벼운 손짓
+       if(reacting&&!speaking){if(p.react==='cheer'){aR=-.7;zR=-.15;}else if(p.react==='recoil'){aL=aR=-.45;}else if(p.react==='stomp'){zL=.25;zR=-.25;}}
        p.legL.rotation.x+=(lA-p.legL.rotation.x)*L;p.legR.rotation.x+=(lB-p.legR.rotation.x)*L;
        p.armL.rotation.x+=(aL-p.armL.rotation.x)*L;p.armR.rotation.x+=(aR-p.armR.rotation.x)*L;
        p.armL.rotation.z+=(zL-p.armL.rotation.z)*L;p.armR.rotation.z+=(zR-p.armR.rotation.z)*L;}
