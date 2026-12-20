@@ -30,7 +30,8 @@ P=긍정(칭찬,응원,공감,감사,호감) N=부정(비판,비난,조롱,분�
 반어·비꼼은 겉말이 칭찬이어도 N. 예) "참 대단하시네요 ㅋㅋ 그 머리로"=N, "잘~한다 ㅋ"=N, "역시 믿고 거릅니다"=N, "와 진짜 대단하다 이걸 돈 받고 하네"=N
 긴 댓글은 전체 맥락과 마지막 결론을 기준으로 판단. 칭찬 후 비판으로 끝나면 N, 비판 후 응원으로 끝나면 P.
 "ㅋㅋ"는 단독으로는 감정 근거가 아니며 문맥을 따른다.
-출력 형식: 번호와 글자만, 공백으로 구분. 예) 1P 2N 3U
+긍정/부정에는 강도를 붙인다: 2=강함(열광, 극찬, 격한 분노, 욕설, 강한 조롱), 1=약함(가벼운 호감·아쉬움·담담한 비판). 중립 U에는 강도 없음.
+출력 형식: 번호+글자+강도, 공백으로 구분. 예) 1P2 2N1 3U 4N2
 설명·다른 글자 금지.`;
 
 export default async function handler(req, res) {
@@ -70,7 +71,7 @@ export default async function handler(req, res) {
         model: process.env.OPENROUTER_MODEL || 'google/gemini-3.1-flash-lite',
         temperature: 0,
         reasoning: { enabled: false },   // 사고 토큰 끄기 → 비용·속도 절감
-        max_tokens: items.length * 5 + 20,
+        max_tokens: items.length * 6 + 20,
         messages: [
           { role: 'system', content: SYSTEM },
           { role: 'user', content: lines },
@@ -85,11 +86,13 @@ export default async function handler(req, res) {
 
     const out = d.choices?.[0]?.message?.content || '';
     const labels = new Array(items.length).fill(null);
-    for (const m of out.matchAll(/(\d+)\s*[.:)\-]?\s*([PNU])/gi)) {
+    const strength = new Array(items.length).fill(0);
+    for (const m of out.matchAll(/(\d+)\s*[.:)\-]?\s*([PNU])([12])?/gi)) {
+      { const i2 = parseInt(m[1], 10) - 1; if (i2 >= 0 && i2 < items.length) strength[i2] = m[3] ? +m[3] : (m[2].toUpperCase() === 'U' ? 0 : 1); }
       const idx = parseInt(m[1], 10) - 1;
       if (idx >= 0 && idx < items.length) labels[idx] = m[2].toUpperCase();
     }
-    return res.status(200).json({ labels, usage: d.usage || null });
+    return res.status(200).json({ labels, strength, usage: d.usage || null });
   } catch (e) {
     console.error('[/api/sentiment] error:', e.message);
     return res.status(500).json({ error: '서버 오류가 발생했습니다.' });
