@@ -17,7 +17,8 @@
   const CAP=120,PLAY_SEC=45,MAX_BIG=5,MAX_REPLY=3;
   const COL={base:0x6e7178,neu:0xa3a6ad,pos2:0x1747b8,pos1:0x3d68cc,neg2:0xb4161d,neg1:0xc94a50};
   const K={Positive:'pos',Negative:'neg',Neutral:'neu'};
-  const DOOR={x:12.6,z:-1.2},X0=-11.5,X1=9.5;
+  const DOOR={x:12.6,z:-1.2,ry:-Math.PI/2+.35},X0=-11.5,X1=9.5;
+  const DN={x:Math.sin(DOOR.ry),z:Math.cos(DOOR.ry)}; // 문 앞쪽(방 안쪽) 방향
   const lin=h=>new window.THREE.Color(h).convertSRGBToLinear();
   let st=null;
 
@@ -68,7 +69,7 @@
     const geo={body:new T.LatheGeometry(prof,40),head:new T.SphereGeometry(.25,32,24)};
     const frameMat=new T.MeshStandardMaterial({color:0x2a2c31,roughness:.55,metalness:.15});
     const doorMat=new T.MeshStandardMaterial({color:0x33353b,roughness:.45,metalness:.1});
-    const door=new T.Group();door.position.set(DOOR.x,0,DOOR.z);door.rotation.y=-Math.PI/2+.35;
+    const door=new T.Group();door.position.set(DOOR.x,0,DOOR.z);door.rotation.y=DOOR.ry;
     const fw=1.5,fh=2.9,ft=.16;
     const postL=new T.Mesh(new T.BoxGeometry(ft,fh,ft*1.6),frameMat);postL.position.set(-fw/2,fh/2,0);
     const postR=postL.clone();postR.position.x=fw/2;
@@ -110,15 +111,15 @@
     const parent=opt.parent||null;
     const rank=st.timeRank(tr.time);
     const viaDoor=!opt.instant&&(opt.viaDoor!=null?opt.viaDoor:rank>=.5);
-    if(opt.instant){const x=parent?parent.g.position.x+.9:X0+rank*(X1-X0);const tp=topicOf(tr);const k=st.topics?st.topics.length:1;g.position.set(x,0,parent?parent.g.position.z+.5:(tp==null?0:-6+(tp+.5)*(12/Math.max(1,k))));}
-    else if(viaDoor){g.position.set(DOOR.x+.9,0,DOOR.z-.6);st.door.until=st.t+1.4;}
-    else{const tp=topicOf(tr);const k=st.topics?st.topics.length:1;g.position.set(-19,0,tp==null?0:-6+(tp+.5)*(12/Math.max(1,k)));}
+    if(opt.instant){const x=parent?parent.g.position.x+.9:X0+rank*(X1-X0);const tp=topicOf(tr);const k=st.topics?st.topics.length:1;g.position.set(x,0,parent?parent.g.position.z+.5:(Math.random()-.5)*11);}
+    else if(viaDoor){g.position.set(DOOR.x-DN.x*.05,0,DOOR.z-DN.z*.05);st.door.until=st.t+1.6;}
+    else g.position.set(-19,0,(Math.random()-.5)*10);
     g.scale.setScalar(viaDoor||opt.instant?1:.001);
     scene.add(g);
     const size=(parent?.85:.95)+Math.min(.4,Math.log10(1+tr.likes)*.12);
     const p={g,mat,head,body,c,tr,size,rank,parent,kids:[],topic:topicOf(tr),phase:Math.random()*6.28,born:st.t,
       vx:0,vz:0,sent:null,strength:0,lastTalk:-9,react:null,reactUntil:0,reactSrc:null,viaDoor,run:!opt.instant&&rank>.92&&!parent,
-      infl:Math.log10(1+tr.likes)};
+      infl:Math.log10(1+tr.likes),rz:(Math.random()-.5)*11};
     if(parent)parent.kids.push(p);
     if(st.sentMap)paint(p,true);
     st.people.push(p);return p;
@@ -144,7 +145,7 @@
   const RX0=-13,RX1=12,RZ0=-6.8,RZ1=6.2;
   function pctRank(t){const A=st.sortedT;if(!A||!A.length)return st.timeRank(t);let lo=0,hi=A.length;while(lo<hi){const m=(lo+hi)>>1;if(A[m]<t)lo=m+1;else hi=m;}return lo/Math.max(1,A.length-1);}
   /* 산책 기준점: 가로 = 댓글 순서(시간순 백분위 → 방 전체를 고르게 씀), 깊이 = 주제 */
-  function homeOf(a){const k=st.topics?st.topics.length:1;return {x:X0+Math.min(1,pctRank(a.tr.time))*(X1-X0),z:a.topic==null?0:-5.5+(a.topic+.5)*(11/Math.max(1,k))};}
+  function homeOf(a){const k=st.topics?st.topics.length:1;return {x:X0+Math.min(1,pctRank(a.tr.time))*(X1-X0),z:a.rz};}
   function choose(a){
     let best=null,bs=-1e9;const h=homeOf(a);
     for(const b of st.people){
@@ -174,7 +175,7 @@
     for(const a of P){
       if(st.t-(a.lastThink||0)>.5){a.lastThink=st.t;think(a);}
       let fx=0,fz=0;const ax=a.g.position.x,az=a.g.position.z;
-      if(a.viaDoor&&st.t-a.born<.9){fx=(DOOR.x-1.8-ax)*3;fz=(DOOR.z+.4-az)*3;}
+      if(a.viaDoor&&st.t-a.born<1.1){fx=(DOOR.x+DN.x*2-ax)*3;fz=(DOOR.z+DN.z*2-az)*3;}
       else if(a.goal&&a.goal.g.parent){
         const dx=a.goal.g.position.x-ax,dz=a.goal.g.position.z-az,d=Math.hypot(dx,dz)||1;
         const want=(a.parent?.95:1.15)*st.cs;
@@ -182,7 +183,7 @@
         if(a.state==='approach'&&d<want+.3){a.state='talk';a.until=st.t+4+Math.min(5,(a.infl+a.goal.infl)*1.3);
           if(a.goal.state!=='talk'||!a.goal.goal){a.goal.goal=a;a.goal.state='talk';a.goal.until=a.until;}}
       }
-      if(!a.parent&&!(a.viaDoor&&st.t-a.born<.9)){const h=homeOf(a);fx+=(h.x-ax)*.12;fz+=(h.z-az)*.06;}
+      if(!a.parent&&!(a.viaDoor&&st.t-a.born<1.1)){const h=homeOf(a);fx+=(h.x-ax)*.12;fz+=(h.z-az)*.06;}
       if(a.state!=='talk'&&a.state!=='approach'&&a.wp){const dx=a.wp.x-ax,dz=a.wp.z-az,d=Math.hypot(dx,dz);if(d>.4){fx+=dx/d*1.2;fz+=dz/d*1.2;}}
       for(const b of P){if(b===a)continue;const dx=b.g.position.x-ax,dz=b.g.position.z-az,d2=dx*dx+dz*dz;const minD=.68*(a.size+b.size)*st.cs;
         if(d2<minD*minD){const d=Math.sqrt(d2)||.01;const k=(minD-d)*10;fx-=dx/d*k;fz-=dz/d*k;}}
@@ -342,7 +343,7 @@
     if(!st.paused){simulate(dt,walkMul);}
 
     for(const p of st.people){
-      p.g.scale.setScalar((p.viaDoor||p.parent?1:Math.min(1,(st.t-p.born)*2.2))*p.size*st.cs);
+      p.g.scale.setScalar((p.parent?1:p.viaDoor?Math.min(1,.4+(st.t-p.born)*1.2):Math.min(1,(st.t-p.born)*2.2))*p.size*st.cs);
       const moving=p.speed>.25;
       // 바라보기: 반응 중이면 반응 대상(물러설 땐 반대), 답글이면 원댓글, 이동 중이면 진행 방향, 아니면 가까운 영향력자
       let tx=null,tz=null;
@@ -391,7 +392,7 @@
       return true;
     });
     // 말풍선끼리 겹치면 나중에 뜬 쪽을 일찍 내린다(큰 말풍선 우선)
-    {const live=st.bub.filter(b=>b.el.classList.contains('on')&&st.t-b.born>.15).map(b=>{const r=b.el.firstChild.getBoundingClientRect();return {b,r};});
+    {const live=st.bub.filter(b=>b.el.classList.contains('on')&&st.t-b.born>.15&&!b.el.classList.contains('cb-pin')).map(b=>{const r=b.el.firstChild.getBoundingClientRect();return {b,r};});
      live.sort((x,y)=>(y.b.big-x.b.big)||(x.b.born-y.b.born));
      for(let i=0;i<live.length;i++)for(let j=0;j<i;j++){const A=live[i].r,B=live[j].r;
        if(A.left<B.right+6&&A.right>B.left-6&&A.top<B.bottom+6&&A.bottom>B.top-6){live[i].b.life=Math.min(live[i].b.life,st.t-live[i].b.born);break;}}}
@@ -410,7 +411,22 @@
       Object.assign(s,{people:[],bub:[],queue:[],seen:new Set(),fedAll:[],t:0,lastSpawn:0,lastChat:0,tmin:Infinity,tmax:-Infinity,mode:'gather',speed:1,paused:false,prog:0,
         tmp:new s.T.Vector3(),cs:1});
       s.timeRank=t=>s.tmax>s.tmin&&t?Math.max(0,Math.min(1,(t-s.tmin)/(s.tmax-s.tmin))):.5;
-      st=s;buildHud();st.onR=resize;window.addEventListener('resize',st.onR);
+      st=s;buildHud();
+      // 인물 클릭 → 그 사람의 실제 댓글 말풍선
+      const ray=new s.T.Raycaster(),ndc=new s.T.Vector2();
+      s.renderer.domElement.addEventListener('pointerdown',e=>{
+        if(!st)return;const r=st.renderer.domElement.getBoundingClientRect();
+        ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,st.cam);
+        const hit=ray.intersectObjects(st.people.flatMap(p=>[p.body,p.head]),false)[0];if(!hit)return;
+        const p=st.people.find(q=>q.body===hit.object||q.head===hit.object);if(!p)return;
+        st.bub.forEach(b=>{if(b.p===p)b.life=0;});
+        setTimeout(()=>{if(st&&p.g.parent){const o=bubble(p,'big');o.life=Math.max(o.life,5);o.el.classList.add('cb-pin');}},60);
+      });
+      s.renderer.domElement.addEventListener('pointermove',e=>{
+        if(!st)return;const r=st.renderer.domElement.getBoundingClientRect();
+        ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,st.cam);
+        st.renderer.domElement.style.cursor=ray.intersectObjects(st.people.flatMap(p=>[p.body,p.head]),false).length?'pointer':'';
+      });st.onR=resize;window.addEventListener('resize',st.onR);
       if(window.ResizeObserver){st.ro=new ResizeObserver(resize);st.ro.observe(el);}
       st.raf=requestAnimationFrame(loop);
     },
