@@ -4563,10 +4563,21 @@ async function aiSolution(vInfo,data){
   w.style.display='';b.innerHTML='<div class="sol-loading"><span class="ai-ins-tag loading">AI 솔루션 생성 중…</span><div class="sol-sk"></div><div class="sol-sk" style="width:70%"></div><div class="sol-sk" style="width:85%"></div></div>';
   const code={Positive:'P',Negative:'N',Neutral:'U'};
   const byLike=[...data].sort((a,b)=>(b.likes||0)-(a.likes||0));
-  /* 감정 진단용: 좋아요 상위 + 감성별 상위 + 무작위 표본(조용한 다수) */
-  const rnd=[...data].sort(()=>Math.random()-.5).slice(0,20);
-  const pick=[...byLike.slice(0,45),...byLike.filter(d=>d.sentiment==='Negative').slice(0,20),...byLike.filter(d=>d.sentiment==='Positive').slice(0,15),...rnd];
-  const samples=[...new Set(pick)].slice(0,100).map(d=>({t:d.text,s:code[d.sentiment]||'U',l:d.likes||0}));
+  /* 표본 설계: 모집단 N에서 Cochran 공식+유한모집단 보정(신뢰수준 95%, 허용오차 ±3%, p=.5), 최대 1000개.
+     감성(긍/부/중) 비율대로 층화 추출하고, 각 층에서 좋아요 상위 30%는 확정 포함(여론 주도 댓글), 나머지는 무작위. */
+  const N=data.length,n0=1.96*1.96*.25/(.03*.03);
+  const nT=Math.min(1000,N,Math.ceil(n0/(1+(n0-1)/N)));
+  const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  let samplePick=[];
+  ['Negative','Positive','Neutral'].forEach(k=>{
+    const st=data.filter(d=>d.sentiment===k);if(!st.length)return;
+    const q=Math.round(nT*st.length/N);const top=[...st].sort((a,b)=>(b.likes||0)-(a.likes||0));
+    const fixed=top.slice(0,Math.ceil(q*.3));const rest=shuffle(top.slice(fixed.length)).slice(0,q-fixed.length);
+    samplePick.push(...fixed,...rest);
+  });
+  samplePick.sort((a,b)=>(b.likes||0)-(a.likes||0));
+  const samples=samplePick.slice(0,1000).map(d=>({t:d.text,s:code[d.sentiment]||'U',l:d.likes||0}));
+  window._solSampleInfo={n:samples.length,N};
   const keywords=[...document.querySelectorAll('#sumChips .kchip')].map(e=>e.textContent);
   const stats={total:data.length,pos:data.filter(d=>d.sentiment==='Positive').length,neg:data.filter(d=>d.sentiment==='Negative').length,neu:data.filter(d=>d.sentiment==='Neutral').length};
   try{
@@ -4582,7 +4593,7 @@ async function aiSolution(vInfo,data){
       <div class="sol-label">댓글 응답 예시</div>
       <div class="sol-replies">${A(x.replies).map(r=>`<div class="sol-reply"><div class="sol-target">${esc(r.target||'')}</div><div class="sol-bubble"><span>${esc(r.text||'')}</span><button class="sol-copy" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent);this.textContent='복사됨';setTimeout(()=>this.textContent='복사',1200)">복사</button></div><div class="sol-why">${esc(r.why||'')}${r.ref?` · <span class="sol-ref-in">${esc(r.ref)}</span>`:''}</div></div>`).join('')}</div>
       ${A(x.avoid).length?`<div class="sol-label">피해야 할 대응</div><div class="sol-avoid">${A(x.avoid).map(v=>`<div class="sol-av"><span class="sol-x">✕</span><div><b>${esc(v.what||'')}</b><span>${esc(v.why||'')}</span></div></div>`).join('')}</div>`:''}
-      <div class="sol-foot">AI가 연구 원칙을 이번 댓글에 적용한 제안입니다. 실제 대응 전 사실관계를 꼭 확인하세요.</div>`;
+      <div class="sol-foot">표본 ${(window._solSampleInfo?.n||0).toLocaleString()}개 / 전체 ${(window._solSampleInfo?.N||0).toLocaleString()}개 댓글 (신뢰수준 95%, 허용오차 ±3%, 감성 비율 층화 추출) · AI가 연구 원칙을 이번 댓글에 적용한 제안입니다. 실제 대응 전 사실관계를 꼭 확인하세요.</div>`;
   }catch(e){b.innerHTML='<div class="sol-foot">솔루션을 불러오지 못했어요. 잠시 후 다시 분석해 주세요.</div>';}
 }
 

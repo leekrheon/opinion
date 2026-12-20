@@ -76,14 +76,14 @@ export default async function handler(req, res) {
 
   const S = { P: '긍정', N: '부정', U: '중립' };
   const n = v => Math.max(0, parseInt(v) || 0);
-  const lines = samples.slice(0, 100).map((c, i) =>
-    `${i + 1}. [${S[c.s] || '중립'}·좋아요 ${n(c.l)}] ${String(c.t ?? '').replace(/\s+/g, ' ').trim().slice(0, 300)}`).join('\n');
+  const lines = samples.slice(0, 1000).map((c, i) =>
+    `${i + 1}. [${S[c.s] || '중립'}·좋아요 ${n(c.l)}] ${String(c.t ?? '').replace(/\s+/g, ' ').trim().slice(0, 200)}`).join('\n');
   const user = `영상 제목: ${String(title || '').slice(0, 150)}
 채널: ${String(channel || '').slice(0, 80)}
 분석 댓글 ${n(stats.total)}개 · 긍정 ${n(stats.pos)} · 부정 ${n(stats.neg)} · 중립 ${n(stats.neu)}
 자주 나온 키워드: ${(Array.isArray(keywords) ? keywords : []).slice(0, 10).join(', ')}
 
-좋아요 상위 대표 댓글:
+층화 표본 댓글(좋아요순, 감성 비율은 전체와 같음):
 ${lines}`;
 
   try {
