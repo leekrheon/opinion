@@ -1944,6 +1944,26 @@ canvas{display:block}
 .ts-section+.ts-section{margin-top:16px !important}
 #tsInfo{background:transparent !important;border:none !important;padding:0 0 4px !important;font-size:13px !important;color:var(--t2) !important}
 #tsInfo span[style*="font-weight:900"]{font-weight:600 !important}
+#tsHotSpots{display:none !important}
+.ts-hint{font-size:12px;color:var(--t3);margin-top:10px}
+#tsBucketPanel{margin-top:16px;border:1px solid var(--line);border-radius:12px;overflow:hidden;background:rgba(255,255,255,.02);animation:dsFade .3s var(--ease) both}
+.tsbp-header{border-bottom:1px solid var(--line) !important;background:transparent !important}
+.tsbp-likes strong{color:var(--t1) !important}
+#tsKwPanel{max-height:0;opacity:0;overflow:hidden;transition:max-height .45s var(--ease),opacity .3s ease,margin .3s ease;border-radius:12px}
+#tsKwPanel.on{max-height:520px;opacity:1;margin-top:16px;border:1px solid var(--line);background:rgba(255,255,255,.02);padding:16px 18px}
+.tkp-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;margin-bottom:14px}
+.tkp-lbl{font-size:15px;font-weight:600;color:var(--t1);margin-right:10px}
+.tkp-sub{font-size:12px;color:var(--t3);font-variant-numeric:tabular-nums}
+.tkp-list{display:flex;flex-direction:column;gap:9px}
+.tkp-row{display:grid;grid-template-columns:18px 110px 1fr 54px;align-items:center;gap:12px;font-size:13px}
+.tkp-rank{color:var(--t3);font-variant-numeric:tabular-nums}
+.tkp-w{color:var(--t1);font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tkp-bar{height:6px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
+.tkp-bar i{display:block;height:100%;border-radius:99px;background:rgba(255,255,255,.55);transform-origin:left;animation:tkpGrow .6s var(--ease) both}
+@keyframes tkpGrow{from{transform:scaleX(0)}to{transform:scaleX(1)}}
+.tkp-n{color:var(--t2);text-align:right;font-variant-numeric:tabular-nums;font-size:12px}
+.tkp-more{margin-top:14px;height:32px;padding:0 14px;border-radius:9px;border:1px solid var(--line2);background:transparent;color:var(--t1);font:inherit;font-size:12px;font-weight:500;cursor:pointer;transition:background .2s var(--ease)}
+.tkp-more:hover{background:rgba(255,255,255,.06)}
 .ts-tip{position:fixed;z-index:9999;pointer-events:none;background:#232427;border:1px solid var(--line2);border-radius:9px;padding:9px 11px;font-size:12px;line-height:1.55;color:var(--t1);box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;transform:translateY(4px);transition:opacity .15s ease,transform .15s ease;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ts-tip.on{opacity:1;transform:none}
 .ts-tip b{font-weight:600}
@@ -2373,7 +2393,6 @@ canvas{display:block}
       <button class="sidebar-item locked" id="sidenav-sentiment" onclick="openSubPage('sentiment')">
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.4"/><path d="M5.5 9.5s1 1.5 2.5 1.5 2.5-1.5 2.5-1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="5.5" cy="6.5" r=".8" fill="currentColor"/><circle cx="10.5" cy="6.5" r=".8" fill="currentColor"/></svg>
         감정 분석
-        <span style="margin-left:auto;font-family:'Pretendard',-apple-system,sans-serif;font-size:9px;font-weight:800;letter-spacing:.8px;color:var(--black);background:var(--yellow);border-radius:4px;padding:2px 5px;line-height:1.2;flex-shrink:0">BETA</span>
       </button>
       <button class="sidebar-item locked" id="sidenav-export" onclick="openSubPage('export')">
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M8 2v8M5 7l3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 12v1a1 1 0 001 1h10a1 1 0 001-1v-1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
@@ -2681,6 +2700,9 @@ canvas{display:block}
         </div>
         <div id="tsInfo" style="font-size:13px;font-weight:700;color:var(--white);background:rgba(255,255,255,.04);border-radius:10px;padding:12px 18px;margin-bottom:18px;letter-spacing:.1px;line-height:1.6"></div>
         <div class="ts-chart-wrap"><canvas id="tsHourCanvas"></canvas></div>
+        <div class="ts-hint">막대를 클릭하면 해당 구간 댓글을 볼 수 있어요 · 깜빡이는 막대는 댓글이 급증한 인기 시점이에요</div>
+        <!-- 버킷 클릭 시 댓글 패널 -->
+        <div id="tsBucketPanel"></div>
       </div>
       <!-- 인기 시점 카드 -->
       <div class="ts-section fu" id="tsHotSpots" style="display:none;animation-delay:.06s;margin-top:24px"></div>
@@ -2697,16 +2719,16 @@ canvas{display:block}
           <button class="ts-fb" onclick="tsSentFilter('neu',this)">중립</button>
         </div>
         <div class="ts-chart-wrap"><canvas id="tsSentCanvas"></canvas></div>
+        <div class="ts-hint">그래프의 구간을 클릭하면 그 시간대 주요 키워드를 볼 수 있어요</div>
+        <div id="tsKwPanel"></div>
       </div>
-      <div class="ts-section fu" style="animation-delay:.14s;margin-top:24px">
+      <div class="ts-section fu" id="tsKwSection" style="display:none">
         <div class="sec-zone-title" style="margin-bottom:8px">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h2M6 5h2M9 6h2M3 11h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><rect x="1" y="1" width="14" height="14" rx="2" stroke="currentColor" stroke-width="1.4"/></svg>
           시간대별 주요 키워드
         </div>
         <div style="font-size:12px;color:var(--g5);margin-bottom:16px">각 시간 구간에서 가장 많이 등장한 단어 TOP 5 · 카드를 클릭하면 해당 구간 댓글을 볼 수 있어요</div>
         <div id="tsKeywords" class="ts-keywords-grid"></div>
-        <!-- 버킷 클릭 시 댓글 패널 -->
-        <div id="tsBucketPanel"></div>
       </div>
     </div>
 
@@ -4938,8 +4960,8 @@ function drawHourChart(labels,counts,sents){
   const n=counts.length,slot=cw/n,bw=Math.min(36,slot*0.5);
   const hot=new Set(detectHotBuckets(counts));
   const st=canvas._ds={hover:-1,p:0};
-  function frame(p,hover){
-    st.p=p;ctx.clearRect(0,0,W,H);
+  function frame(p,hover,pulse){
+    st.p=p;pulse=pulse||0;ctx.clearRect(0,0,W,H);
     ctx.font=DS_FONT(11);ctx.textAlign='right';
     for(let i=0;i<=4;i++){const y=PT+ch*(1-i/4);
       ctx.strokeStyle=i===0?DS_C.axis:DS_C.grid;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(PL,Math.round(y)+.5);ctx.lineTo(W-PR,Math.round(y)+.5);ctx.stroke();
@@ -4951,7 +4973,8 @@ function drawHourChart(labels,counts,sents){
       const dim=hover>=0&&hover!==i;
       if(hover===i){ctx.fillStyle='rgba(255,255,255,.04)';ctx.fillRect(PL+slot*i+2,PT,slot-4,ch);}
       ctx.globalAlpha=dim?.35:1;
-      if(hot.has(i)&&hover<0){ctx.fillStyle='rgba(255,255,255,.035)';if(ctx.roundRect){ctx.beginPath();ctx.roundRect(PL+slot*i+3,PT,slot-6,ch,8);ctx.fill();}}
+      if(hot.has(i)&&p>=1){ctx.fillStyle=`rgba(255,255,255,${(.025+.05*pulse).toFixed(3)})`;if(ctx.roundRect){ctx.beginPath();ctx.roundRect(PL+slot*i+3,PT,slot-6,ch,8);ctx.fill();}}
+      if(_activeTsBucket===i){ctx.fillStyle='rgba(255,255,255,.06)';if(ctx.roundRect){ctx.beginPath();ctx.roundRect(PL+slot*i+3,PT,slot-6,ch,8);ctx.fill();}}
       /* 세그먼트: 아래부터 긍정→중립→부정, 2px 미만 조각은 생략, 조각 사이 1.5px 간격 */
       const segs=[['pos',s.pos],['neu',s.neu],['neg',s.neg]].map(([k,v])=>[k,s.total?h*v/s.total:0]).filter(([,v])=>v>=2);
       const GAP=1.5;let yy=PT+ch;
@@ -4959,15 +4982,27 @@ function drawHourChart(labels,counts,sents){
         ctx.fillStyle=DS_C[k];ctx.beginPath();
         if(ctx.roundRect)ctx.roundRect(x,yy-hh,bw,hh,top?[4,4,1,1]:[1,1,1,1]);else ctx.rect(x,yy-hh,bw,hh);
         ctx.fill();yy-=v;});
+      if(hot.has(i)&&p>=1&&h>0){ctx.save();ctx.globalAlpha=1;ctx.strokeStyle=`rgba(255,255,255,${(.2+.6*pulse).toFixed(3)})`;ctx.lineWidth=1.5;ctx.shadowColor='rgba(255,255,255,.5)';ctx.shadowBlur=8*pulse;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x-2,y-2,bw+4,h+2,[6,6,2,2]);else ctx.rect(x-2,y-2,bw+4,h+2);ctx.stroke();ctx.restore();ctx.globalAlpha=dim?.35:1;}
       if(c>0&&pp>.6){ctx.globalAlpha=(dim?.35:1)*Math.min(1,(pp-.6)/.4);ctx.textAlign='center';ctx.font=DS_FONT(slot<46?10:11,hot.has(i)?600:500);ctx.fillStyle=hot.has(i)?'#fafafa':DS_C.t2;ctx.fillText(c.toLocaleString(),cx,y-8);}
       ctx.globalAlpha=dim?.4:1;ctx.textAlign='center';ctx.font=DS_FONT(11);ctx.fillStyle=hover===i?'#fafafa':DS_C.t3;if(slot>=46||i%2===0||hover===i)dsLabel2(ctx,labels[i],cx,H-PB+18);
       ctx.globalAlpha=1;
     });
   }
-  dsAnimate(canvas,p=>frame(p,st.hover),800);
-  canvas.onmousemove=e=>{const r=canvas.getBoundingClientRect(),mx=e.clientX-r.left;let i=Math.floor((mx-PL)/slot);if(mx<PL||i<0||i>=n){if(st.hover!==-1){st.hover=-1;frame(st.p,-1);}dsTipHide();return;}
-    if(st.hover!==i){st.hover=i;frame(st.p,i);}canvas.style.cursor='pointer';dsTipShow(e,dsTipHtml(labels[i],sents[i]));};
-  canvas.onmouseleave=()=>{st.hover=-1;frame(st.p,-1);dsTipHide();};
+  st.pulse=0;
+  const t0=performance.now();
+  const loop=now=>{
+    const t=Math.min(1,(now-t0)/800);
+    if(canvas.offsetParent){st.pulse=hot.size&&t>=1?(Math.sin((now-t0)/380)+1)/2:0;frame(dsEase(t),st.hover,st.pulse);}
+    if(t<1||hot.size)canvas._raf=requestAnimationFrame(loop);
+  };
+  if(canvas._raf)cancelAnimationFrame(canvas._raf);
+  canvas._raf=requestAnimationFrame(loop);
+  canvas._refresh=()=>frame(st.p,st.hover,st.pulse);
+  const idxAt=e=>{const r=canvas.getBoundingClientRect(),mx=e.clientX-r.left;const i=Math.floor((mx-PL)/slot);return mx<PL||i<0||i>=n?-1:i;};
+  canvas.onmousemove=e=>{const i=idxAt(e);if(i<0){if(st.hover!==-1){st.hover=-1;frame(st.p,-1,st.pulse);}canvas.style.cursor='';dsTipHide();return;}
+    if(st.hover!==i){st.hover=i;frame(st.p,i,st.pulse);}canvas.style.cursor='pointer';dsTipShow(e,dsTipHtml(labels[i],sents[i])+`<div class="r" style="margin-top:4px;color:var(--t3)">${hot.has(i)?'인기 시점 · ':''}클릭해서 댓글 보기</div>`);};
+  canvas.onmouseleave=()=>{st.hover=-1;frame(st.p,-1,st.pulse);dsTipHide();};
+  canvas.onclick=e=>{const i=idxAt(e);if(i<0)return;dsTipHide();toggleTsBucketPanel(i);frame(st.p,st.hover,st.pulse);};
 }
 
 function drawSentChart(labels,sents,filter){
@@ -5008,6 +5043,8 @@ function drawSentChart(labels,sents,filter){
   canvas.onmousemove=e=>{const r=canvas.getBoundingClientRect(),mx=e.clientX-r.left;if(mx<PL-stepX/2||mx>W-PR+stepX/2){if(st.hover!==-1){st.hover=-1;frame(st.p,-1);}dsTipHide();return;}
     const i=Math.max(0,Math.min(n-1,Math.round((mx-PL)/stepX)));if(st.hover!==i){st.hover=i;frame(st.p,i);}dsTipShow(e,dsTipHtml(labels[i],sents[i]));};
   canvas.onmouseleave=()=>{st.hover=-1;frame(st.p,-1);dsTipHide();};
+  canvas.style.cursor='pointer';
+  canvas.onclick=e=>{const r=canvas.getBoundingClientRect(),mx=e.clientX-r.left;const i=Math.max(0,Math.min(n-1,Math.round((mx-PL)/stepX)));dsTipHide();showTsKwPanel(i);};
 }
 
 function hexToRgba(hex,a){
@@ -5042,6 +5079,7 @@ function renderTsKeywords(data,BUCKETS,bucketSize,bucketLabels){
     const top=Object.entries(freq).sort((a,b)=>b[1]-a[1]).slice(0,5);
     cards.push({label:labels?labels[i]:`구간 ${i+1}`,top,bucketIdx:i});
   }
+  window._tsKwCards=cards;closeTsKwPanel();
 
   // 카드 렌더 — 5개 키워드를 chip으로
   document.getElementById('tsKeywords').innerHTML=cards.map((c,ci)=>`
@@ -5060,11 +5098,23 @@ function renderTsKeywords(data,BUCKETS,bucketSize,bucketLabels){
   closeTsBucketPanel();
 }
 
-let _activeTsBucket=-1;
+let _activeTsBucket=-1,_activeTsKw=-1;
+function closeTsKwPanel(){const p=document.getElementById('tsKwPanel');if(p){p.classList.remove('on');p.innerHTML='';}_activeTsKw=-1;}
+function showTsKwPanel(idx){
+  const p=document.getElementById('tsKwPanel');const c=(window._tsKwCards||[])[idx];if(!p||!c)return;
+  if(_activeTsKw===idx){closeTsKwPanel();return;}_activeTsKw=idx;
+  const s=(_tsBucketSent||[])[idx]||{pos:0,neg:0,neu:0,total:0};const pc=v=>s.total?Math.round(v/s.total*100):0;
+  const mx=Math.max(1,...c.top.map(t=>t[1]));
+  p.innerHTML=`<div class="tkp-head"><div><span class="tkp-lbl">${esc(String(c.label))}</span><span class="tkp-sub">${s.total.toLocaleString()}개 댓글 · 긍정 ${pc(s.pos)}% · 부정 ${pc(s.neg)}% · 중립 ${pc(s.neu)}%</span></div><button class="tsbp-close" onclick="closeTsKwPanel()">✕</button></div>`
+   +(c.top.length?`<div class="tkp-list">${c.top.map(([w,n],i)=>`<div class="tkp-row"><span class="tkp-rank">${i+1}</span><span class="tkp-w">${esc(w)}</span><span class="tkp-bar"><i style="width:${(n/mx*100).toFixed(0)}%"></i></span><span class="tkp-n">${n.toLocaleString()}회</span></div>`).join('')}</div>`:`<div class="tsbp-empty">이 구간에는 키워드가 없어요</div>`)
+   +`<button class="tkp-more" onclick="toggleTsBucketPanel(${idx});document.getElementById('tsBucketPanel').scrollIntoView({behavior:'smooth',block:'center'})">이 구간 댓글 보기</button>`;
+  requestAnimationFrame(()=>p.classList.add('on'));
+}
 
 function closeTsBucketPanel(){
   const panel=document.getElementById('tsBucketPanel');
   if(panel){panel.style.display='none';panel.innerHTML='';}
+  _activeTsBucket=-1;const hc=document.getElementById('tsHourCanvas');if(hc&&hc._refresh)hc._refresh();
   document.querySelectorAll('.ts-kw-card').forEach(c=>c.classList.remove('active'));
   _activeTsBucket=-1;
 }
@@ -5118,6 +5168,7 @@ function toggleTsBucketPanel(idx){
     </div>`;
 
   // 카드 위치로 스크롤
+  const hc=document.getElementById('tsHourCanvas');if(hc&&hc._refresh)hc._refresh();
   setTimeout(()=>panel.scrollIntoView({behavior:'smooth',block:'nearest'}),50);
 }
 
