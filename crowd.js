@@ -93,6 +93,8 @@
     st.topics=[...f.entries()].filter(([,n])=>n>=2).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([w])=>w);
     st.people.forEach(p=>p.topic=topicOf(p.tr));
   }
+  /* 깊이(앞뒤) = 주제: 주제마다 고유한 줄(z). 주제 없는 댓글은 가운데 */
+  function laneZ(p){if(p.parent)return null;if(p.topic==null)return 0;const k=st.topics?st.topics.length:1;return -6+(p.topic+.5)*(12/Math.max(1,k));}
   function topicOf(tr){if(!st.topics)return null;for(const w of tr.tok){const i=st.topics.indexOf(w);if(i>=0)return i;}return null;}
 
   /* ── 사람 ── */
@@ -108,9 +110,9 @@
     const parent=opt.parent||null;
     const rank=st.timeRank(tr.time);
     const viaDoor=!opt.instant&&(opt.viaDoor!=null?opt.viaDoor:rank>=.5);
-    if(opt.instant){const x=parent?parent.g.position.x+(Math.random()-.5)*2:X0+rank*(X1-X0);g.position.set(x,0,(parent?parent.g.position.z:0)+(Math.random()-.5)*5);}
+    if(opt.instant){const x=parent?parent.g.position.x+.9:X0+rank*(X1-X0);const tp=topicOf(tr);const k=st.topics?st.topics.length:1;g.position.set(x,0,parent?parent.g.position.z+.5:(tp==null?0:-6+(tp+.5)*(12/Math.max(1,k))));}
     else if(viaDoor){g.position.set(DOOR.x+.9,0,DOOR.z-.6);st.door.until=st.t+1.4;}
-    else g.position.set(-19-Math.random()*3,0,(Math.random()-.5)*10);
+    else{const tp=topicOf(tr);const k=st.topics?st.topics.length:1;g.position.set(-19,0,tp==null?0:-6+(tp+.5)*(12/Math.max(1,k)));}
     g.scale.setScalar(viaDoor||opt.instant?1:.001);
     scene.add(g);
     const size=(parent?.85:.95)+Math.min(.4,Math.log10(1+tr.likes)*.12);
@@ -142,7 +144,9 @@
       const ax=a.g.position.x,az=a.g.position.z;
       // 1) 시간 → 가로 위치(답글은 원댓글 곁)
       if(a.parent){const px=a.parent.g.position.x,pz=a.parent.g.position.z;const dx=px-ax,dz=pz-az,d=Math.hypot(dx,dz)||1;const k=(d-1.05)*2.2;fx+=dx/d*k;fz+=dz/d*k;}
-      else{fx+=(X0+st.timeRank(a.tr.time)*(X1-X0)-ax)*.9;fz+=(0-az)*.06;}
+      else{const kx=st.ended?.35:.9;fx+=(X0+st.timeRank(a.tr.time)*(X1-X0)-ax)*kx;const lz=laneZ(a);fz+=((lz==null?0:lz)-az)*.25;}
+      // 대화 상대: 같은 주제·같은 감정·답글 관계로 고른 상대 곁(1.1m)으로
+      if(a.partner&&a.partner.g.parent){const dx=a.partner.g.position.x-ax,dz=a.partner.g.position.z-az,d=Math.hypot(dx,dz)||1;const k=(d-1.1)*1.1;fx+=dx/d*k;fz+=dz/d*k;}
       for(let j=0;j<n;j++){
         if(i===j)continue;const b=P[j];
         const dx=b.g.position.x-ax,dz=b.g.position.z-az,d2=dx*dx+dz*dz;if(d2>49)continue;
@@ -171,6 +175,20 @@
       const v=Math.hypot(a.vx,a.vz),mv=a.run?maxV*1.8:maxV;if(v>mv){a.vx*=mv/v;a.vz*=mv/v;}
       a.g.position.x+=a.vx*dt;a.g.position.z=Math.max(-7.5,Math.min(6.5,a.g.position.z+a.vz*dt));
       if(v<.4)a.run=false;a.speed=v;
+    }
+  }
+
+  /* ── 대화 상대 정하기(댓글 정보 기반): 답글 관계 > 같은 주제 > 같은 감정, 가까운 순. 일정 시간 뒤 상대를 바꿔 계속 섞인다 ── */
+  function pairUp(){
+    const free=st.people.filter(p=>!p.parent&&(!p.partner||!p.partner.g.parent||st.t>p.pairUntil));
+    free.forEach(p=>{if(p.partner&&p.partner.partner===p)p.partner.partner=null;p.partner=null;});
+    for(const a of free){
+      if(a.partner)continue;let best=null,bs=-1;
+      for(const b of free){if(b===a||b.partner)continue;
+        const d=Math.hypot(b.g.position.x-a.g.position.x,b.g.position.z-a.g.position.z);if(d>4)continue;
+        const sc=(a.topic!=null&&a.topic===b.topic?3:0)+(a.sent&&a.sent===b.sent?1.5:0)+(b.infl*.3)-d*.4;
+        if(sc>bs){bs=sc;best=b;}}
+      if(best&&bs>0){a.partner=best;best.partner=a;const dur=(st.ended?7:5)+Math.min(4,(a.infl+best.infl));a.pairUntil=best.pairUntil=st.t+dur;}
     }
   }
 
@@ -211,9 +229,10 @@
     const o={p,el:b,born:st.t,life:kind==='big'?3+lv*.6:1.5,big:kind==='big'};
     st.bub.push(o);p.lastTalk=st.t;
     requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.add('on')));
-    if(kind!=='dots'||p.strength>=2)contagion(p);
+    if(kind==='big'||p.strength>=2)contagion(p);
+    if(kind==='big'&&p.partner&&p.partner.partner===p){const q=p.partner;setTimeout(()=>{if(st&&q.g.parent&&!st.bub.some(x=>x.p===q)&&st.t-q.lastTalk>1.5)tryBig(q);},1600);}
     // 답글이 있으면 잠시 후 답글 작성자가 이어서 말한다
-    if(kind==='big'&&p.kids.length){const k=p.kids[Math.floor(Math.random()*p.kids.length)];setTimeout(()=>{if(st&&k.g.parent&&!st.bub.some(x=>x.p===k))tryBig(k,true);},1300);}
+    if(kind==='big'&&p.kids.length){const k=[...p.kids].sort((a,b)=>(a.spoke||0)-(b.spoke||0)||a.tr.time-b.tr.time)[0];k.spoke=(k.spoke||0)+1;setTimeout(()=>{if(st&&k.g.parent&&!st.bub.some(x=>x.p===k))tryBig(k,true);},1300);}
     return o;
   }
   function project(p,out){out.copy(p.g.position);out.y=1.95*p.size+p.g.position.y;out.project(st.cam);return [(out.x*.5+.5)*st.W,(-out.y*.5+.5)*st.H];}
@@ -234,7 +253,7 @@
   function speak(){
     const ready=st.people.filter(p=>st.t-p.born>1.2&&st.t-p.lastTalk>2.4&&!st.bub.some(b=>b.p===p));
     if(!ready.length)return;
-    const w=ready.map(p=>1+p.infl*2+(p.strength>=2?1.5:0)+(p.kids.length?1:0));
+    const w=ready.map(p=>1+p.infl*2+(p.strength>=2?1.5:0)+(p.kids.length?1:0)+(p.partner?1:0));
     let r=Math.random()*w.reduce((a,b)=>a+b,0),p=ready[0];
     for(let i=0;i<ready.length;i++){r-=w[i];if(r<=0){p=ready[i];break;}}
     const tr=p.tr;
@@ -242,7 +261,6 @@
     if(tryBig(p))return;
     // 실제 내용을 말할 자리가 없을 때만 가끔 짧은 반응(질문·웃음·하트), 의미 없는 '···'는 드물게
     if(tr.question)bubble(p,'q');else if(tr.laugh)bubble(p,'laugh');else if(tr.love)bubble(p,'heart');
-    else if(Math.random()<.12)bubble(p,'dots');
   }
 
   /* ── 시계·재생 컨트롤 ── */
@@ -292,7 +310,7 @@
     newPerson(s.c,{...opt,parent});return true;
   }
   function seek(prog){
-    st.prog=prog;st.endAt=0;const now=st.tmin+(st.tmax-st.tmin)*prog;
+    st.prog=prog;st.ended=false;const now=st.tmin+(st.tmax-st.tmin)*prog;
     [...st.people].forEach(p=>{if(p.tr.time>now)removePerson(p);});
     const have=new Set(st.people.map(p=>p.c));
     st.sched.forEach(s=>{s.done=s.t<=now&&(have.has(s.c)||spawnSched(s,{instant:true}));});
@@ -310,13 +328,12 @@
       st.prog=Math.min(1,st.prog+dt*st.speed/PLAY_SEC);
       const tnow=st.tmin+(st.tmax-st.tmin)*st.prog;let n=0;
       for(const s of st.sched){if(!s.done&&s.t<=tnow&&n<4){if(spawnSched(s,{viaDoor:!s.parentC})){s.done=true;n++;}}}
-      if(st.prog>=1&&!st.endAt)st.endAt=st.t;
-      if(st.endAt&&st.t-st.endAt>6)seek(0);
+      if(st.prog>=1&&!st.ended){st.ended=true;}
     }
     const wantOpen=st.t<D.until?1:0;D.open+=(wantOpen-D.open)*Math.min(1,dt*(wantOpen?5:2.5));
     D.hinge.rotation.y=-D.open*1.75;D.glow.material.opacity=D.open*.5;D.light.intensity=D.open*1.4;
     const walkMul=st.mode==='play'?Math.min(2.2,.8+st.speed*.35):1;
-    if(!st.paused)simulate(dt,walkMul);
+    if(!st.paused){if(st.t-(st.lastPair||0)>1.5){st.lastPair=st.t;pairUp();}simulate(dt,walkMul);}
 
     for(const p of st.people){
       p.g.scale.setScalar((p.viaDoor||p.parent?1:Math.min(1,(st.t-p.born)*2.2))*p.size);
@@ -327,6 +344,7 @@
       if(reacting){tx=p.reactSrc.g.position.x;tz=p.reactSrc.g.position.z;if(p.react==='recoil'){tx=2*p.g.position.x-tx;tz=2*p.g.position.z-tz;}}
       else if(p.parent){tx=p.parent.g.position.x;tz=p.parent.g.position.z;}
       else if(moving){tx=p.g.position.x+p.vx;tz=p.g.position.z+p.vz;}
+      else if(p.partner&&p.partner.g.parent){tx=p.partner.g.position.x;tz=p.partner.g.position.z;}
       else if(p.kids.length){tx=p.kids[0].g.position.x;tz=p.kids[0].g.position.z;}
       else{tx=p.g.position.x;tz=p.g.position.z+4;}
       const yaw=Math.atan2(tx-p.g.position.x,tz-p.g.position.z);
@@ -334,21 +352,21 @@
       // 동작
       const tr=p.tr,talking=st.t-p.lastTalk<1.5;
       let y=0,tiltX=0,tiltZ=0,headX=0,headZ=0;
-      if(moving){const ph=st.t*(p.run?16:11)+p.phase;y=Math.abs(Math.sin(ph))*Math.min(.16,p.speed*.05);tiltZ=Math.sin(ph)*.05;tiltX=.07;}
+      if(moving){const ph=st.t*(p.run?16:11)+p.phase;y=Math.abs(Math.sin(ph))*Math.min(.06,p.speed*.02);tiltZ=Math.sin(ph)*.03;tiltX=.05;}
       else{
         y=Math.sin(st.t*2+p.phase)*.012;headX=Math.sin(st.t*1.8+p.phase)*.07;
-        if(p.sent==='pos'&&p.strength>=2&&talking)y=Math.max(0,Math.sin(st.t*7+p.phase))*.3;
-        if(p.sent==='neg'&&p.strength>=2&&talking){y=Math.abs(Math.sin(st.t*14+p.phase))*.05;tiltZ=Math.sin(st.t*9+p.phase)*.1;}
-        if(talking){headX=Math.sin(st.t*7)*.13;tiltX=-.05;}
-        if(tr.laugh&&talking){y=Math.abs(Math.sin(st.t*16))*.12;tiltX=-.12;}
+        if(p.sent==='pos'&&p.strength>=2&&talking)y=Math.max(0,Math.sin(st.t*5+p.phase))*.1;
+        if(p.sent==='neg'&&p.strength>=2&&talking){tiltZ=Math.sin(st.t*6+p.phase)*.06;tiltX=.06;}
+        if(talking){headX=Math.sin(st.t*5)*.1;tiltX=-.03;}
+        if(tr.laugh&&talking){y=Math.abs(Math.sin(st.t*12))*.035;tiltX=-.08;}
         if(tr.question&&talking){headZ=.32*Math.min(1,(st.t-p.lastTalk)*3);tiltZ=.08;}
       }
       if(reacting){
         const k=Math.min(1,(p.reactUntil-st.t)*2);
-        if(p.react==='cheer')y=Math.max(y,Math.max(0,Math.sin(st.t*8+p.phase))*.28*k);
-        else if(p.react==='stomp'){y=Math.max(y,Math.abs(Math.sin(st.t*15+p.phase))*.05);tiltZ=Math.sin(st.t*10)*.09*k;}
-        else if(p.react==='recoil')tiltX=-.16*k;
-        else if(p.react==='nod')headX=Math.sin(st.t*6)*.15;
+        if(p.react==='cheer')y=Math.max(y,Math.max(0,Math.sin(st.t*5+p.phase))*.08*k);
+        else if(p.react==='stomp'){tiltZ=Math.sin(st.t*6)*.05*k;tiltX=.05*k;}
+        else if(p.react==='recoil')tiltX=-.1*k;
+        else if(p.react==='nod')headX=Math.sin(st.t*4)*.1;
         else if(p.react==='look')headX=-.05;
       }
       p.g.position.y=y;p.body.rotation.x=tiltX;p.body.rotation.z=tiltZ;p.head.position.x=-tiltZ*1.2;p.head.position.z=tiltX*1.2;p.head.rotation.x=headX;p.head.rotation.z=headZ;
@@ -438,7 +456,7 @@
       const sl=st.hud.querySelector('.ch-sample');if(sl)sl.textContent=`표본 ${pool.length.toLocaleString()}명 / 전체 ${N.toLocaleString()}개 댓글 · 신뢰수준 95%, 허용오차 ±6%, 감성 층화${rc?` · 답글 ${rc}명`:''}`;
       st.sched=sched.sort((a,b)=>a.t-b.t);
       [...st.people].forEach(p=>removePerson(p));st.queue=[];
-      st.mode='play';st.prog=0;st.paused=false;st.endAt=0;
+      st.mode='play';st.prog=0;st.paused=false;st.ended=false;
       st.hud.querySelector('.ch-ctrl').style.display='';st.hud.querySelector('.ch-track').style.display='';
       requestAnimationFrame(drawTrack);
     },
