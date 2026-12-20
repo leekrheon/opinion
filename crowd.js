@@ -65,8 +65,13 @@
     scene.add(sun);
     const rim=new T.DirectionalLight(0xa9bcff,.4);rim.position.set(-9,6,-10);scene.add(rim);
     const ground=new T.Mesh(new T.PlaneGeometry(90,60),new T.ShadowMaterial({opacity:.3}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
-    const prof=[[0,0],[.17,.012],[.27,.07],[.31,.18],[.315,.34],[.3,.58],[.27,.8],[.22,.97],[.15,1.08],[.08,1.13],[0,1.145]].map(([r,y])=>new T.Vector2(r,y));
-    const geo={body:new T.LatheGeometry(prof,40),head:new T.SphereGeometry(.25,32,24)};
+    /* 픽토그램 사람: 둥근 사각형을 두께 있게 압출(ExtrudeGeometry, 베벨)한 몸통·팔·다리 + 원판 머리.
+       팔·다리는 어깨·엉덩이를 축으로 회전하도록 위쪽 끝을 원점에 둔다. */
+    const DEP=.2,BEV=.025;
+    const rr=(w,h,r)=>{const s=new T.Shape(),x=-w/2,y=-h;s.moveTo(x+r,y);s.lineTo(x+w-r,y);s.quadraticCurveTo(x+w,y,x+w,y+r);s.lineTo(x+w,y+h-r);s.quadraticCurveTo(x+w,y+h,x+w-r,y+h);s.lineTo(x+r,y+h);s.quadraticCurveTo(x,y+h,x,y+h-r);s.lineTo(x,y+r);s.quadraticCurveTo(x,y,x+r,y);return s;};
+    const ex=(shape)=>{const g=new T.ExtrudeGeometry(shape,{depth:DEP-BEV*2,bevelEnabled:true,bevelThickness:BEV,bevelSize:BEV,bevelSegments:3,curveSegments:8});g.translate(0,0,-(DEP-BEV*2)/2);g.computeVertexNormals();return g;};
+    const head=new T.CylinderGeometry(.165,.165,DEP,40,1);head.rotateX(Math.PI/2);
+    const geo={torso:ex(rr(.46,.56,.1)),arm:ex(rr(.12,.54,.055)),leg:ex(rr(.16,.74,.07)),head};
     const frameMat=new T.MeshStandardMaterial({color:0x2a2c31,roughness:.55,metalness:.15});
     const doorMat=new T.MeshStandardMaterial({color:0x33353b,roughness:.45,metalness:.1});
     const door=new T.Group();door.position.set(DOOR.x,0,DOOR.z);door.rotation.y=DOOR.ry;
@@ -105,9 +110,14 @@
     const tr=traits(c);
     const mat=new T.MeshPhysicalMaterial({color:lin(COL.base),roughness:.4,metalness:0,clearcoat:.4,clearcoatRoughness:.35,sheen:.25});
     const g=new T.Group();
-    const body=new T.Mesh(geo.body,mat);body.castShadow=true;
-    const head=new T.Mesh(geo.head,mat);head.position.y=1.43;head.castShadow=true;
-    g.add(body,head);
+    const M=(gg)=>{const m=new T.Mesh(gg,mat);m.castShadow=true;return m;};
+    const body=new T.Group();body.position.y=.76;g.add(body);           // 상체(엉덩이 기준)
+    const torso=M(geo.torso);torso.position.y=.56;body.add(torso);
+    const head=M(geo.head);head.position.y=.56+.22;body.add(head);
+    const limb=(gg,x,y,parentG)=>{const pv=new T.Group();pv.position.set(x,y,0);pv.add(M(gg));parentG.add(pv);return pv;};
+    const armL=limb(geo.arm,-.3,.53,body),armR=limb(geo.arm,.3,.53,body);
+    const legL=limb(geo.leg,-.11,.78,g),legR=limb(geo.leg,.11,.78,g);
+    const headBase=head.position.y;
     const parent=opt.parent||null;
     const rank=st.timeRank(tr.time);
     const viaDoor=!opt.instant&&(opt.viaDoor!=null?opt.viaDoor:rank>=.5);
@@ -117,7 +127,7 @@
     g.scale.setScalar(viaDoor||opt.instant?1:.001);
     scene.add(g);
     const size=(parent?.85:.95)+Math.min(.4,Math.log10(1+tr.likes)*.12);
-    const p={g,mat,head,body,c,tr,size,rank,parent,kids:[],topic:topicOf(tr),phase:Math.random()*6.28,born:st.t,
+    const p={g,mat,head,body,armL,armR,legL,legR,headBase,c,tr,size,rank,parent,kids:[],topic:topicOf(tr),phase:Math.random()*6.28,born:st.t,
       vx:0,vz:0,sent:null,strength:0,lastTalk:-9,react:null,reactUntil:0,reactSrc:null,viaDoor,run:!opt.instant&&rank>.92&&!parent,
       infl:Math.log10(1+tr.likes),rz:(Math.random()-.5)*11};
     if(parent)parent.kids.push(p);
@@ -233,7 +243,7 @@
     b.innerHTML=`<div class="cb-in">${inner}<i class="cb-tail"></i></div>`;
     if(p.sent)b.dataset.s=p.sent;
     st.bubbles.appendChild(b);
-    const o={p,el:b,born:st.t,life:kind==='big'?3+lv*.6:1.5,big:kind==='big'};
+    const o={p,el:b,born:st.t,life:kind==='big'?3+lv*.6:1.5,big:kind==='big'};p.talkUntil=st.t+o.life;
     st.bub.push(o);p.lastTalk=st.t;
     requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.add('on')));
     if(kind==='big'||p.strength>=2)contagion(p);
@@ -373,7 +383,16 @@
         else if(p.react==='nod')headX=Math.sin(st.t*4)*.1;
         else if(p.react==='look')headX=-.05;
       }
-      p.g.position.y=y;p.body.rotation.x=tiltX;p.body.rotation.z=tiltZ;p.head.position.x=-tiltZ*1.2;p.head.position.z=tiltX*1.2;p.head.rotation.x=headX;p.head.rotation.z=headZ;
+      p.g.position.y=y;p.body.rotation.x=tiltX;p.body.rotation.z=tiltZ;p.head.rotation.x=headX;p.head.rotation.z=headZ;
+      // 팔다리: 걷기 = 다리·팔 교차 스윙, 말하기 = 한 팔을 들어 제스처, 환호 = 두 팔 위로, 물러섬 = 두 팔 앞으로
+      {const L=Math.min(1,dt*10);let lA=0,lB=0,aL=0,aR=0,zL=.06,zR=-.06;
+       if(moving){const ph=st.t*(p.run?13:8.5)+p.phase,amp=Math.min(.55,.2+p.speed*.25);lA=Math.sin(ph)*amp;lB=-lA;aL=-lA*.8;aR=lA*.8;}
+       const speaking=st.t<(p.talkUntil||0);
+       if(speaking){const k=st.t-p.lastTalk;aR=-1.75+Math.sin(st.t*5.5+p.phase)*.22;zR=-.25-Math.sin(st.t*3.1)*.12;if(p.strength>=2)aL=-.6+Math.sin(st.t*4)*.15;}
+       if(reacting){if(p.react==='cheer'){aL=aR=-2.7;zL=.35;zR=-.35;}else if(p.react==='recoil'){aL=aR=-.9;}else if(p.react==='stomp'){zL=.3;zR=-.3;aL=aR=.15;}}
+       p.legL.rotation.x+=(lA-p.legL.rotation.x)*L;p.legR.rotation.x+=(lB-p.legR.rotation.x)*L;
+       p.armL.rotation.x+=(aL-p.armL.rotation.x)*L;p.armR.rotation.x+=(aR-p.armR.rotation.x)*L;
+       p.armL.rotation.z+=(zL-p.armL.rotation.z)*L;p.armR.rotation.z+=(zR-p.armR.rotation.z)*L;}
       if(p.target)p.mat.color.lerp(p.target,Math.min(1,dt*3.5));
     }
     if(st.people.length>3&&st.t-st.lastChat>.22&&!st.paused){st.lastChat=st.t;speak();}
@@ -414,15 +433,15 @@
       s.renderer.domElement.addEventListener('pointerdown',e=>{
         if(!st)return;const r=st.renderer.domElement.getBoundingClientRect();
         ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,st.cam);
-        const hit=ray.intersectObjects(st.people.flatMap(p=>[p.body,p.head]),false)[0];if(!hit)return;
-        const p=st.people.find(q=>q.body===hit.object||q.head===hit.object);if(!p)return;
+        const hit=ray.intersectObjects(st.people.map(p=>p.g),true)[0];if(!hit)return;
+        let o=hit.object;while(o&&!st.people.some(q=>q.g===o))o=o.parent;const p=st.people.find(q=>q.g===o);if(!p)return;
         st.bub.forEach(b=>{if(b.p===p)b.life=0;});
         setTimeout(()=>{if(st&&p.g.parent){const o=bubble(p,'big');o.life=Math.max(o.life,5);o.el.classList.add('cb-pin');}},60);
       });
       s.renderer.domElement.addEventListener('pointermove',e=>{
         if(!st)return;const r=st.renderer.domElement.getBoundingClientRect();
         ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,st.cam);
-        st.renderer.domElement.style.cursor=ray.intersectObjects(st.people.flatMap(p=>[p.body,p.head]),false).length?'pointer':'';
+        st.renderer.domElement.style.cursor=ray.intersectObjects(st.people.map(p=>p.g),true).length?'pointer':'';
       });st.onR=resize;window.addEventListener('resize',st.onR);
       if(window.ResizeObserver){st.ro=new ResizeObserver(resize);st.ro.observe(el);}
       st.raf=requestAnimationFrame(loop);
