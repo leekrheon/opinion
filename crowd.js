@@ -366,7 +366,7 @@
       // 동작
       const tr=p.tr,talking=st.t-p.lastTalk<1.5;
       let y=0,tiltX=0,tiltZ=0,headX=0,headZ=0;
-      if(moving){const ph=st.t*(p.run?16:11)+p.phase;y=Math.abs(Math.sin(ph))*Math.min(.06,p.speed*.02);tiltZ=Math.sin(ph)*.03;tiltX=.05;}
+      if(moving){const ph=p.walkPh||0;y=Math.abs(Math.cos(ph))*Math.min(.03,p.speed*.015);tiltZ=Math.sin(ph)*.015;tiltX=.03;}
       else{
         y=Math.sin(st.t*2+p.phase)*.012;headX=Math.sin(st.t*1.8+p.phase)*.07;
         if(p.sent==='pos'&&p.strength>=2&&talking)y=Math.max(0,Math.sin(st.t*5+p.phase))*.1;
@@ -386,7 +386,10 @@
       p.g.position.y=y;p.body.rotation.x=tiltX;p.body.rotation.z=tiltZ;p.head.rotation.x=headX;p.head.rotation.z=headZ;
       // 팔다리: 걷기 = 다리·팔 교차 스윙, 말하기 = 한 팔을 들어 제스처, 환호 = 두 팔 위로, 물러섬 = 두 팔 앞으로
       {const L=Math.min(1,dt*10);let lA=0,lB=0,aL=0,aR=0,zL=.06,zR=-.06;
-       if(moving){const ph=st.t*(p.run?13:8.5)+p.phase,amp=Math.min(.55,.2+p.speed*.25);lA=Math.sin(ph)*amp;lB=-lA;aL=-lA*.8;aR=lA*.8;}
+       // 보폭 연동: 실제 이동 거리만큼만 다리 위상이 진행(한 걸음 ≈ 0.42m×크기), 진폭도 속도에 비례
+       const stride=.42*p.size*st.cs;p.walkPh=(p.walkPh||0)+p.speed*dt/stride*Math.PI;
+       const amp=Math.min(.38,p.speed*.32);p.walkAmp=(p.walkAmp||0)+(amp-(p.walkAmp||0))*Math.min(1,dt*6);
+       if(p.walkAmp>.01){lA=Math.sin(p.walkPh)*p.walkAmp;lB=-lA;aL=-lA*.7;aR=lA*.7;}
        const speaking=st.t<(p.talkUntil||0);
        if(speaking){const k=st.t-p.lastTalk;aR=-1.75+Math.sin(st.t*5.5+p.phase)*.22;zR=-.25-Math.sin(st.t*3.1)*.12;if(p.strength>=2)aL=-.6+Math.sin(st.t*4)*.15;}
        if(reacting){if(p.react==='cheer'){aL=aR=-2.7;zL=.35;zR=-.35;}else if(p.react==='recoil'){aL=aR=-.9;}else if(p.react==='stomp'){zL=.3;zR=-.3;aL=aR=.15;}}
