@@ -1964,6 +1964,41 @@ canvas{display:block}
 .tkp-n{color:var(--t2);text-align:right;font-variant-numeric:tabular-nums;font-size:12px}
 .tkp-more{margin-top:14px;height:32px;padding:0 14px;border-radius:9px;border:1px solid var(--line2);background:transparent;color:var(--t1);font:inherit;font-size:12px;font-weight:500;cursor:pointer;transition:background .2s var(--ease)}
 .tkp-more:hover{background:rgba(255,255,255,.06)}
+.sol-wrap{margin-top:16px}
+.sol-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
+.sol-head .sec-zone-title{margin:0 !important}
+.sol-sub{font-size:12px;color:var(--t3)}
+.sol-diag{padding:16px 18px;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--line);margin-bottom:22px}
+.sol-diag p{margin:10px 0 0;font-size:14px;line-height:1.7;color:var(--t1)}
+.sol-pills{display:flex;gap:6px;flex-wrap:wrap}
+.sol-pill{font-size:12px;font-weight:600;padding:4px 10px;border-radius:999px;background:#fafafa;color:#121314}
+.sol-pill.ghost{background:transparent;color:var(--t2);border:1px solid var(--line2);font-weight:500}
+.sol-label{font-size:12px;font-weight:600;color:var(--t3);letter-spacing:.4px;margin:0 0 10px}
+.sol-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-bottom:24px}
+.sol-card{padding:16px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.015);display:flex;flex-direction:column;gap:6px;transition:border-color .2s var(--ease),background .2s var(--ease)}
+.sol-card:hover{border-color:var(--line2);background:rgba(255,255,255,.03)}
+.sol-n{font-size:11px;color:var(--t3);font-variant-numeric:tabular-nums}
+.sol-t{font-size:14px;font-weight:600;color:var(--t1)}
+.sol-how{font-size:13px;line-height:1.6;color:var(--t1);opacity:.9}
+.sol-why{font-size:12px;line-height:1.55;color:var(--t2)}
+.sol-ref{margin-top:auto;padding-top:6px;font-size:11px;color:var(--t3);border-top:1px dashed var(--line)}
+.sol-ref-in{color:var(--t3)}
+.sol-replies{display:flex;flex-direction:column;gap:12px;margin-bottom:24px}
+.sol-target{font-size:12px;color:var(--t2);margin-bottom:6px}
+.sol-bubble{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border-radius:10px;background:rgba(255,255,255,.04);font-size:13px;line-height:1.6;color:var(--t1)}
+.sol-bubble span{flex:1}
+.sol-copy{flex-shrink:0;height:26px;padding:0 10px;border-radius:7px;border:1px solid var(--line2);background:transparent;color:var(--t2);font:inherit;font-size:11px;cursor:pointer}
+.sol-copy:hover{color:var(--t1);background:rgba(255,255,255,.06)}
+.sol-reply .sol-why{margin-top:6px}
+.sol-avoid{display:flex;flex-direction:column;gap:8px;margin-bottom:18px}
+.sol-av{display:flex;gap:10px;font-size:13px;line-height:1.55}
+.sol-av b{display:block;color:var(--t1);font-weight:600}
+.sol-av span{color:var(--t2);font-size:12px}
+.sol-x{color:var(--red);font-size:11px;margin-top:3px}
+.sol-foot{font-size:11px;color:var(--t3)}
+.sol-loading{display:flex;flex-direction:column;gap:10px}
+.sol-sk{height:12px;border-radius:6px;background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(255,255,255,.08),rgba(255,255,255,.04));background-size:200% 100%;animation:solSk 1.2s linear infinite}
+@keyframes solSk{to{background-position:-200% 0}}
 .ts-tip{position:fixed;z-index:9999;pointer-events:none;background:#232427;border:1px solid var(--line2);border-radius:9px;padding:9px 11px;font-size:12px;line-height:1.55;color:var(--t1);box-shadow:0 8px 24px rgba(0,0,0,.45);opacity:0;transform:translateY(4px);transition:opacity .15s ease,transform .15s ease;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ts-tip.on{opacity:1;transform:none}
 .ts-tip b{font-weight:600}
@@ -2684,6 +2719,13 @@ canvas{display:block}
         </div>
         <div class="sum-txt" id="sumTxt"></div>
         <div class="kchips" id="sumChips"></div>
+      </div>
+      <div class="sum-main fu sol-wrap" id="solWrap" style="display:none">
+        <div class="sol-head">
+          <div class="sec-zone-title"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1.5l1.8 3.9 4.2.5-3.1 2.9.8 4.2L8 11l-3.7 2 .8-4.2L2 5.9l4.2-.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>여론 대응 솔루션</div>
+          <span class="sol-sub">위기커뮤니케이션 · 설득심리 연구 기반 AI 제안</span>
+        </div>
+        <div id="solBody"></div>
       </div>
       <div class="sum-grid">
         <div class="card fu" style="animation-delay:.07s;display:flex;flex-direction:column"><div class="sec-zone-title" style="margin-bottom:14px"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.4"/><path d="M8 5v3l2 2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>인게이지먼트 지표</div><div id="engageStats" style="flex:1"></div></div>
@@ -4507,6 +4549,32 @@ async function aiInsight(vInfo,data){
   el.textContent=localTxt;
 }
 
+/* ─── 여론 대응 솔루션 (/api/solution) ─── */
+async function aiSolution(vInfo,data){
+  const w=document.getElementById('solWrap'),b=document.getElementById('solBody');if(!w||!b||!data.length)return;
+  w.style.display='';b.innerHTML='<div class="sol-loading"><span class="ai-ins-tag loading">AI 솔루션 생성 중…</span><div class="sol-sk"></div><div class="sol-sk" style="width:70%"></div><div class="sol-sk" style="width:85%"></div></div>';
+  const code={Positive:'P',Negative:'N',Neutral:'U'};
+  const byLike=[...data].sort((a,b)=>(b.likes||0)-(a.likes||0));
+  const pick=[...byLike.slice(0,40),...byLike.filter(d=>d.sentiment==='Positive').slice(0,10),...byLike.filter(d=>d.sentiment==='Negative').slice(0,10)];
+  const samples=[...new Set(pick)].map(d=>({t:d.text,s:code[d.sentiment]||'U',l:d.likes||0}));
+  const keywords=[...document.querySelectorAll('#sumChips .kchip')].map(e=>e.textContent);
+  const stats={total:data.length,pos:data.filter(d=>d.sentiment==='Positive').length,neg:data.filter(d=>d.sentiment==='Negative').length,neu:data.filter(d=>d.sentiment==='Neutral').length};
+  try{
+    const r=await fetch('/api/solution',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session:_SESSION_TOKEN,title:vInfo.title,channel:vInfo.channel,stats,keywords,samples})});
+    const d=r.ok?await r.json():null;const x=d&&d.solution;
+    if(!x)throw 0;
+    const A=a=>Array.isArray(a)?a:[];
+    b.innerHTML=`
+      <div class="sol-diag"><div class="sol-pills"><span class="sol-pill">${esc(x.type||'')}</span>${x.tone?`<span class="sol-pill ghost">톤 · ${esc(x.tone)}</span>`:''}</div><p>${esc(x.situation||'')}</p></div>
+      <div class="sol-label">콘텐츠 대응</div>
+      <div class="sol-grid">${A(x.actions).map((a,i)=>`<div class="sol-card"><div class="sol-n">${String(i+1).padStart(2,'0')}</div><div class="sol-t">${esc(a.title||'')}</div><div class="sol-how">${esc(a.how||'')}</div><div class="sol-why">${esc(a.why||'')}</div>${a.ref?`<div class="sol-ref">${esc(a.ref)}</div>`:''}</div>`).join('')}</div>
+      <div class="sol-label">댓글 응답 예시</div>
+      <div class="sol-replies">${A(x.replies).map(r=>`<div class="sol-reply"><div class="sol-target">${esc(r.target||'')}</div><div class="sol-bubble"><span>${esc(r.text||'')}</span><button class="sol-copy" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent);this.textContent='복사됨';setTimeout(()=>this.textContent='복사',1200)">복사</button></div><div class="sol-why">${esc(r.why||'')}${r.ref?` · <span class="sol-ref-in">${esc(r.ref)}</span>`:''}</div></div>`).join('')}</div>
+      ${A(x.avoid).length?`<div class="sol-label">피해야 할 대응</div><div class="sol-avoid">${A(x.avoid).map(v=>`<div class="sol-av"><span class="sol-x">✕</span><div><b>${esc(v.what||'')}</b><span>${esc(v.why||'')}</span></div></div>`).join('')}</div>`:''}
+      <div class="sol-foot">AI가 연구 원칙을 이번 댓글에 적용한 제안입니다. 실제 대응 전 사실관계를 꼭 확인하세요.</div>`;
+  }catch(e){b.innerHTML='<div class="sol-foot">솔루션을 불러오지 못했어요. 잠시 후 다시 분석해 주세요.</div>';}
+}
+
 async function run(){
   hideErr();
   document.getElementById('barErr').textContent='';
@@ -4564,7 +4632,7 @@ async function run(){
     filtered=allData;
     setProg(90,'시각화 구성 중...');await tick();
     renderAll(allData);
-    aiInsight(vInfo,allData);
+    aiInsight(vInfo,allData);aiSolution(vInfo,allData);
     setProg(100,'완료');
     await new Promise(r=>setTimeout(r,350));
     document.getElementById('progSec').style.display='none';
@@ -5309,7 +5377,7 @@ function loadHistory(idx){
     const guide=document.getElementById('usageGuide');
     if(guide)guide.style.display='none';
     document.getElementById('progSec').style.display='none';
-    renderAll(allData);
+    renderAll(allData);{const sw=document.getElementById("solWrap");if(sw)sw.style.display="none";}
     dispCount=50;curFilter='all';
     vstreamPool=[...allData];
     rebuildVStream();
