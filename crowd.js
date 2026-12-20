@@ -244,7 +244,7 @@
   }
   function project(p,out){out.copy(p.g.position);out.y=1.95*p.size*st.cs+p.g.position.y;out.project(st.cam);return [(out.x*.5+.5)*st.W,(-out.y*.5+.5)*st.H];}
   /* 큰 말풍선은 화면 위 사각형이 다른 큰 말풍선과 겹치지 않을 때만 */
-  function estRect(p){const [x,y]=project(p,st.tmp);const lv=Math.min(3,Math.floor(Math.log10(1+p.tr.likes)));const w=[170,200,230,260][lv],h=lv>1?72:58;return {l:x-w/2,r:x+w/2,t:y-h-12,b:y};}
+  function estRect(p){const [x,y]=project(p,st.tmp);const lv=Math.min(3,Math.floor(Math.log10(1+p.tr.likes)));const w=[155,180,210,235][lv],h=lv>1?64:52;return {l:x-w/2,r:x+w/2,t:y-h-12,b:y};}
   function overlaps(r){
     for(const b of st.bub){if(!b.big)continue;const e=b.el.getBoundingClientRect(),s=st.el.getBoundingClientRect();
       const q={l:e.left-s.left-8,r:e.right-s.left+8,t:e.top-s.top-8,b:e.bottom-s.top+8};
