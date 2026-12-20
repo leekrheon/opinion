@@ -228,7 +228,7 @@
     else{
       const max=[34,46,60,78][lv];
       const body=tr.ts?(tr.t.replace(tr.ts,'').trim()||tr.t):tr.t;
-      inner=`${tr.ts?`<span class="cb-ts">▶ ${tr.ts}</span>`:''}${p.parent?'<span class="cb-ts">↳ 답글</span>':''}<span class="cb-t">${escH(short(body,max))}</span>${tr.reply?`<span class="cb-meta"><span>답글 ${fmtK(tr.reply)}</span></span>`:''}`;
+      inner=`${tr.ts?`<span class="cb-ts">▶ ${tr.ts}</span>`:''}<span class="cb-t">${escH(short(body,max))}</span>`;
     }
     b.innerHTML=`<div class="cb-in">${inner}<i class="cb-tail"></i></div>`;
     if(p.sent)b.dataset.s=p.sent;
