@@ -46,7 +46,7 @@ export default async function handler(req, res) {
       if (!d.items?.length) return res.status(200).json({ title: '—', channel: '—' });
 
       const s = d.items[0].snippet;
-      return res.status(200).json({ title: s.title, channel: s.channelTitle });
+      return res.status(200).json({ title: s.title, channel: s.channelTitle, publishedAt: s.publishedAt || '' });
     }
 
     if (action === 'comments') {

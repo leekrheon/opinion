@@ -1996,6 +1996,7 @@ canvas{display:block}
 .ch-speeds button.on{background:#fafafa;color:#121314}
 .ch-track{position:absolute;left:16px;right:16px;bottom:12px;height:22px;border-radius:7px;overflow:hidden;background:rgba(255,255,255,.04);cursor:pointer}
 .ch-track canvas{position:absolute;inset:0;width:100%;height:100%}
+.ch-sample{position:absolute;right:16px;top:74px;width:210px;font-size:10.5px;line-height:1.45;color:var(--t3);text-align:right;pointer-events:none}
 .ch-head{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#fafafa;box-shadow:0 0 8px rgba(255,255,255,.6);pointer-events:none}
 .ch-head::before{content:'';position:absolute;inset:0 auto 0 -2000px;width:2000px;background:rgba(18,19,20,.0)}
 .cb[data-s="neu"] .cb-in{--bg:rgba(246,246,248,.97);--fg:#141517}
@@ -4717,6 +4718,7 @@ async function run(){
     const channelEl=document.getElementById('videoChannel');
     if(thumbEl)thumbEl.src=`https://img.youtube.com/vi/${vid}/mqdefault.jpg`;
     if(titleEl)titleEl.textContent=vInfo.title||'—';
+    window._curUploadedAt=vInfo.publishedAt||'';
     if(channelEl)channelEl.textContent=vInfo.channel||'—';
     document.getElementById('videoInfoSec').style.display='block';
     const aiPingP=aiPing();
@@ -4745,7 +4747,7 @@ async function run(){
     setProg(100,'완료');
     await new Promise(r=>setTimeout(r,350));
     document.getElementById('progSec').style.display='none';
-    window.Crowd&&Crowd.timeline(allData);
+    window.Crowd&&Crowd.timeline(allData,{uploadedAt:vInfo.publishedAt});
 
     // 세로 스트림 초기화
     vstreamPool=[...allData];
@@ -4767,6 +4769,7 @@ async function run(){
       vid,
       title: vInfo.title||'제목 없음',
       channel: vInfo.channel||'',
+      uploadedAt: vInfo.publishedAt||'',
       thumbUrl: `https://img.youtube.com/vi/${vid}/mqdefault.jpg`,
       commentCount: allData.length,
       pos: allData.filter(d=>d.sentiment==='Positive').length,
@@ -5488,7 +5491,7 @@ function loadHistory(idx){
     if(guide)guide.style.display='none';
     document.getElementById('progSec').style.display='none';
     renderAll(allData);{const sw=document.getElementById("solWrap");if(sw)sw.style.display="none";}
-    if(window.Crowd&&allData.length){document.getElementById('crowdSec').style.display='block';Crowd.start(document.getElementById('crowdStage')).then(()=>Crowd.timeline(allData));}
+    if(window.Crowd&&allData.length){document.getElementById('crowdSec').style.display='block';Crowd.start(document.getElementById('crowdStage')).then(()=>Crowd.timeline(allData,{uploadedAt:h.uploadedAt}));}
     dispCount=50;curFilter='all';
     vstreamPool=[...allData];
     rebuildVStream();

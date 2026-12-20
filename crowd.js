@@ -251,7 +251,7 @@
     h.innerHTML=`<div class="ch-clock"><div class="ch-face"><i class="ch-hh"></i><i class="ch-mm"></i></div><div><div class="ch-time">--:--</div><div class="ch-date">수집 중</div></div></div>
       <div class="ch-ratio"><div class="ch-bar"><i class="p"></i><i class="u"></i><i class="n"></i></div><div class="ch-nums"></div></div>
       <div class="ch-ctrl" style="display:none"><button class="ch-play" title="재생/일시정지">❚❚</button><div class="ch-speeds">${[.5,1,2,4,8].map(v=>`<button data-v="${v}"${v===1?' class="on"':''}>${v}x</button>`).join('')}</div><button class="ch-re" title="처음부터">↺</button></div>
-      <div class="ch-track" style="display:none"><canvas></canvas><i class="ch-head"></i></div>`;
+      <div class="ch-track" style="display:none"><canvas></canvas><i class="ch-head"></i></div><div class="ch-sample"></div>`;
     st.el.appendChild(h);st.hud=h;
     h.querySelector('.ch-play').onclick=()=>{st.paused=!st.paused;h.querySelector('.ch-play').textContent=st.paused?'▶':'❚❚';};
     h.querySelectorAll('.ch-speeds button').forEach(b=>b.onclick=()=>{st.speed=+b.dataset.v;h.querySelectorAll('.ch-speeds button').forEach(x=>x.classList.toggle('on',x===b));});
@@ -270,7 +270,7 @@
     H.querySelector('.ch-ratio').style.opacity=n?1:0;
     if(st.mode==='play'){
       const now=st.tmin+(st.tmax-st.tmin)*st.prog;const f=fmtClock(now);
-      H.querySelector('.ch-time').textContent=f.h;H.querySelector('.ch-date').textContent=`${f.d} · 첫 댓글 +${fmtSpan(now-st.tmin)}`;
+      H.querySelector('.ch-time').textContent=f.h;H.querySelector('.ch-date').textContent=`${f.d} · ${st.uploaded?'업로드':'첫 댓글'} +${fmtSpan(now-st.tmin)}`;
       // 바늘 각도: 0~360 되돌림 없이 연속 값(정각에 거꾸로 도는 현상 방지)
       const local=(now-new Date(now).getTimezoneOffset()*60000)/60000;
       H.querySelector('.ch-hh').style.transform=`rotate(${(local/720%1)*360}deg)`;H.querySelector('.ch-mm').style.transform=`rotate(${(local/60%1)*360}deg)`;
@@ -408,23 +408,34 @@
       st.sentMap=new Map();data.forEach(d=>{st.sentMap.set(d.text,d);(d.replies||[]).forEach(r=>st.sentMap.set(r.text,r));});
       [...st.people].sort((a,b)=>a.g.position.x-b.g.position.x).forEach((p,i)=>setTimeout(()=>{if(st)paint(p);},i*16));
     },
-    timeline(data){
+    timeline(data,opt={}){
       if(!st||!Array.isArray(data)||!data.length)return;
       this.colorize(data);st.all=data;buildTopics(data);
       const ts=data.map(d=>Date.parse(d.publishedAt)||0).filter(Boolean);
       if(!ts.length)return;
-      st.tmin=Math.min(...ts);st.tmax=Math.max(...ts);if(st.tmax===st.tmin)st.tmax=st.tmin+60000;
-      // 등장 인원: 좋아요 상위 절반 + 무작위 절반(실제 분포 대표). 답글이 있는 댓글은 실제 답글 작성자도 최대 3명 함께.
-      const cap=Math.min(CAP,Math.max(24,Math.round(data.length/8)));
-      const pool=new Set();
-      const byLike=[...data].sort((a,b)=>(b.likes||0)-(a.likes||0));
-      for(const c of byLike){if(pool.size>=Math.ceil(cap*.45))break;pool.add(c);}
-      for(const c of [...data].sort(()=>Math.random()-.5)){if(pool.size>=Math.ceil(cap*.8))break;pool.add(c);}
-      const sched=[...pool].map(c=>({c,t:Date.parse(c.publishedAt)||st.tmin,done:false}));
-      let rc=0;
-      [...pool].filter(c=>c.replies&&c.replies.length).sort((a,b)=>(b.replyCount||0)-(a.replyCount||0)).forEach(c=>{
-        c.replies.slice(0,MAX_REPLY).forEach(r=>{if(rc>=cap*.25)return;rc++;sched.push({c:r,parentC:c,t:Math.max(Date.parse(r.publishedAt)||0,Date.parse(c.publishedAt)||0),done:false});});
+      // 시계 시작 = 실제 영상 업로드 시각, 끝 = 가장 최근 댓글 시각. 시계는 실제 댓글 작성 시각 그대로 흐른다.
+      const up=Date.parse(opt.uploadedAt||'')||0;
+      st.tmin=up&&up<=Math.min(...ts)?up:Math.min(...ts);st.tmax=Math.max(...ts);if(st.tmax<=st.tmin)st.tmax=st.tmin+60000;
+      st.uploaded=!!(up&&up===st.tmin);
+      /* 표본 설계(여론 대응 솔루션과 같은 방식): 모집단 N에서 Cochran 공식 + 유한모집단 보정.
+         3D 인원 한계를 고려해 신뢰수준 95%, 허용오차 ±6%(p=.5). 감성 비율대로 층화하고, 각 층 좋아요 상위 30%는 확정, 나머지는 무작위. */
+      const N=data.length,z=1.96,e=.06,n0=z*z*.25/(e*e);
+      const n=Math.min(N,Math.ceil(n0/(1+(n0-1)/N)));
+      const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+      const pool=[];
+      ['Negative','Positive','Neutral'].forEach(k=>{
+        const S=data.filter(d=>d.sentiment===k);if(!S.length)return;
+        const q=Math.round(n*S.length/N);const top=[...S].sort((a,b)=>(b.likes||0)-(a.likes||0));
+        const fixed=top.slice(0,Math.ceil(q*.3));pool.push(...fixed,...shuffle(top.slice(fixed.length)).slice(0,q-fixed.length));
       });
+      st.sample={n:pool.length,N,e};
+      const sched=pool.map(c=>({c,t:Date.parse(c.publishedAt)||st.tmin,done:false}));
+      // 표본에 든 댓글의 실제 답글(댓글당 최대 3명, 표본의 15% 이내)은 원댓글 곁에서 대화
+      let rc=0;
+      pool.filter(c=>c.replies&&c.replies.length).sort((a,b)=>(b.replyCount||0)-(a.replyCount||0)).forEach(c=>{
+        c.replies.slice(0,MAX_REPLY).forEach(r=>{if(rc>=pool.length*.15)return;rc++;sched.push({c:r,parentC:c,t:Math.max(Date.parse(r.publishedAt)||0,Date.parse(c.publishedAt)||0),done:false});});
+      });
+      const sl=st.hud.querySelector('.ch-sample');if(sl)sl.textContent=`표본 ${pool.length.toLocaleString()}명 / 전체 ${N.toLocaleString()}개 댓글 · 신뢰수준 95%, 허용오차 ±6%, 감성 층화${rc?` · 답글 ${rc}명`:''}`;
       st.sched=sched.sort((a,b)=>a.t-b.t);
       [...st.people].forEach(p=>removePerson(p));st.queue=[];
       st.mode='play';st.prog=0;st.paused=false;st.endAt=0;
