@@ -1971,7 +1971,7 @@ canvas{display:block}
 .crowd-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13px;font-weight:600;color:var(--t1)}
 .crowd-legend{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--t2)}
 .crowd-legend i{width:8px;height:8px;border-radius:50%;margin-left:8px}
-.lg-p{background:#1747b8}.lg-n{background:#b4161d}.lg-u{background:#a3a6ad}
+.lg-p{background:#3ecf8e}.lg-n{background:#f2777a}.lg-u{background:#a3a6ad}
 .crowd-legend em{font-style:normal;color:var(--t3);margin-left:12px}
 .crowd-stage>canvas{display:block;width:100%;height:100%}
 .crowd-hud{position:absolute;inset:0;pointer-events:none;font-variant-numeric:tabular-nums}
@@ -1986,9 +1986,9 @@ canvas{display:block}
 .ch-ratio{position:absolute;right:16px;top:14px;width:210px;padding:9px 12px;border-radius:12px;background:rgba(18,19,20,.72);backdrop-filter:blur(8px);border:1px solid var(--line);transition:opacity .4s}
 .ch-bar{display:flex;height:6px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.06)}
 .ch-bar i{display:block;height:100%;transition:width .5s var(--ease)}
-.ch-bar .p{background:#1747b8}.ch-bar .u{background:#a3a6ad}.ch-bar .n{background:#b4161d}
+.ch-bar .p{background:#3ecf8e}.ch-bar .u{background:#a3a6ad}.ch-bar .n{background:#f2777a}
 .ch-nums{display:flex;justify-content:space-between;margin-top:6px;font-size:11px;font-weight:600}
-.ch-nums .p{color:#6f95ec}.ch-nums .u{color:var(--t2)}.ch-nums .n{color:#ef7a7f}
+.ch-nums .p{color:#3ecf8e}.ch-nums .u{color:var(--t2)}.ch-nums .n{color:#f2777a}
 .ch-ctrl{position:absolute;left:16px;bottom:44px;display:flex;align-items:center;gap:6px;padding:5px;border-radius:11px;background:rgba(18,19,20,.72);backdrop-filter:blur(8px);border:1px solid var(--line)}
 .ch-ctrl button{height:26px;min-width:28px;padding:0 8px;border:none;border-radius:7px;background:transparent;color:var(--t2);font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;transition:background .2s,color .2s}
 .ch-ctrl button:hover{background:rgba(255,255,255,.08);color:var(--t1)}
@@ -2002,6 +2002,8 @@ canvas{display:block}
 .cb[data-s="neu"] .cb-in{--bg:rgba(246,246,248,.97);--fg:#141517}
 @media(max-width:600px){.ch-ratio{width:150px}.ch-time{font-size:14px}.ch-date{display:none}}
 .cb-pin{z-index:5}
+.cl-tag{position:absolute;left:0;top:0;pointer-events:none;font-size:11px;font-weight:600;color:var(--t1);background:rgba(18,19,20,.72);border:1px solid var(--line2);padding:3px 8px;border-radius:6px;white-space:nowrap;transform:translate(-50%,0);opacity:0;transition:opacity .6s ease;backdrop-filter:blur(4px)}
+.cl-tag b{font-weight:700;margin-right:4px}.cl-tag span{color:var(--t3);font-weight:500}
 .crowd-bubbles{position:absolute;inset:0;pointer-events:none;overflow:visible}
 /* 말풍선: 바깥=위치(매 프레임), 안쪽=등장 애니메이션 */
 .cb{position:absolute;left:0;top:0;will-change:transform}
@@ -2020,16 +2022,16 @@ canvas{display:block}
 .cb-sym{font-size:13px;font-weight:700;line-height:1;padding:1px 2px}
 .cb-heart{color:#e5262f}
 .cb-big .cb-in{max-width:var(--mw,180px)}
-.cb-l0 .cb-in{--mw:145px;font-size:10px}
-.cb-l1 .cb-in{--mw:165px;font-size:10.5px}
-.cb-l2 .cb-in{--mw:190px;font-size:11.5px;padding:6px 10px}
-.cb-l3 .cb-in{--mw:215px;font-size:12px;padding:7px 11px;border-radius:8px}
+.cb-l0 .cb-in{--mw:140px;font-size:10px}
+.cb-l1 .cb-in{--mw:170px;font-size:11.5px}
+.cb-l2 .cb-in{--mw:200px;font-size:13px;padding:7px 11px}
+.cb-l3 .cb-in{--mw:230px;font-size:14.5px;padding:8px 12px;border-radius:8px}
 .cb-t{line-height:1.45;font-weight:400;word-break:keep-all;overflow-wrap:anywhere}
 .cb-l3 .cb-t,.cb-l2 .cb-t{font-weight:500}
 .cb-meta{display:flex;gap:8px;font-size:10.5px;font-weight:600;opacity:.6}
 .cb-ts{align-self:flex-start;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;background:rgba(0,0,0,.08)}
-.cb[data-s="pos"] .cb-in{--bg:#1747b8;--fg:#fff}
-.cb[data-s="neg"] .cb-in{--bg:#b4161d;--fg:#fff}
+.cb[data-s="pos"] .cb-in{--bg:#3ecf8e;--fg:#0c2a1d}
+.cb[data-s="neg"] .cb-in{--bg:#f2777a;--fg:#2e0b0c}
 .cb[data-s] .cb-ts{background:rgba(255,255,255,.18)}
 .cb[data-s] .cb-heart{color:#fff}
 @media(max-width:600px){.crowd-stage{height:260px}.cb-l2 .cb-in,.cb-l3 .cb-in{--mw:175px;font-size:11px}}
@@ -2638,7 +2640,7 @@ canvas{display:block}
 
   <!-- ── 여론 군중 시뮬레이션 (대시보드 최상단, 로딩 중·후 계속 동작) ── -->
   <section id="crowdSec" style="display:none">
-    <div class="crowd-head"><span>여론 군중</span><span class="crowd-legend"><i class="lg-p"></i>긍정<i class="lg-n"></i>부정<i class="lg-u"></i>중립<em>진할수록 강한 감정 · 왼쪽 과거 → 오른쪽 최근</em></span></div>
+    <div class="crowd-head"><span>여론 군중</span><span class="crowd-legend"><i class="lg-p"></i>긍정<i class="lg-n"></i>부정<i class="lg-u"></i>중립<em>진할수록 강한 감정 · 바닥 원 = 대화 무리의 주제 · 왼쪽 과거 → 오른쪽 최근</em></span></div>
     <div id="crowdStage" class="crowd-stage"></div>
   </section>
 

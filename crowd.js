@@ -14,8 +14,8 @@
   let loading=null;
   const loadThree=()=>window.THREE?Promise.resolve():(loading||(loading=new Promise((res,rej)=>{const s=document.createElement('script');s.src=THREE_URL;s.onload=res;s.onerror=rej;document.head.appendChild(s);})));
 
-  const CAP=120,PLAY_SEC=45,MAX_BIG=3,MAX_REPLY=3;
-  const COL={base:0x6e7178,neu:0xa3a6ad,pos2:0x1747b8,pos1:0x3d68cc,neg2:0xb4161d,neg1:0xc94a50};
+  const CAP=120,PLAY_SEC=45,MAX_BIG=5,MAX_REPLY=3;
+  const COL={base:0x55585f,neu:0xa3a6ad,pos2:0x3ecf8e,pos1:0x8fdcb8,neg2:0xf2777a,neg1:0xf2aaab}; // 사이트 차트 색(DS_C)과 동일, 약한 감정은 옅게
   const K={Positive:'pos',Negative:'neg',Neutral:'neu'};
   const DOOR={x:12.6,z:-1.2,ry:-Math.PI/2+.35},X0=-11.5,X1=9.5;
   const DN={x:Math.sin(DOOR.ry),z:Math.cos(DOOR.ry)}; // 문 앞쪽(방 안쪽) 방향
@@ -25,8 +25,8 @@
   /* ── 텍스트 분석 ── */
   function clean(t){const d=document.createElement('div');d.innerHTML=String(t||'').replace(/<br\s*\/?>/gi,' ');return (d.textContent||'').replace(/#[0-9]+\b/g,'').replace(/\s+/g,' ').trim();}
   const STOP=new Set('진짜 너무 정말 그냥 이거 저거 그거 이건 근데 그리고 하지만 우리 저는 제가 나는 내가 이제 지금 오늘 영상 사람 생각 아니 이런 저런 그런 다들 뭔가 완전 약간 많이 계속 하는 있는 없는 같은 같아요 같다 해서 하고 해요 합니다 입니다 있어요 없어요 그래서 때문 정도 진심 ㅋㅋ ㅎㅎ'.split(' '));
-  const JOSA=/(은|는|이|가|을|를|에|의|도|로|으로|과|와|요|에서|한테|까지|부터|만|이랑|랑|이다|다|네|죠|지)$/;
-  function tokens(t){return (t.match(/[가-힣]{2,}/g)||[]).map(w=>w.length>2?w.replace(JOSA,''):w).filter(w=>w.length>=2&&!STOP.has(w));}
+  const JOSA=/(은|는|이|가|을|를|에|의|도|로|으로|과|와|요|에서|한테|까지|부터|만|이랑|랑|이다|다|네|죠|지|해|어|아|게|고)$/;
+  function tokens(t){return (t.match(/[가-힣]{2,}/g)||[]).map(w=>{for(let i=0;i<2&&w.length>2;i++)w=w.replace(JOSA,'');return w;}).filter(w=>w.length>=2&&!STOP.has(w));}
   function traits(c){
     const t=clean(c.text);
     const ts=(t.match(/\b(\d{1,2}:\d{2}(?::\d{2})?)\b/)||[])[1]||'';
@@ -55,7 +55,7 @@
     const renderer=new T.WebGLRenderer({antialias:true,alpha:true});
     renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
     renderer.setSize(W,H);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
-    renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=.92;
+    renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;renderer.physicallyCorrectLights=false;
     el.appendChild(renderer.domElement);
     const scene=new T.Scene();
     const cam=new T.PerspectiveCamera(28,W/H,.1,200);fitCam(cam,W,H);
@@ -64,7 +64,12 @@
     sun.shadow.mapSize.set(2048,1024);sun.shadow.radius=5;sun.shadow.bias=-.0005;const sc=sun.shadow.camera;sc.left=-18;sc.right=18;sc.top=12;sc.bottom=-12;
     scene.add(sun);
     const rim=new T.DirectionalLight(0xa9bcff,.4);rim.position.set(-9,6,-10);scene.add(rim);
-    const ground=new T.Mesh(new T.PlaneGeometry(90,60),new T.ShadowMaterial({opacity:.3}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+    const ground=new T.Mesh(new T.PlaneGeometry(90,60),new T.ShadowMaterial({opacity:.34}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+    // 바닥: 가운데가 살짝 밝은 원형 그라데이션(깊이감)
+    {const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');const gr=x.createRadialGradient(128,128,10,128,128,128);gr.addColorStop(0,'rgba(255,255,255,.07)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,256,256);
+     const fl=new T.Mesh(new T.PlaneGeometry(40,22),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false}));fl.rotation.x=-Math.PI/2;fl.position.set(0,.002,-.5);scene.add(fl);}
+    // 발밑 접지 그림자 텍스처
+    const blob=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const gr=x.createRadialGradient(32,32,2,32,32,32);gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);return new T.CanvasTexture(c);})();
     /* 픽토그램 사람: 둥근 사각형을 두께 있게 압출(ExtrudeGeometry, 베벨)한 몸통·팔·다리 + 원판 머리.
        팔·다리는 어깨·엉덩이를 축으로 회전하도록 위쪽 끝을 원점에 둔다. */
     const DEP=.2,BEV=.025;
@@ -90,7 +95,7 @@
     const doorLight=new T.PointLight(0xffe7c4,0,6,2);doorLight.position.set(0,1.6,.6);door.add(doorLight);
     scene.add(door);
     const bubbles=document.createElement('div');bubbles.className='crowd-bubbles';el.appendChild(bubbles);
-    return {T,renderer,scene,cam,geo,bubbles,W,H,el,door:{hinge,glow,light:doorLight,open:0,until:0}};
+    return {T,renderer,scene,cam,geo,bubbles,W,H,el,blobTex:blob,blobGeo:new T.PlaneGeometry(.9,.9),door:{hinge,glow,light:doorLight,open:0,until:0}};
   }
 
   /* ── 주제 추출: 전체 댓글에서 많이 나온 키워드 상위 10개 = 주제 ── */
@@ -108,7 +113,7 @@
   function newPerson(c,opt={}){
     const {T,geo,scene}=st;
     const tr=traits(c);
-    const mat=new T.MeshPhysicalMaterial({color:lin(COL.base),roughness:.4,metalness:0,clearcoat:.4,clearcoatRoughness:.35,sheen:.25});
+    const mat=new T.MeshPhysicalMaterial({color:lin(COL.base),roughness:.32,metalness:0,clearcoat:.6,clearcoatRoughness:.25,sheen:.3,sheenRoughness:.6});
     const g=new T.Group();
     const M=(gg)=>{const m=new T.Mesh(gg,mat);m.castShadow=true;return m;};
     const body=new T.Group();body.position.y=.76;g.add(body);           // 상체(엉덩이 기준)
@@ -118,6 +123,7 @@
     const armL=limb(geo.arm,-.3,.53,body),armR=limb(geo.arm,.3,.53,body);
     const legL=limb(geo.leg,-.11,.78,g),legR=limb(geo.leg,.11,.78,g);
     const headBase=head.position.y;
+    const sh=new T.Mesh(st.blobGeo,new T.MeshBasicMaterial({map:st.blobTex,transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.004;g.add(sh);
     const parent=opt.parent||null;
     const rank=st.timeRank(tr.time);
     const viaDoor=!opt.instant&&(opt.viaDoor!=null?opt.viaDoor:rank>=.5);
@@ -174,7 +180,7 @@
   function think(a){
     if(a.parent){a.state='talk';a.goal=a.parent;return;}
     if(a.state==='talk'&&st.t<a.until&&a.goal&&a.goal.g.parent)return;
-    if(a.state==='talk'){if(a.goal)(a.met||(a.met=new Map())).set(a.goal,st.t);a.goal=null;a.state='walk';a.nextThink=st.t+1+(a.infl<.5?1.5:.5);}
+    if(a.state==='talk'){if(a.goal)(a.met||(a.met=new Map())).set(a.goal,st.t);a.goal=null;a.state='walk';a.nextThink=st.t+2+Math.random()*2;}
     if(a.state==='approach'&&a.goal&&a.goal.g.parent&&st.t<a.nextThink)return;
     if(st.t<(a.nextThink||0))return;
     a.goal=choose(a);a.state=a.goal?'approach':'stroll';a.nextThink=st.t+(a.goal?6:3);
@@ -190,7 +196,7 @@
         const dx=a.goal.g.position.x-ax,dz=a.goal.g.position.z-az,d=Math.hypot(dx,dz)||1;
         const want=(a.parent?.95:1.15)*st.cs;
         if(d>want+.15){fx+=dx/d*2.2;fz+=dz/d*2.2;}else if(d<want-.15){fx-=dx/d*1.5;fz-=dz/d*1.5;}
-        if(a.state==='approach'&&d<want+.3){a.state='talk';a.until=st.t+4+Math.min(5,(a.infl+a.goal.infl)*1.3);
+        if(a.state==='approach'&&d<want+.3){a.state='talk';a.until=st.t+8+Math.min(8,(a.infl+a.goal.infl)*1.6)+Math.random()*4;
           if(a.goal.state!=='talk'||!a.goal.goal){a.goal.goal=a;a.goal.state='talk';a.goal.until=a.until;}}
       }
       if(!a.parent&&!(a.viaDoor&&st.t-a.born<1.1)){const h=homeOf(a);fx+=(h.x-ax)*.12;fz+=(h.z-az)*.06;}
@@ -207,6 +213,50 @@
       a.g.position.x=Math.max(RX0,Math.min(RX1+2,a.g.position.x+a.vx*dt));a.g.position.z=Math.max(RZ0,Math.min(RZ1,a.g.position.z+a.vz*dt));
       if(v<.3)a.run=false;a.speed=v;
     }
+  }
+
+  /* ── 대화 무리와 주제: 대화 중(서로 다가간 관계) + 1.6m 이내로 연결된 3명 이상 = 무리.
+     무리 구성원 댓글에서 가장 많이 함께 나온 키워드(2명 이상 공통)를 바닥 원과 함께 표시. ── */
+  function clusters(){
+    const P=st.people.filter(p=>p.state==='talk'||p.parent);const seen=new Set(),out=[];
+    for(const a of P){if(seen.has(a))continue;const grp=[a];seen.add(a);
+      for(let i=0;i<grp.length;i++){const x=grp[i];for(const b of P){if(seen.has(b))continue;
+        const link=x.goal===b||b.goal===x||x.parent===b||b.parent===x||Math.hypot(b.g.position.x-x.g.position.x,b.g.position.z-x.g.position.z)<1.15*st.cs;
+        if(link){seen.add(b);grp.push(b);}}}
+      if(grp.length<4)continue;
+      const f=new Map();grp.forEach(p=>new Set(p.tr.tok).forEach(w=>f.set(w,(f.get(w)||0)+1)));
+      const top=[...f.entries()].filter(([,n])=>n>=2).sort((a,b)=>b[1]-a[1]);if(!top.length)continue;
+      let cx=0,cz=0;grp.forEach(p=>{cx+=p.g.position.x;cz+=p.g.position.z;});cx/=grp.length;cz/=grp.length;
+      let r=0;grp.forEach(p=>r=Math.max(r,Math.hypot(p.g.position.x-cx,p.g.position.z-cz)));
+      const c={pos:0,neg:0,neu:0};grp.forEach(p=>{if(p.sent)c[p.sent]++;});const dom=c.pos>=c.neg&&c.pos>=c.neu?'pos':c.neg>=c.neu?'neg':'neu';
+      out.push({cx,cz,r:r+.7*st.cs,kw:top[0][0],kw2:top[1]&&top[1][1]>=2?top[1][0]:'',n:grp.length,dom});
+    }
+    return out.sort((a,b)=>b.n-a.n).slice(0,5); // 큰 무리 5개까지만
+  }
+  function updateRings(dt){
+    const T=st.T;st.rings=st.rings||[];
+    if(st.t-(st.lastCl||0)>1){st.lastCl=st.t;const cl=clusters();
+      st.rings.forEach(r=>r.want=0);
+      cl.forEach(c=>{let best=null,bd=3;st.rings.forEach(r=>{const d=Math.hypot(r.x-c.cx,r.z-c.cz);if(d<bd&&!r.claimed){bd=d;best=r;}});
+        if(!best){const m=new T.Mesh(new T.RingGeometry(.94,1,96),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.006;
+          const fill=new T.Mesh(new T.CircleGeometry(1,96),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));fill.rotation.x=-Math.PI/2;fill.position.y=.005;
+          st.scene.add(m,fill);const tag=document.createElement('div');tag.className='cl-tag';st.bubbles.appendChild(tag);
+          best={m,fill,tag,x:c.cx,z:c.cz,r:c.r,op:0};st.rings.push(best);}
+        best.claimed=true;best.want=1;best.tx=c.cx;best.tz=c.cz;best.tr=c.r;
+        const col={pos:0x3ecf8e,neg:0xf2777a,neu:0xa3a6ad}[c.dom];best.m.material.color.setHex(col);best.fill.material.color.setHex(col);
+        best.tag.innerHTML=`<b>#${escH(c.kw)}</b>${c.kw2?`#${escH(c.kw2)} `:''}<span>${c.n}명</span>`;});
+      st.rings.forEach(r=>r.claimed=false);}
+    st.rings=st.rings.filter(r=>{
+      r.op+=((r.want||0)-r.op)*Math.min(1,dt*2);
+      if(r.tx!=null){r.x+=(r.tx-r.x)*Math.min(1,dt*2);r.z+=(r.tz-r.z)*Math.min(1,dt*2);r.r+=(r.tr-r.r)*Math.min(1,dt*2);}
+      if(!r.want&&r.op<.02){st.scene.remove(r.m,r.fill);r.m.geometry.dispose();r.fill.geometry.dispose();r.tag.remove();return false;}
+      r.m.position.x=r.fill.position.x=r.x;r.m.position.z=r.fill.position.z=r.z;r.m.scale.setScalar(r.r);r.fill.scale.setScalar(r.r);
+      r.m.material.opacity=.55*r.op;r.fill.material.opacity=.07*r.op;
+      const v=st.tmp.set(r.x,0,r.z+r.r);v.project(st.cam);r.tag.style.transform=`translate3d(${((v.x*.5+.5)*st.W).toFixed(1)}px,${((-v.y*.5+.5)*st.H+4).toFixed(1)}px,0) translate(-50%,0)`;r.tag.style.opacity=r.op;
+      return true;});
+    const vis=st.rings.filter(r=>r.op>.1).sort((a,b)=>b.r-a.r);const taken=[];
+    vis.forEach(r=>{const b=r.tag.getBoundingClientRect();const hit=taken.some(q=>b.left<q.right+6&&b.right>q.left-6&&b.top<q.bottom+4&&b.bottom>q.top-4);
+      if(hit)r.tag.style.opacity=0;else taken.push(b);});
   }
 
   /* ── 감정 전염 ── */
@@ -255,7 +305,7 @@
   }
   function project(p,out){out.copy(p.g.position);out.y=1.95*p.size*st.cs+p.g.position.y;out.project(st.cam);return [(out.x*.5+.5)*st.W,(-out.y*.5+.5)*st.H];}
   /* 큰 말풍선은 화면 위 사각형이 다른 큰 말풍선과 겹치지 않을 때만 */
-  function estRect(p){const [x,y]=project(p,st.tmp);const lv=Math.min(3,Math.floor(Math.log10(1+p.tr.likes)));const w=[145,165,190,215][lv],h=lv>1?60:50;return {l:x-w/2,r:x+w/2,t:y-h-12,b:y};}
+  function estRect(p){const [x,y]=project(p,st.tmp);const lv=Math.min(3,Math.floor(Math.log10(1+p.tr.likes)));const w=[140,170,200,230][lv],h=lv>1?64:50;return {l:x-w/2,r:x+w/2,t:y-h-12,b:y};}
   function overlaps(r){
     for(const b of st.bub){if(!b.big)continue;const e=b.el.getBoundingClientRect(),s=st.el.getBoundingClientRect();
       const q={l:e.left-s.left-18,r:e.right-s.left+18,t:e.top-s.top-14,b:e.bottom-s.top+14};
@@ -269,9 +319,9 @@
     bubble(p,'big');return true;
   }
   function speak(){
-    const ready=st.people.filter(p=>st.t-p.born>1.2&&st.t-p.lastTalk>2.4&&(p.state==='talk'||p.infl>1.5)&&!st.bub.some(b=>b.p===p));
+    const ready=st.people.filter(p=>st.t-p.born>1.2&&st.t-p.lastTalk>Math.max(1.6,4.5-Math.log2(1+p.tr.reply)*.7)&&(p.state==='talk'||p.infl>1.5||p.tr.reply>=3)&&!st.bub.some(b=>b.p===p));
     if(!ready.length)return;
-    const w=ready.map(p=>1+p.infl*2+(p.strength>=2?1.5:0)+(p.kids.length?1:0)+(p.state==='talk'?3:0));
+    const w=ready.map(p=>1+p.infl*2+Math.log2(1+p.tr.reply)*1.6+(p.strength>=2?1.5:0)+(p.kids.length?1:0)+(p.state==='talk'?3:0));
     let r=Math.random()*w.reduce((a,b)=>a+b,0),p=ready[0];
     for(let i=0;i<ready.length;i++){r-=w[i];if(r<=0){p=ready[i];break;}}
     const tr=p.tr;
@@ -317,7 +367,7 @@
     st.all.forEach(d=>{const t=Date.parse(d.publishedAt)||0;const i=Math.max(0,Math.min(B-1,Math.floor((t-st.tmin)/(st.tmax-st.tmin||1)*B)));const k=K[d.sentiment];bins[i][k==='pos'?'p':k==='neg'?'n':'u']++;});
     const mx=Math.max(1,...bins.map(b=>b.p+b.n+b.u));const bw=w/B;
     bins.forEach((b,i)=>{const tot=b.p+b.n+b.u;if(!tot)return;const hh=Math.max(2,(tot/mx)*h);let y=h;
-      [['p','#1747b8'],['u','#a3a6ad'],['n','#b4161d']].forEach(([k,col])=>{const v=b[k]/tot*hh;x.fillStyle=col;x.globalAlpha=.85;x.fillRect(i*bw+1,y-v,bw-2,v);y-=v;});});
+      [['p','#3ecf8e'],['u','#a3a6ad'],['n','#f2777a']].forEach(([k,col])=>{const v=b[k]/tot*hh;x.fillStyle=col;x.globalAlpha=.85;x.fillRect(i*bw+1,y-v,bw-2,v);y-=v;});});
   }
   function spawnSched(s,opt){
     const parent=s.parentC?st.people.find(p=>p.c===s.parentC):null;
@@ -399,7 +449,7 @@
        p.armL.rotation.z+=(zL-p.armL.rotation.z)*L;p.armR.rotation.z+=(zR-p.armR.rotation.z)*L;}
       if(p.target)p.mat.color.lerp(p.target,Math.min(1,dt*3.5));
     }
-    if(st.people.length>3&&st.t-st.lastChat>.9&&!st.paused){st.lastChat=st.t;speak();}
+    if(st.people.length>3&&st.t-st.lastChat>.55&&!st.paused){st.lastChat=st.t;speak();}
     const W=st.W,Hh=st.H;
     st.bub=st.bub.filter(b=>{
       if(st.t-b.born>b.life||!b.p.g.parent){b.el.classList.remove('on');b.el.classList.add('off');setTimeout(()=>b.el.remove(),500);return false;}
@@ -416,6 +466,7 @@
      live.sort((x,y)=>(y.b.big-x.b.big)||(x.b.born-y.b.born));
      for(let i=0;i<live.length;i++)for(let j=0;j<i;j++){const A=live[i].r,B=live[j].r;
        if(A.left<B.right+6&&A.right>B.left-6&&A.top<B.bottom+6&&A.bottom>B.top-6){const bb=live[i].b;if(st.t-bb.born>bb.life*.6)bb.life=Math.min(bb.life,st.t-bb.born);break;}}}
+    updateRings(dt);
     if(st.t-(st.lastHud||0)>.1){st.lastHud=st.t;updateHud();}
     renderer.render(st.scene,cam);
     st.raf=requestAnimationFrame(loop);
