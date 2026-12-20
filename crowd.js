@@ -229,29 +229,30 @@
       let cx=0,cz=0;grp.forEach(p=>{cx+=p.g.position.x;cz+=p.g.position.z;});cx/=grp.length;cz/=grp.length;
       let r=0;grp.forEach(p=>r=Math.max(r,Math.hypot(p.g.position.x-cx,p.g.position.z-cz)));
       const c={pos:0,neg:0,neu:0};grp.forEach(p=>{if(p.sent)c[p.sent]++;});const dom=c.pos>=c.neg&&c.pos>=c.neu?'pos':c.neg>=c.neu?'neg':'neu';
-      out.push({cx,cz,r:r+.7*st.cs,kw:top[0][0],kw2:top[1]&&top[1][1]>=2?top[1][0]:'',n:grp.length,dom});
+      const imp=grp.reduce((a,p)=>a+1+p.infl*.8+Math.log2(1+p.tr.reply)*.5,0); // 중요도: 인원 + 좋아요 + 답글
+      out.push({cx,cz,r:r*.8+.3*st.cs,kw:top[0][0],kw2:top[1]&&top[1][1]>=2?top[1][0]:'',n:grp.length,dom,imp});
     }
-    return out.sort((a,b)=>b.n-a.n).slice(0,5); // 큰 무리 5개까지만
+    return out.sort((a,b)=>b.imp-a.imp).slice(0,3); // 큰 무리 5개까지만
   }
   function updateRings(dt){
     const T=st.T;st.rings=st.rings||[];
     if(st.t-(st.lastCl||0)>1){st.lastCl=st.t;const cl=clusters();
-      st.rings.forEach(r=>r.want=0);
+      st.rings.forEach(r=>{if(st.t-r.born>6)r.want=0;}); // 한 번 뜬 키워드는 최소 6초 유지
       cl.forEach(c=>{let best=null,bd=3;st.rings.forEach(r=>{const d=Math.hypot(r.x-c.cx,r.z-c.cz);if(d<bd&&!r.claimed){bd=d;best=r;}});
-        if(!best){const m=new T.Mesh(new T.RingGeometry(.94,1,96),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.006;
+        if(!best){const m=new T.Mesh(new T.RingGeometry(.988,1,128),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.006;
           const fill=new T.Mesh(new T.CircleGeometry(1,96),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));fill.rotation.x=-Math.PI/2;fill.position.y=.005;
           st.scene.add(m,fill);const tag=document.createElement('div');tag.className='cl-tag';st.bubbles.appendChild(tag);
-          best={m,fill,tag,x:c.cx,z:c.cz,r:c.r,op:0};st.rings.push(best);}
+          best={m,fill,tag,x:c.cx,z:c.cz,r:c.r,op:0,born:st.t,kwAt:-99};st.rings.push(best);}
         best.claimed=true;best.want=1;best.tx=c.cx;best.tz=c.cz;best.tr=c.r;
         const col={pos:0x3ecf8e,neg:0xf2777a,neu:0xa3a6ad}[c.dom];best.m.material.color.setHex(col);best.fill.material.color.setHex(col);
-        best.tag.innerHTML=`<b>#${escH(c.kw)}</b>${c.kw2?`#${escH(c.kw2)} `:''}<span>${c.n}명</span>`;});
+        if(st.t-best.kwAt>6){best.kwAt=st.t;best.tag.innerHTML=`<b>#${escH(c.kw)}</b>${c.kw2?`#${escH(c.kw2)}`:''}`;}});
       st.rings.forEach(r=>r.claimed=false);}
     st.rings=st.rings.filter(r=>{
       r.op+=((r.want||0)-r.op)*Math.min(1,dt*2);
       if(r.tx!=null){r.x+=(r.tx-r.x)*Math.min(1,dt*2);r.z+=(r.tz-r.z)*Math.min(1,dt*2);r.r+=(r.tr-r.r)*Math.min(1,dt*2);}
       if(!r.want&&r.op<.02){st.scene.remove(r.m,r.fill);r.m.geometry.dispose();r.fill.geometry.dispose();r.tag.remove();return false;}
       r.m.position.x=r.fill.position.x=r.x;r.m.position.z=r.fill.position.z=r.z;r.m.scale.setScalar(r.r);r.fill.scale.setScalar(r.r);
-      r.m.material.opacity=.55*r.op;r.fill.material.opacity=.07*r.op;
+      r.m.material.opacity=.45*r.op;r.fill.material.opacity=.04*r.op;
       const v=st.tmp.set(r.x,0,r.z+r.r);v.project(st.cam);r.tag.style.transform=`translate3d(${((v.x*.5+.5)*st.W).toFixed(1)}px,${((-v.y*.5+.5)*st.H+4).toFixed(1)}px,0) translate(-50%,0)`;r.tag.style.opacity=r.op;
       return true;});
     const vis=st.rings.filter(r=>r.op>.1).sort((a,b)=>b.r-a.r);const taken=[];
