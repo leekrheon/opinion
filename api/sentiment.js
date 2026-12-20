@@ -10,19 +10,26 @@
  *
  * Vercel 환경변수:
  *   OPENROUTER_API_KEY  — OpenRouter 키 (필수, 코드에 절대 쓰지 말 것)
- *   OPENROUTER_MODEL    — 선택, 기본 google/gemini-2.5-flash-lite
+ *   OPENROUTER_MODEL    — 선택, 기본 google/gemini-3.1-flash-lite
  *   SESSION_SECRET      — 기존과 동일
  */
 
 import { decrypt } from './_crypto.js';
 
 const MAX_ITEMS = 200;     // 요청당 댓글 수
-const MAX_CHARS = 220;     // 댓글당 최대 글자 (긴 댓글은 앞부분만으로도 감정 판단 충분)
+const MAX_CHARS = 600;     // 이 길이까지는 전문 그대로 전송
+const HEAD = 380, TAIL = 200; // 더 긴 댓글은 앞+뒤를 보냄 (결론이 끝에 오는 경우가 많음)
+function clip(t) {
+  t = String(t ?? '').replace(/\s+/g, ' ').trim();
+  return t.length <= MAX_CHARS ? t : t.slice(0, HEAD) + ' … ' + t.slice(-TAIL);
+}
 
 const SYSTEM = `너는 한국어 유튜브 댓글 감성 분류기다.
 각 댓글을 영상/대상/주제에 대한 작성자의 태도로 분류한다.
 P=긍정(칭찬,응원,공감,감사,호감) N=부정(비판,비난,조롱,분노,실망,반어적 비꼼) U=중립(질문,정보,단순 사실,타임스탬프,감정 불분명)
-반어("잘~한다 ㅋ", "참 대단하시네요")는 문맥상 비꼼이면 N.
+반어·비꼼은 겉말이 칭찬이어도 N. 예) "참 대단하시네요 ㅋㅋ 그 머리로"=N, "잘~한다 ㅋ"=N, "역시 믿고 거릅니다"=N, "와 진짜 대단하다 이걸 돈 받고 하네"=N
+긴 댓글은 전체 맥락과 마지막 결론을 기준으로 판단. 칭찬 후 비판으로 끝나면 N, 비판 후 응원으로 끝나면 P.
+"ㅋㅋ"는 단독으로는 감정 근거가 아니며 문맥을 따른다.
 출력 형식: 번호와 글자만, 공백으로 구분. 예) 1P 2N 3U
 설명·다른 글자 금지.`;
 
@@ -48,7 +55,7 @@ export default async function handler(req, res) {
   if (!apiKey) return res.status(503).json({ error: 'AI 분석이 설정되지 않았습니다.' });
 
   const lines = items.map((t, i) =>
-    `${i + 1}. ${String(t ?? '').replace(/\s+/g, ' ').trim().slice(0, MAX_CHARS)}`
+    `${i + 1}. ${clip(t)}`
   ).join('\n');
 
   try {
@@ -60,8 +67,9 @@ export default async function handler(req, res) {
         'X-Title': 'Opinion',
       },
       body: JSON.stringify({
-        model: process.env.OPENROUTER_MODEL || 'google/gemini-2.5-flash-lite',
+        model: process.env.OPENROUTER_MODEL || 'google/gemini-3.1-flash-lite',
         temperature: 0,
+        reasoning: { enabled: false },   // 사고 토큰 끄기 → 비용·속도 절감
         max_tokens: items.length * 5 + 20,
         messages: [
           { role: 'system', content: SYSTEM },
