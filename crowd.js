@@ -15,7 +15,7 @@
   const loadThree=()=>window.THREE?Promise.resolve():(loading||(loading=new Promise((res,rej)=>{const s=document.createElement('script');s.src=THREE_URL;s.onload=res;s.onerror=rej;document.head.appendChild(s);})));
 
   const CAP=120,PLAY_SEC=45,MAX_BIG=5,MAX_REPLY=3;
-  const COL={base:0x55585f,neu:0xa3a6ad,pos2:0x3ecf8e,pos1:0x8fdcb8,neg2:0xf2777a,neg1:0xf2aaab}; // 사이트 차트 색(DS_C)과 동일, 약한 감정은 옅게
+  const COL={base:0x55585f,neu:0xa3a6ad,pos2:0x2fbf7f,pos1:0xa6e6c8,neg2:0xee5f63,neg1:0xf7b8b9}; // 사이트 차트 색(DS_C)과 동일, 약한 감정은 옅게
   const K={Positive:'pos',Negative:'neg',Neutral:'neu'};
   const DOOR={x:12.6,z:-1.2,ry:-Math.PI/2+.35},X0=-11.5,X1=9.5;
   const DN={x:Math.sin(DOOR.ry),z:Math.cos(DOOR.ry)}; // 문 앞쪽(방 안쪽) 방향
@@ -39,7 +39,7 @@
   const escH=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const fmtK=n=>n>=10000?(n/10000).toFixed(1).replace('.0','')+'만':n>=1000?(n/1000).toFixed(1).replace('.0','')+'천':n.toLocaleString();
   const pad=n=>String(n).padStart(2,'0');
-  const fmtClock=t=>{const d=new Date(t);return {d:`${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())}`,h:`${pad(d.getHours())}:${pad(d.getMinutes())}`};};
+  const fmtClock=t=>{const d=new Date(t);return {d:`${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())}`,h:`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`};};
   const fmtSpan=ms=>{const m=Math.floor(ms/60000);if(m<60)return `${m}분`;const h=Math.floor(m/60);if(h<48)return `${h}시간 ${m%60}분`;return `${Math.floor(h/24)}일 ${h%24}시간`;};
 
   function fitCam(cam,W,H){
@@ -126,7 +126,7 @@
     const sh=new T.Mesh(st.blobGeo,new T.MeshBasicMaterial({map:st.blobTex,transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.004;g.add(sh);
     const parent=opt.parent||null;
     const rank=st.timeRank(tr.time);
-    const viaDoor=!opt.instant&&(opt.viaDoor!=null?opt.viaDoor:rank>=.5);
+    const viaDoor=!opt.instant; // 예외 없이 모두 문으로 입장(구간 이동 시에만 즉시 배치)
     if(opt.instant){const x=parent?parent.g.position.x+.9:X0+rank*(X1-X0);const tp=topicOf(tr);const k=st.topics?st.topics.length:1;g.position.set(x,0,parent?parent.g.position.z+.5:(Math.random()-.5)*11);}
     else if(viaDoor){g.position.set(DOOR.x-DN.x*.05,0,DOOR.z-DN.z*.05);st.door.until=st.t+1.6;}
     else g.position.set(-19,0,(Math.random()-.5)*10);
@@ -393,7 +393,7 @@
     }else if(st.mode==='play'&&!st.paused){
       st.prog=Math.min(1,st.prog+dt*st.speed/PLAY_SEC);
       const tnow=st.tmin+(st.tmax-st.tmin)*st.prog;let n=0;
-      for(const s of st.sched){if(!s.done&&s.t<=tnow&&n<4){if(spawnSched(s,{viaDoor:!s.parentC})){s.done=true;n++;}}}
+      if(st.t-(st.lastDoor||0)>Math.max(.07,.32/st.speed)){for(const s of st.sched){if(!s.done&&s.t<=tnow){if(spawnSched(s,{})){s.done=true;st.lastDoor=st.t;break;}}}} // 문으로 한 명씩 차례로
       if(st.prog>=1&&!st.ended){st.ended=true;}
     }
     const wantOpen=st.t<D.until?1:0;D.open+=(wantOpen-D.open)*Math.min(1,dt*(wantOpen?5:2.5));
@@ -402,7 +402,7 @@
     if(!st.paused){simulate(dt,walkMul);}
 
     for(const p of st.people){
-      p.g.scale.setScalar((p.parent?1:p.viaDoor?Math.min(1,.4+(st.t-p.born)*1.2):Math.min(1,(st.t-p.born)*2.2))*p.size*st.cs);
+      p.g.scale.setScalar((p.viaDoor?Math.min(1,.4+(st.t-p.born)*1.2):Math.min(1,(st.t-p.born)*2.2))*p.size*st.cs);
       const moving=p.speed>.25;
       // 바라보기: 반응 중이면 반응 대상(물러설 땐 반대), 답글이면 원댓글, 이동 중이면 진행 방향, 아니면 가까운 영향력자
       let tx=null,tz=null;
