@@ -1964,6 +1964,19 @@ canvas{display:block}
 .tkp-n{color:var(--t2);text-align:right;font-variant-numeric:tabular-nums;font-size:12px}
 .tkp-more{margin-top:14px;height:32px;padding:0 14px;border-radius:9px;border:1px solid var(--line2);background:transparent;color:var(--t1);font:inherit;font-size:12px;font-weight:500;cursor:pointer;transition:background .2s var(--ease)}
 .tkp-more:hover{background:rgba(255,255,255,.06)}
+.crowd-stage{position:relative;height:340px;margin-top:18px;border-radius:12px;overflow:hidden;background:radial-gradient(120% 90% at 50% 30%,#1d1e21 0%,#121314 70%)}
+.crowd-stage canvas{display:block;width:100%;height:100%}
+.crowd-bubbles{position:absolute;inset:0;pointer-events:none}
+.crowd-bubble{position:absolute;left:0;top:0;padding:6px 9px;border-radius:12px;background:rgba(250,250,250,.94);color:#121314;font-size:11px;line-height:1.4;box-shadow:0 6px 18px rgba(0,0,0,.35);opacity:0;scale:.6;transition:opacity .25s ease,scale .35s cubic-bezier(.2,1.4,.4,1),background .4s ease,color .4s ease;display:flex;gap:3px;white-space:nowrap}
+.crowd-bubble::after{content:'';position:absolute;left:50%;bottom:-5px;margin-left:-5px;border:5px solid transparent;border-bottom:0;border-top-color:inherit;border-top-color:rgba(250,250,250,.94)}
+.crowd-bubble.on{opacity:1;scale:1}
+.crowd-bubble i{width:4px;height:4px;border-radius:50%;background:#55575e;animation:crowdDot 1s infinite}
+.crowd-bubble i:nth-child(2){animation-delay:.15s}.crowd-bubble i:nth-child(3){animation-delay:.3s}
+@keyframes crowdDot{0%,100%{opacity:.3;transform:translateY(0)}50%{opacity:1;transform:translateY(-2px)}}
+.crowd-bubble.big{white-space:normal;width:max-content;max-width:190px;font-size:12px;font-weight:500;padding:8px 11px}
+.crowd-bubble[data-s="pos"]{background:#3b82f6;color:#fff}.crowd-bubble[data-s="pos"]::after{border-top-color:#3b82f6}
+.crowd-bubble[data-s="neg"]{background:#ef4444;color:#fff}.crowd-bubble[data-s="neg"]::after{border-top-color:#ef4444}
+@media(max-width:600px){.crowd-stage{height:240px}}
 .sol-wrap{margin-top:16px}
 .sol-emos{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 22px;margin-bottom:22px}
 .sol-emo-top{display:flex;align-items:baseline;gap:8px;font-size:13px;margin-bottom:6px}
@@ -2014,6 +2027,7 @@ canvas{display:block}
 .ts-tip .r i{width:7px;height:7px;border-radius:2px;display:inline-block}
 .ts-tip .r span{margin-left:auto;padding-left:14px;color:var(--t1)}
 </style>
+<script src="crowd.js" defer></script>
 </head>
 <body>
 
@@ -2564,6 +2578,7 @@ canvas{display:block}
       <span class="prog-pct" id="progPct">0%</span>
     </div>
     <div class="prog-track"><div class="prog-fill" id="progFill"></div></div>
+    <div id="crowdStage" class="crowd-stage"></div>
   </section>
 
   <!-- ── 대시보드 섹션 ── -->
@@ -4456,6 +4471,7 @@ async function fetchComments(vid,max){
       throw new Error(msg);
     }
     if(!d.items?.length)break;
+    const _before=list.length;
     for(const item of d.items){
       const sn=item.snippet.topLevelComment.snippet;
       const replies=(item.replies?.comments||[]).map(rc=>({
@@ -4472,6 +4488,7 @@ async function fetchComments(vid,max){
       });
       if(list.length>=max)break;
     }
+    window.Crowd&&Crowd.feed(list.length,max,list.slice(_before));
     token=d.nextPageToken||'';if(!token)break;
   }
   if(!list.length)throw new Error('댓글을 찾을 수 없습니다. 댓글이 비활성화된 영상일 수 있습니다.');
@@ -4622,6 +4639,7 @@ async function run(){
   document.getElementById('subPageWrap').style.display='none';
   document.getElementById('blockSec').style.display='none';
   document.getElementById('progSec').style.display='block';
+  window.Crowd&&Crowd.start(document.getElementById('crowdStage'));
   setProg(5,'연결 중...');
   try{
     setProg(10,'영상 정보 가져오는 중...');
@@ -4652,12 +4670,14 @@ async function run(){
       replies:(c.replies||[]).map(r=>({...r,sentiment:sentOf(r.text)})),
     }));
     filtered=allData;
+    if(window.Crowd){Crowd.colorize(allData);setProg(88,'감정 분석 결과 반영 중...');await new Promise(r=>setTimeout(r,2400));}
     setProg(90,'시각화 구성 중...');await tick();
     renderAll(allData);
     aiInsight(vInfo,allData);aiSolution(vInfo,allData);
     setProg(100,'완료');
     await new Promise(r=>setTimeout(r,350));
     document.getElementById('progSec').style.display='none';
+    window.Crowd&&Crowd.stop();
 
     // 세로 스트림 초기화
     vstreamPool=[...allData];
