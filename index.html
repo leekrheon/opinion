@@ -4247,6 +4247,37 @@ async function fetchComments(vid,max){
   return list;
 }
 
+/* ─── AI 배치 감성 분석 (OpenRouter, /api/sentiment) ───
+   가성비 전략:
+   1) 중복 댓글 제거 (같은 문장은 1번만 판정)
+   2) 의미 없는 초단문(이모지/ㅋㅋ 1~2자)은 AI에 안 보내고 로컬 분석
+   3) 200개씩 묶어 한 요청으로 → 모델은 "1P 2N" 형식으로만 답해 출력 토큰 최소화
+   4) 3개 요청 병렬, 실패한 묶음/누락 항목은 기존 로컬 분석으로 자동 대체 */
+function normCmt(t){return String(t||'').replace(/\s+/g,' ').trim()}
+async function aiSentimentBatch(texts){
+  const map=new Map();
+  const uniq=[...new Set(texts.map(normCmt))].filter(t=>t.replace(/[\sㅋㅎㅠㅜ.!?~^]/g,'').length>=2);
+  if(!uniq.length)return map;
+  const CH=200,PAR=3,chunks=[];
+  for(let i=0;i<uniq.length;i+=CH)chunks.push(uniq.slice(i,i+CH));
+  const L={P:'Positive',N:'Negative',U:'Neutral'};
+  let done=0,next=0;
+  async function worker(){
+    while(next<chunks.length){
+      const chunk=chunks[next++];
+      try{
+        const r=await fetch('/api/sentiment',{method:'POST',headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({session:_SESSION_TOKEN,items:chunk})});
+        if(r.ok){const d=await r.json();(d.labels||[]).forEach((l,i)=>{if(L[l])map.set(chunk[i],L[l]);});}
+      }catch(e){/* 로컬 분석으로 대체 */}
+      done++;
+      setProg(74+Math.round(done/chunks.length*14),`AI 감성 분석 중... (${done}/${chunks.length})`);
+    }
+  }
+  await Promise.all(Array.from({length:Math.min(PAR,chunks.length)},worker));
+  return map;
+}
+
 async function run(){
   hideErr();
   document.getElementById('barErr').textContent='';
@@ -4285,12 +4316,16 @@ async function run(){
     if(channelEl)channelEl.textContent=vInfo.channel||'—';
     document.getElementById('videoInfoSec').style.display='block';
     const raw=await fetchComments(vid,max);
-    setProg(74,`${raw.length}개 댓글 분석 중...`);
+    setProg(74,`${raw.length}개 댓글 AI 분석 중...`);
     await tick();
+    const allTexts=[];
+    raw.forEach(c=>{allTexts.push(c.text);(c.replies||[]).forEach(r=>allTexts.push(r.text));});
+    const aiMap=await aiSentimentBatch(allTexts);
+    const sentOf=t=>aiMap.get(normCmt(t))||getSentiment(t);
     allData=raw.map(c=>({
       ...c,
-      sentiment:getSentiment(c.text),
-      replies:(c.replies||[]).map(r=>({...r,sentiment:getSentiment(r.text)})),
+      sentiment:sentOf(c.text),
+      replies:(c.replies||[]).map(r=>({...r,sentiment:sentOf(r.text)})),
     }));
     filtered=allData;
     setProg(90,'시각화 구성 중...');await tick();

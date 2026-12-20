@@ -1,0 +1,89 @@
+/**
+ * /api/sentiment  —  OpenRouter 배치 감성 분석
+ *
+ * 댓글을 1건씩 보내지 않고, 한 요청에 최대 MAX_ITEMS개를 번호 매겨 묶어 보냅니다.
+ * 모델은 "1P 2N 3U ..." 처럼 번호+한 글자만 답하므로 출력 토큰이 극도로 적습니다.
+ *
+ * POST body: { session, items: string[] }
+ *   - session: 기존 세션 토큰 (로그인한 사용자만 호출 가능 → 크레딧 도용 방지)
+ * 응답: { labels: ('P'|'N'|'U'|null)[] }   null = 모델이 판정 못함 → 클라이언트가 로컬 분석으로 대체
+ *
+ * Vercel 환경변수:
+ *   OPENROUTER_API_KEY  — OpenRouter 키 (필수, 코드에 절대 쓰지 말 것)
+ *   OPENROUTER_MODEL    — 선택, 기본 google/gemini-2.5-flash-lite
+ *   SESSION_SECRET      — 기존과 동일
+ */
+
+import { decrypt } from './_crypto.js';
+
+const MAX_ITEMS = 200;     // 요청당 댓글 수
+const MAX_CHARS = 220;     // 댓글당 최대 글자 (긴 댓글은 앞부분만으로도 감정 판단 충분)
+
+const SYSTEM = `너는 한국어 유튜브 댓글 감성 분류기다.
+각 댓글을 영상/대상/주제에 대한 작성자의 태도로 분류한다.
+P=긍정(칭찬,응원,공감,감사,호감) N=부정(비판,비난,조롱,분노,실망,반어적 비꼼) U=중립(질문,정보,단순 사실,타임스탬프,감정 불분명)
+반어("잘~한다 ㅋ", "참 대단하시네요")는 문맥상 비꼼이면 N.
+출력 형식: 번호와 글자만, 공백으로 구분. 예) 1P 2N 3U
+설명·다른 글자 금지.`;
+
+export default async function handler(req, res) {
+  const origin = req.headers['origin'] || '';
+  const host = (req.headers['host'] || '').split(':')[0];
+  if (origin) {
+    let oh = '';
+    try { oh = new URL(origin).hostname; } catch {}
+    if (oh !== host) return res.status(403).json({ error: 'Forbidden' });
+  }
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Method Not Allowed' });
+
+  const { session, items } = req.body ?? {};
+  if (!session || !decrypt(session)) {
+    return res.status(401).json({ error: '세션이 만료되었습니다. 다시 로그인해주세요.' });
+  }
+  if (!Array.isArray(items) || !items.length || items.length > MAX_ITEMS) {
+    return res.status(400).json({ error: `items는 1~${MAX_ITEMS}개 배열이어야 합니다.` });
+  }
+
+  const apiKey = process.env.OPENROUTER_API_KEY;
+  if (!apiKey) return res.status(503).json({ error: 'AI 분석이 설정되지 않았습니다.' });
+
+  const lines = items.map((t, i) =>
+    `${i + 1}. ${String(t ?? '').replace(/\s+/g, ' ').trim().slice(0, MAX_CHARS)}`
+  ).join('\n');
+
+  try {
+    const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${apiKey}`,
+        'Content-Type': 'application/json',
+        'X-Title': 'Opinion',
+      },
+      body: JSON.stringify({
+        model: process.env.OPENROUTER_MODEL || 'google/gemini-2.5-flash-lite',
+        temperature: 0,
+        max_tokens: items.length * 5 + 20,
+        messages: [
+          { role: 'system', content: SYSTEM },
+          { role: 'user', content: lines },
+        ],
+      }),
+    });
+    const d = await r.json();
+    if (!r.ok || d.error) {
+      console.error('[/api/sentiment] upstream:', d.error?.message || r.status);
+      return res.status(502).json({ error: 'AI 분석 요청 실패' });
+    }
+
+    const out = d.choices?.[0]?.message?.content || '';
+    const labels = new Array(items.length).fill(null);
+    for (const m of out.matchAll(/(\d+)\s*[.:)\-]?\s*([PNU])/gi)) {
+      const idx = parseInt(m[1], 10) - 1;
+      if (idx >= 0 && idx < items.length) labels[idx] = m[2].toUpperCase();
+    }
+    return res.status(200).json({ labels, usage: d.usage || null });
+  } catch (e) {
+    console.error('[/api/sentiment] error:', e.message);
+    return res.status(500).json({ error: '서버 오류가 발생했습니다.' });
+  }
+}
