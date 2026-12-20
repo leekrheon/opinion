@@ -1,0 +1,80 @@
+/**
+ * /api/insight  —  분석 요약 한 줄(2~3문장) AI 인사이트 생성
+ *
+ * 전체 댓글을 다시 보내지 않고, 이미 계산된 통계 + 좋아요 상위 대표 댓글만 보내 비용을 최소화합니다.
+ * (요청 1회, 입력 약 3~6천 토큰 → 1회당 약 $0.001~0.002)
+ *
+ * POST body: { session, title, channel, stats:{total,pos,neg,neu}, keywords:string[], samples:[{t,s,l}] }
+ *   samples: t=댓글, s=P/N/U, l=좋아요 수 (최대 60개)
+ * 응답: { insight: string }
+ *
+ * Vercel 환경변수: OPENROUTER_API_KEY, OPENROUTER_INSIGHT_MODEL(선택), SESSION_SECRET
+ */
+
+import { decrypt } from './_crypto.js';
+
+const SYSTEM = `너는 유튜브 여론 분석가다. 주어진 통계와 대표 댓글을 읽고 "분석 요약"을 한국어로 쓴다.
+규칙:
+- 2~3문장, 합계 180자 이내. 존댓말(~습니다).
+- 단순히 긍정/부정 비율을 되풀이하지 말고, 사람들이 "무엇에 대해, 왜" 그렇게 반응하는지 핵심 쟁점을 짚는다.
+- 반응의 대상이 갈리면 구분한다 (예: 출연자에겐 호의적, 소속사/제작사에는 비판적).
+- 좋아요가 많은 댓글의 논조를 여론의 중심으로 본다.
+- 댓글에 없는 사실은 지어내지 않는다. 고유명사는 댓글에 나온 그대로 쓴다.
+- 마크다운, 따옴표, 머리말 없이 본문만 출력.`;
+
+export default async function handler(req, res) {
+  const origin = req.headers['origin'] || '';
+  const host = (req.headers['host'] || '').split(':')[0];
+  if (origin) {
+    let oh = '';
+    try { oh = new URL(origin).hostname; } catch {}
+    if (oh !== host) return res.status(403).json({ error: 'Forbidden' });
+  }
+  if (req.method !== 'POST') return res.status(405).json({ error: 'Method Not Allowed' });
+
+  const { session, title, channel, stats, keywords, samples } = req.body ?? {};
+  if (!session || !decrypt(session)) return res.status(401).json({ error: '세션이 만료되었습니다.' });
+  if (!stats || !Array.isArray(samples)) return res.status(400).json({ error: 'stats, samples 필요' });
+
+  const apiKey = process.env.OPENROUTER_API_KEY;
+  if (!apiKey) return res.status(503).json({ error: 'AI 분석이 설정되지 않았습니다.' });
+
+  const S = { P: '긍정', N: '부정', U: '중립' };
+  const n = v => Math.max(0, parseInt(v) || 0);
+  const lines = samples.slice(0, 60).map((c, i) =>
+    `${i + 1}. [${S[c.s] || '중립'}·좋아요 ${n(c.l)}] ${String(c.t ?? '').replace(/\s+/g, ' ').trim().slice(0, 300)}`
+  ).join('\n');
+
+  const user = `영상 제목: ${String(title || '').slice(0, 150)}
+채널: ${String(channel || '').slice(0, 80)}
+분석 댓글 ${n(stats.total)}개 · 긍정 ${n(stats.pos)} · 부정 ${n(stats.neg)} · 중립 ${n(stats.neu)}
+자주 나온 키워드: ${(Array.isArray(keywords) ? keywords : []).slice(0, 10).join(', ')}
+
+좋아요 상위 대표 댓글:
+${lines}`;
+
+  try {
+    const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+      method: 'POST',
+      headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json', 'X-Title': 'Opinion' },
+      body: JSON.stringify({
+        model: process.env.OPENROUTER_INSIGHT_MODEL || process.env.OPENROUTER_MODEL || 'google/gemini-3.1-flash-lite',
+        temperature: 0.3,
+        reasoning: { enabled: false },
+        max_tokens: 400,
+        messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: user }],
+      }),
+    });
+    const d = await r.json();
+    if (!r.ok || d.error) {
+      console.error('[/api/insight] upstream:', d.error?.message || r.status);
+      return res.status(502).json({ error: 'AI 요약 요청 실패' });
+    }
+    const insight = (d.choices?.[0]?.message?.content || '').replace(/[*#`]/g, '').trim();
+    if (!insight) return res.status(502).json({ error: '빈 응답' });
+    return res.status(200).json({ insight, usage: d.usage || null });
+  } catch (e) {
+    console.error('[/api/insight] error:', e.message);
+    return res.status(500).json({ error: '서버 오류가 발생했습니다.' });
+  }
+}

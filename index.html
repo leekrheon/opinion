@@ -438,6 +438,8 @@ html{
 .ai-badge.ok{background:rgba(34,197,94,.12);color:#22c55e}
 .ai-badge.fail{background:rgba(239,68,68,.12);color:#ef4444}
 @keyframes aiPulse{50%{opacity:.25}}
+.ai-ins-tag{display:inline-block;vertical-align:2px;margin-right:6px;padding:2px 9px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(34,197,94,.12);color:#22c55e}
+.ai-ins-tag.loading{background:rgba(255,255,255,.06);color:#9ca3af;animation:aiPulse 1s infinite}
 #progSec{display:none;margin-bottom:40px;background:#1c1c1c;border-radius:14px;padding:20px 24px}
 .prog-top{display:flex;justify-content:space-between;margin-bottom:10px}
 .prog-msg{font-size:13px;color:var(--g5)}
@@ -4301,6 +4303,27 @@ async function aiSentimentBatch(texts){
   return map;
 }
 
+/* ─── 분석 요약 AI 인사이트 (/api/insight) ───
+   로컬 요약을 먼저 보여주고, 통계 + 좋아요 상위 대표 댓글만 보내 AI 요약으로 교체 (요청 1회) */
+async function aiInsight(vInfo,data){
+  const el=document.getElementById('sumTxt');if(!el||!data.length)return;
+  const localTxt=el.textContent;
+  el.innerHTML=`<span class="ai-ins-tag loading">AI 인사이트 생성 중…</span> ${esc(localTxt)}`;
+  const code={Positive:'P',Negative:'N',Neutral:'U'};
+  const byLike=[...data].sort((a,b)=>(b.likes||0)-(a.likes||0));
+  const pick=[...byLike.slice(0,40),...byLike.filter(d=>d.sentiment==='Positive').slice(0,10),...byLike.filter(d=>d.sentiment==='Negative').slice(0,10)];
+  const samples=[...new Set(pick)].map(d=>({t:d.text,s:code[d.sentiment]||'U',l:d.likes||0}));
+  const keywords=[...document.querySelectorAll('#sumChips .kchip')].map(e=>e.textContent);
+  const stats={total:data.length,pos:data.filter(d=>d.sentiment==='Positive').length,neg:data.filter(d=>d.sentiment==='Negative').length,neu:data.filter(d=>d.sentiment==='Neutral').length};
+  try{
+    const r=await fetch('/api/insight',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({session:_SESSION_TOKEN,title:vInfo.title,channel:vInfo.channel,stats,keywords,samples})});
+    const d=r.ok?await r.json():null;
+    if(d&&d.insight){el.innerHTML=`<span class="ai-ins-tag">AI 인사이트</span> ${esc(d.insight)}`;return;}
+  }catch(e){}
+  el.textContent=localTxt;
+}
+
 async function run(){
   hideErr();
   document.getElementById('barErr').textContent='';
@@ -4358,6 +4381,7 @@ async function run(){
     filtered=allData;
     setProg(90,'시각화 구성 중...');await tick();
     renderAll(allData);
+    aiInsight(vInfo,allData);
     setProg(100,'완료');
     await new Promise(r=>setTimeout(r,350));
     document.getElementById('progSec').style.display='none';
