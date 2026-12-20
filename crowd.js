@@ -14,8 +14,8 @@
   let loading=null;
   const loadThree=()=>window.THREE?Promise.resolve():(loading||(loading=new Promise((res,rej)=>{const s=document.createElement('script');s.src=THREE_URL;s.onload=res;s.onerror=rej;document.head.appendChild(s);})));
 
-  const CAP=120,PLAY_SEC=45,MAX_BIG=4,MAX_REPLY=3;
-  const COL={base:0x6e7178,neu:0xf1f2f4,pos2:0x1747b8,pos1:0x3d68cc,neg2:0xb4161d,neg1:0xc94a50};
+  const CAP=120,PLAY_SEC=45,MAX_BIG=5,MAX_REPLY=3;
+  const COL={base:0x6e7178,neu:0xa3a6ad,pos2:0x1747b8,pos1:0x3d68cc,neg2:0xb4161d,neg1:0xc94a50};
   const K={Positive:'pos',Negative:'neg',Neutral:'neu'};
   const DOOR={x:12.6,z:-1.2},X0=-11.5,X1=9.5;
   const lin=h=>new window.THREE.Color(h).convertSRGBToLinear();
@@ -232,7 +232,7 @@
     bubble(p,'big');return true;
   }
   function speak(){
-    const ready=st.people.filter(p=>st.t-p.born>1.2&&st.t-p.lastTalk>3&&!st.bub.some(b=>b.p===p));
+    const ready=st.people.filter(p=>st.t-p.born>1.2&&st.t-p.lastTalk>2.4&&!st.bub.some(b=>b.p===p));
     if(!ready.length)return;
     const w=ready.map(p=>1+p.infl*2+(p.strength>=2?1.5:0)+(p.kids.length?1:0));
     let r=Math.random()*w.reduce((a,b)=>a+b,0),p=ready[0];
@@ -240,7 +240,9 @@
     const tr=p.tr;
     if(tr.emojiOnly){bubble(p,'emoji');return;}
     if(tryBig(p))return;
-    bubble(p,tr.question?'q':tr.laugh?'laugh':tr.love?'heart':'dots');
+    // 실제 내용을 말할 자리가 없을 때만 가끔 짧은 반응(질문·웃음·하트), 의미 없는 '···'는 드물게
+    if(tr.question)bubble(p,'q');else if(tr.laugh)bubble(p,'laugh');else if(tr.love)bubble(p,'heart');
+    else if(Math.random()<.12)bubble(p,'dots');
   }
 
   /* ── 시계·재생 컨트롤 ── */
@@ -269,7 +271,9 @@
     if(st.mode==='play'){
       const now=st.tmin+(st.tmax-st.tmin)*st.prog;const f=fmtClock(now);
       H.querySelector('.ch-time').textContent=f.h;H.querySelector('.ch-date').textContent=`${f.d} · 첫 댓글 +${fmtSpan(now-st.tmin)}`;
-      const d=new Date(now);H.querySelector('.ch-hh').style.transform=`rotate(${(d.getHours()%12+d.getMinutes()/60)*30}deg)`;H.querySelector('.ch-mm').style.transform=`rotate(${d.getMinutes()*6}deg)`;
+      // 바늘 각도: 0~360 되돌림 없이 연속 값(정각에 거꾸로 도는 현상 방지)
+      const local=(now-new Date(now).getTimezoneOffset()*60000)/60000;
+      H.querySelector('.ch-hh').style.transform=`rotate(${(local/720%1)*360}deg)`;H.querySelector('.ch-mm').style.transform=`rotate(${(local/60%1)*360}deg)`;
       H.querySelector('.ch-head').style.left=st.prog*100+'%';
     }
   }
@@ -280,7 +284,7 @@
     st.all.forEach(d=>{const t=Date.parse(d.publishedAt)||0;const i=Math.max(0,Math.min(B-1,Math.floor((t-st.tmin)/(st.tmax-st.tmin||1)*B)));const k=K[d.sentiment];bins[i][k==='pos'?'p':k==='neg'?'n':'u']++;});
     const mx=Math.max(1,...bins.map(b=>b.p+b.n+b.u));const bw=w/B;
     bins.forEach((b,i)=>{const tot=b.p+b.n+b.u;if(!tot)return;const hh=Math.max(2,(tot/mx)*h);let y=h;
-      [['p','#1747b8'],['u','#d9dadd'],['n','#b4161d']].forEach(([k,col])=>{const v=b[k]/tot*hh;x.fillStyle=col;x.globalAlpha=.85;x.fillRect(i*bw+1,y-v,bw-2,v);y-=v;});});
+      [['p','#1747b8'],['u','#a3a6ad'],['n','#b4161d']].forEach(([k,col])=>{const v=b[k]/tot*hh;x.fillStyle=col;x.globalAlpha=.85;x.fillRect(i*bw+1,y-v,bw-2,v);y-=v;});});
   }
   function spawnSched(s,opt){
     const parent=s.parentC?st.people.find(p=>p.c===s.parentC):null;
