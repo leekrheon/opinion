@@ -1965,6 +1965,14 @@ canvas{display:block}
 .tkp-more{margin-top:14px;height:32px;padding:0 14px;border-radius:9px;border:1px solid var(--line2);background:transparent;color:var(--t1);font:inherit;font-size:12px;font-weight:500;cursor:pointer;transition:background .2s var(--ease)}
 .tkp-more:hover{background:rgba(255,255,255,.06)}
 .sol-wrap{margin-top:16px}
+.sol-emos{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 22px;margin-bottom:22px}
+.sol-emo-top{display:flex;align-items:baseline;gap:8px;font-size:13px;margin-bottom:6px}
+.sol-emo-n{font-weight:600;color:var(--t1)}
+.sol-emo-t{color:var(--t3);font-size:12px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sol-emo-v{color:var(--t2);font-variant-numeric:tabular-nums;font-size:12px}
+.sol-emo-bar{height:6px;border-radius:99px;background:rgba(255,255,255,.06);overflow:hidden}
+.sol-emo-bar i{display:block;height:100%;border-radius:99px;background:rgba(255,255,255,.6);transform-origin:left;animation:tkpGrow .7s var(--ease) both}
+.sol-emo-q{margin-top:6px;font-size:12px;color:var(--t2);line-height:1.5;overflow:hidden;text-overflow:ellipsis;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
 .sol-head{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:18px;flex-wrap:wrap}
 .sol-head .sec-zone-title{margin:0 !important}
 .sol-sub{font-size:12px;color:var(--t3)}
@@ -4555,8 +4563,10 @@ async function aiSolution(vInfo,data){
   w.style.display='';b.innerHTML='<div class="sol-loading"><span class="ai-ins-tag loading">AI 솔루션 생성 중…</span><div class="sol-sk"></div><div class="sol-sk" style="width:70%"></div><div class="sol-sk" style="width:85%"></div></div>';
   const code={Positive:'P',Negative:'N',Neutral:'U'};
   const byLike=[...data].sort((a,b)=>(b.likes||0)-(a.likes||0));
-  const pick=[...byLike.slice(0,40),...byLike.filter(d=>d.sentiment==='Positive').slice(0,10),...byLike.filter(d=>d.sentiment==='Negative').slice(0,10)];
-  const samples=[...new Set(pick)].map(d=>({t:d.text,s:code[d.sentiment]||'U',l:d.likes||0}));
+  /* 감정 진단용: 좋아요 상위 + 감성별 상위 + 무작위 표본(조용한 다수) */
+  const rnd=[...data].sort(()=>Math.random()-.5).slice(0,20);
+  const pick=[...byLike.slice(0,45),...byLike.filter(d=>d.sentiment==='Negative').slice(0,20),...byLike.filter(d=>d.sentiment==='Positive').slice(0,15),...rnd];
+  const samples=[...new Set(pick)].slice(0,100).map(d=>({t:d.text,s:code[d.sentiment]||'U',l:d.likes||0}));
   const keywords=[...document.querySelectorAll('#sumChips .kchip')].map(e=>e.textContent);
   const stats={total:data.length,pos:data.filter(d=>d.sentiment==='Positive').length,neg:data.filter(d=>d.sentiment==='Negative').length,neu:data.filter(d=>d.sentiment==='Neutral').length};
   try{
@@ -4565,9 +4575,10 @@ async function aiSolution(vInfo,data){
     if(!x)throw 0;
     const A=a=>Array.isArray(a)?a:[];
     b.innerHTML=`
+      ${A(x.emotions).length?`<div class="sol-label">감정 진단</div><div class="sol-emos">${A(x.emotions).map(m=>{const v=Math.max(0,Math.min(100,parseInt(m.share)||0));return `<div class="sol-emo"><div class="sol-emo-top"><span class="sol-emo-n">${esc(m.name||'')}</span><span class="sol-emo-t">→ ${esc(m.target||'')}</span><span class="sol-emo-v">${v}%</span></div><div class="sol-emo-bar"><i style="width:${v}%"></i></div>${m.evidence?`<div class="sol-emo-q">“${esc(m.evidence)}”</div>`:''}</div>`}).join('')}</div>`:''}
       <div class="sol-diag"><div class="sol-pills"><span class="sol-pill">${esc(x.type||'')}</span>${x.tone?`<span class="sol-pill ghost">톤 · ${esc(x.tone)}</span>`:''}</div><p>${esc(x.situation||'')}</p></div>
       <div class="sol-label">콘텐츠 대응</div>
-      <div class="sol-grid">${A(x.actions).map((a,i)=>`<div class="sol-card"><div class="sol-n">${String(i+1).padStart(2,'0')}</div><div class="sol-t">${esc(a.title||'')}</div><div class="sol-how">${esc(a.how||'')}</div><div class="sol-why">${esc(a.why||'')}</div>${a.ref?`<div class="sol-ref">${esc(a.ref)}</div>`:''}</div>`).join('')}</div>
+      <div class="sol-grid">${A(x.actions).map((a,i)=>`<div class="sol-card"><div class="sol-n">${String(i+1).padStart(2,'0')}${a.for?` · ${esc(a.for)}`:''}</div><div class="sol-t">${esc(a.title||'')}</div><div class="sol-how">${esc(a.how||'')}</div><div class="sol-why">${esc(a.why||'')}</div>${a.ref?`<div class="sol-ref">${esc(a.ref)}</div>`:''}</div>`).join('')}</div>
       <div class="sol-label">댓글 응답 예시</div>
       <div class="sol-replies">${A(x.replies).map(r=>`<div class="sol-reply"><div class="sol-target">${esc(r.target||'')}</div><div class="sol-bubble"><span>${esc(r.text||'')}</span><button class="sol-copy" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent);this.textContent='복사됨';setTimeout(()=>this.textContent='복사',1200)">복사</button></div><div class="sol-why">${esc(r.why||'')}${r.ref?` · <span class="sol-ref-in">${esc(r.ref)}</span>`:''}</div></div>`).join('')}</div>
       ${A(x.avoid).length?`<div class="sol-label">피해야 할 대응</div><div class="sol-avoid">${A(x.avoid).map(v=>`<div class="sol-av"><span class="sol-x">✕</span><div><b>${esc(v.what||'')}</b><span>${esc(v.why||'')}</span></div></div>`).join('')}</div>`:''}
