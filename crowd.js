@@ -15,7 +15,7 @@
   const loadThree=()=>window.THREE?Promise.resolve():(loading||(loading=new Promise((res,rej)=>{const s=document.createElement('script');s.src=THREE_URL;s.onload=res;s.onerror=rej;document.head.appendChild(s);})));
 
   const CAP=120,PLAY_SEC=45,MAX_BIG=5,MAX_REPLY=3;
-  const COL={base:0x55585f,neu:0xa3a6ad,pos2:0x2fbf7f,pos1:0xa6e6c8,neg2:0xee5f63,neg1:0xf7b8b9}; // 사이트 차트 색(DS_C)과 동일, 약한 감정은 옅게
+  const COL={base:0x55585f,neu:0xa3a6ad,pos2:0x2fbf7f,pos1:0x62cc9b,neg2:0xee5f63,neg1:0xf08d90}; // 사이트 차트 색(DS_C)과 동일, 약한 감정은 옅게
   const K={Positive:'pos',Negative:'neg',Neutral:'neu'};
   const DOOR={x:12.6,z:-1.2,ry:-Math.PI/2+.35},X0=-11.5,X1=9.5;
   const DN={x:Math.sin(DOOR.ry),z:Math.cos(DOOR.ry)}; // 문 앞쪽(방 안쪽) 방향
@@ -245,7 +245,7 @@
       cl.forEach(c=>{let best=null,bd=3;st.rings.forEach(r=>{const d=Math.hypot(r.x-c.cx,r.z-c.cz);if(d<bd&&!r.claimed){bd=d;best=r;}});
         if(!best){const m=new T.Mesh(new T.RingGeometry(.988,1,128),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));m.rotation.x=-Math.PI/2;m.position.y=.006;
           const fill=new T.Mesh(new T.CircleGeometry(1,96),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));fill.rotation.x=-Math.PI/2;fill.position.y=.005;
-          st.scene.add(m,fill);const tag=document.createElement('div');tag.className='cl-tag';st.bubbles.prepend(tag);
+          m.visible=fill.visible=false;st.scene.add(m,fill);const tag=document.createElement('div');tag.className='cl-tag';tag.style.display='none';st.bubbles.prepend(tag); // 원·키워드는 표시하지 않고 무리 행동에만 사용
           best={m,fill,tag,x:c.cx,z:c.cz,r:c.r,op:0,born:st.t,kwAt:-99};st.rings.push(best);}
         // 같은 키워드 구성원: 무리 중심을 바라보며 원형으로 서서 멈춘다
         {const n=c.mem.length,R=Math.max(.8,.23*n)*st.cs;
@@ -315,7 +315,7 @@
   }
   function project(p,out){out.copy(p.g.position);out.y=1.95*p.size*st.cs+p.g.position.y;out.project(st.cam);return [(out.x*.5+.5)*st.W,(-out.y*.5+.5)*st.H];}
   /* 큰 말풍선은 화면 위 사각형이 다른 큰 말풍선과 겹치지 않을 때만 */
-  function estRect(p){const [x,y]=project(p,st.tmp);const lv=Math.min(3,Math.floor(Math.log10(1+p.tr.likes)));const w=[140,170,200,230][lv],h=lv>1?64:50;return {l:x-w/2,r:x+w/2,t:y-h-12,b:y};}
+  function estRect(p){const [x,y]=project(p,st.tmp);const lv=Math.min(3,Math.floor(Math.log10(1+p.tr.likes)));const w=[125,150,175,200][lv],h=lv>1?56:46;return {l:x-w/2,r:x+w/2,t:y-h-12,b:y};}
   function overlaps(r){
     for(const b of st.bub){if(!b.big)continue;const e=b.el.getBoundingClientRect(),s=st.el.getBoundingClientRect();
       const q={l:e.left-s.left-18,r:e.right-s.left+18,t:e.top-s.top-14,b:e.bottom-s.top+14};

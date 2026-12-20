@@ -1971,7 +1971,7 @@ canvas{display:block}
 .crowd-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13px;font-weight:600;color:var(--t1)}
 .crowd-legend{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--t2)}
 .crowd-legend i{width:8px;height:8px;border-radius:50%;margin-left:8px}
-.lg-p{background:#3ecf8e}.lg-n{background:#f2777a}.lg-u{background:#a3a6ad}
+.lg-p{background:#2fbf7f}.lg-n{background:#ee5f63}.lg-u{background:#a3a6ad}
 .crowd-legend em{font-style:normal;color:var(--t3);margin-left:12px}
 .crowd-stage>canvas{display:block;width:100%;height:100%}
 .crowd-hud{position:absolute;inset:0;pointer-events:none;font-variant-numeric:tabular-nums}
@@ -2022,10 +2022,10 @@ canvas{display:block}
 .cb-sym{font-size:13px;font-weight:700;line-height:1;padding:1px 2px}
 .cb-heart{color:#e5262f}
 .cb-big .cb-in{max-width:var(--mw,180px)}
-.cb-l0 .cb-in{--mw:140px;font-size:10px}
-.cb-l1 .cb-in{--mw:170px;font-size:11.5px}
-.cb-l2 .cb-in{--mw:200px;font-size:13px;padding:7px 11px}
-.cb-l3 .cb-in{--mw:230px;font-size:14.5px;padding:8px 12px;border-radius:8px}
+.cb-l0 .cb-in{--mw:125px;font-size:9px}
+.cb-l1 .cb-in{--mw:150px;font-size:10px}
+.cb-l2 .cb-in{--mw:175px;font-size:11.5px;padding:6px 10px}
+.cb-l3 .cb-in{--mw:200px;font-size:13px;padding:7px 11px;border-radius:7px}
 .cb-t{line-height:1.45;font-weight:400;word-break:keep-all;overflow-wrap:anywhere}
 .cb-l3 .cb-t,.cb-l2 .cb-t{font-weight:500}
 .cb-meta{display:flex;gap:8px;font-size:10.5px;font-weight:600;opacity:.6}
@@ -2034,7 +2034,7 @@ canvas{display:block}
 .cb[data-s="neg"] .cb-in{--bg:#f2777a;--fg:#2e0b0c}
 .cb[data-s] .cb-ts{background:rgba(255,255,255,.18)}
 .cb[data-s] .cb-heart{color:#fff}
-@media(max-width:600px){.crowd-stage{height:260px}.cb-l2 .cb-in,.cb-l3 .cb-in{--mw:175px;font-size:11px}}
+@media(max-width:600px){.crowd-stage{height:260px}.cb-l2 .cb-in,.cb-l3 .cb-in{--mw:160px;font-size:10.5px}}
 .sol-wrap{margin-top:16px}
 .sol-emos{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px 22px;margin-bottom:22px}
 .sol-emo-top{display:flex;align-items:baseline;gap:8px;font-size:13px;margin-bottom:6px}
@@ -2640,7 +2640,7 @@ canvas{display:block}
 
   <!-- ── 여론 군중 시뮬레이션 (대시보드 최상단, 로딩 중·후 계속 동작) ── -->
   <section id="crowdSec" style="display:none">
-    <div class="crowd-head"><span>여론 군중</span><span class="crowd-legend"><i class="lg-p"></i>긍정<i class="lg-n"></i>부정<i class="lg-u"></i>중립<em>진할수록 강한 감정 · 바닥 원 = 대화 무리의 주제 · 왼쪽 과거 → 오른쪽 최근</em></span></div>
+    <div class="crowd-head"><span>여론 군중</span><span class="crowd-legend"><i class="lg-p"></i>긍정<i class="lg-n"></i>부정<i class="lg-u"></i>중립<em>진할수록 강한 감정 · 왼쪽 과거 → 오른쪽 최근</em></span></div>
     <div id="crowdStage" class="crowd-stage"></div>
   </section>
 
