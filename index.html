@@ -51,7 +51,7 @@
 :root{
   /* Rocketpunch dark 기준 토큰 */
   --black:#121314;--white:#fafafa;--yellow:#fafafa;
-  --green:#34d399;--red:#f87171;--neu:#6b7280;
+  --green:#1fae6c;--red:#e5484d;--neu:#6b7280;
   --g1:#1a1b1d;--g2:#26272a;--g3:#34353a;--g4:#66676b;--g5:#9a9b9f;--g6:#c7c8cb;
   --surface:#18191b;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.12);
   --t1:#fafafa;--t2:rgba(255,255,255,.6);--t3:rgba(255,255,255,.4);
@@ -1971,7 +1971,7 @@ canvas{display:block}
 .crowd-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13px;font-weight:600;color:var(--t1)}
 .crowd-legend{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--t2)}
 .crowd-legend i{width:8px;height:8px;border-radius:50%;margin-left:8px}
-.lg-p{background:#2fbf7f}.lg-n{background:#ee5f63}.lg-u{background:#a3a6ad}
+.lg-p{background:#0f9a5c}.lg-n{background:#d32f36}.lg-u{background:#8c9098}
 .crowd-legend em{font-style:normal;color:var(--t3);margin-left:12px}
 .crowd-stage>canvas{display:block;width:100%;height:100%}
 .crowd-hud{position:absolute;inset:0;pointer-events:none;font-variant-numeric:tabular-nums}
@@ -1986,9 +1986,9 @@ canvas{display:block}
 .ch-ratio{position:absolute;right:16px;top:14px;width:210px;padding:9px 12px;border-radius:12px;background:rgba(18,19,20,.72);backdrop-filter:blur(8px);border:1px solid var(--line);transition:opacity .4s}
 .ch-bar{display:flex;height:6px;border-radius:99px;overflow:hidden;background:rgba(255,255,255,.06)}
 .ch-bar i{display:block;height:100%;transition:width .5s var(--ease)}
-.ch-bar .p{background:#3ecf8e}.ch-bar .u{background:#a3a6ad}.ch-bar .n{background:#f2777a}
+.ch-bar .p{background:#1fae6c}.ch-bar .u{background:#a3a6ad}.ch-bar .n{background:#e04a50}
 .ch-nums{display:flex;justify-content:space-between;margin-top:6px;font-size:11px;font-weight:600}
-.ch-nums .p{color:#3ecf8e}.ch-nums .u{color:var(--t2)}.ch-nums .n{color:#f2777a}
+.ch-nums .p{color:#1fae6c}.ch-nums .u{color:var(--t2)}.ch-nums .n{color:#e04a50}
 .ch-ctrl{position:absolute;left:16px;bottom:44px;display:flex;align-items:center;gap:6px;padding:5px;border-radius:11px;background:rgba(18,19,20,.72);backdrop-filter:blur(8px);border:1px solid var(--line)}
 .ch-ctrl button{height:26px;min-width:28px;padding:0 8px;border:none;border-radius:7px;background:transparent;color:var(--t2);font:inherit;font-size:11.5px;font-weight:600;cursor:pointer;transition:background .2s,color .2s}
 .ch-ctrl button:hover{background:rgba(255,255,255,.08);color:var(--t1)}
@@ -2036,8 +2036,8 @@ canvas{display:block}
 .cb-l3 .cb-t,.cb-l2 .cb-t{font-weight:500}
 .cb-meta{display:flex;gap:8px;font-size:10.5px;font-weight:600;opacity:.6}
 .cb-ts{align-self:flex-start;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;background:rgba(0,0,0,.08)}
-.cb[data-s="pos"] .cb-in{--bg:#3ecf8e;--fg:#0c2a1d}
-.cb[data-s="neg"] .cb-in{--bg:#f2777a;--fg:#2e0b0c}
+.cb[data-s="pos"] .cb-in{--bg:#1fae6c;--fg:#ffffff}
+.cb[data-s="neg"] .cb-in{--bg:#e04a50;--fg:#ffffff}
 .cb[data-s] .cb-ts{background:rgba(255,255,255,.18)}
 .cb[data-s] .cb-heart{color:#fff}
 @media(max-width:600px){.crowd-stage{height:360px}.cb-l2 .cb-in,.cb-l3 .cb-in{--mw:160px;font-size:10.5px}}
@@ -2092,8 +2092,29 @@ canvas{display:block}
 .ts-tip .r span{margin-left:auto;padding-left:14px;color:var(--t1)}
 #subpage-wordcloud #blockSec{display:block !important;margin:20px 0 0 !important;border-radius:12px !important;border-top:1px solid var(--line) !important;padding:20px 24px !important}
 .nav-ic{flex:none;width:16px;height:16px}
+
+/* ══ 테두리 규칙: 밝은 회색으로 채운 요소(버튼·입력·칩·태그)는 테두리 없음.
+      바탕과 같은 색인데 구분이 필요한 카드·패널만 1px 테두리 ══ */
+:root{--fill:rgba(255,255,255,.07);--fill-h:rgba(255,255,255,.11);--fill-a:rgba(255,255,255,.15)}
+.stream-ctrl-btn,.cnt-btn,.tab-btn,.ts-fb,.wc-fb,.cfb,.pause-btn,.show-more,.ls-key-back,.hp-clear-btn,.sub-back-btn,.block-add-btn,.menu-btn,.tkp-more,.ls-mode-btn.gray,.crowd-zoom button,.ch-ctrl button{
+  background:var(--fill) !important;border:none !important;color:var(--t1) !important}
+.stream-ctrl-btn:hover,.cnt-btn:hover,.tab-btn:hover,.ts-fb:hover,.wc-fb:hover,.cfb:hover,.pause-btn:hover,.show-more:hover,.ls-key-back:hover,.hp-clear-btn:hover,.sub-back-btn:hover,.block-add-btn:hover,.menu-btn:hover,.tkp-more:hover,.ls-mode-btn.gray:hover{background:var(--fill-h) !important}
+.stream-ctrl-btn.active,.cnt-btn.active,.tab-btn.active,.ts-fb.active,.wc-fb.active,.cfb.active{background:var(--t1) !important;color:#121314 !important;border:none !important}
+.url-inp,.cnt-sel,.ls-inp,.ip-url-inp,.block-inp,input[type=text],input[type=password],input[type=email]{background:var(--fill) !important;border:1px solid transparent !important}
+.url-inp:focus,.ls-inp:focus,.ip-url-inp:focus,.block-inp:focus,input:focus{background:var(--fill-h) !important;border-color:rgba(255,255,255,.22) !important}
+#urlInp,#urlInp:focus{background:transparent !important;border:none !important}
+.kchip,.ts-kw-chip,.block-tag,.block-count,.sidebar-guest-badge{background:var(--fill) !important;border:none !important}
+.sidebar-item.active{background:var(--fill-a) !important}
+/* 카드·패널: 바탕과 같은 색 + 얇은 테두리로만 구분 */
+.card,.ls-card,.page-nav-card,.exp-card,.vs-card,.stat-list-card,.dot-grid-card,.bubble-card,.bubble-overlap-card,.ts-kw-card,.sum-main,#streamSec,#progSec,.sbar-wrap,
+.ts-section,.wc-wrap,.exp-section,.sent-section,.vinfo-card,#subpage-wordcloud #blockSec,.crowd-stage{background:var(--black) !important;border:1px solid var(--line2) !important}
+.app-sidebar,#appSidebar{border-right:1px solid var(--line) !important}
+/* 부드러운 전환 */
+button,.sidebar-item,.dtab,.kchip,input,.vs-card,.tl-item{transition:background-color .22s var(--ease),color .22s var(--ease),border-color .22s var(--ease),opacity .22s var(--ease),transform .18s var(--ease),box-shadow .22s var(--ease) !important}
+button:active:not(:disabled),.sidebar-item:active{transform:scale(.97)}
+.ch-clock,.ch-ratio,.ch-ctrl,.crowd-zoom{background:rgba(255,255,255,.06) !important;border:none !important;box-shadow:none !important;backdrop-filter:blur(8px)}
 </style>
-<script src="crowd.js" defer></script>
+<script src="crowd.js?v=20261221d" defer></script>
 </head>
 <body>
 
@@ -5116,7 +5137,7 @@ function setupHiDpiCanvas(canvas, cssW, cssH) {
 }
 
 /* ═══ 시계열 차트 v2 — 부드러운 애니메이션 + 호버 툴팁 ═══ */
-const DS_C={pos:'#3ecf8e',neg:'#f2777a',neu:'#4a4d55',grid:'rgba(255,255,255,.06)',axis:'rgba(255,255,255,.12)',t2:'rgba(255,255,255,.6)',t3:'rgba(255,255,255,.4)'};
+const DS_C={pos:'#1fae6c',neg:'#e04a50',neu:'#4a4d55',grid:'rgba(255,255,255,.06)',axis:'rgba(255,255,255,.12)',t2:'rgba(255,255,255,.6)',t3:'rgba(255,255,255,.4)'};
 const DS_FONT=(s,w)=>`${w||400} ${s}px Pretendard,-apple-system,sans-serif`;
 const dsEase=t=>1-Math.pow(1-t,3);
 function dsTip(){let t=document.getElementById('dsTip');if(!t){t=document.createElement('div');t.id='dsTip';t.className='ts-tip';document.body.appendChild(t);}return t;}
