@@ -404,7 +404,11 @@
     }else if(st.mode==='play'&&!st.paused){
       st.prog=Math.min(1,st.prog+dt*st.speed/PLAY_SEC);
       const tnow=st.tmin+(st.tmax-st.tmin)*st.prog;let n=0;
-      if(st.t-(st.lastDoor||0)>Math.max(.07,.32/st.speed)){for(const s of st.sched){if(!s.done&&s.t<=tnow){if(spawnSched(s,{})){s.done=true;st.lastDoor=st.t;break;}}}} // 문으로 한 명씩 차례로
+      {// 입장 대기열이 시간 바보다 늦지 않게: 밀린 인원이 많으면 간격을 줄이고 한 프레임에 여러 명
+        const due=st.sched.filter(s=>!s.done&&s.t<=tnow);
+        if(due.length){const gap=Math.min(.32/st.speed,.5/due.length);
+          if(st.t-(st.lastDoor||0)>=gap){const k=Math.max(1,Math.ceil(dt/Math.max(gap,1e-3)),due.length>4?due.length:1);let c=0;
+            for(const s of due){if(c>=k)break;if(spawnSched(s,{})){s.done=true;c++;}}st.lastDoor=st.t;}}} // 문으로 한 명씩 차례로
       if(st.prog>=1&&!st.ended){st.ended=true;}
     }
     const wantOpen=st.t<D.until?1:0;D.open+=(wantOpen-D.open)*Math.min(1,dt*(wantOpen?5:2.5));
