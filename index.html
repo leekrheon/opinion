@@ -2107,14 +2107,62 @@ canvas{display:block}
 .sidebar-item.active{background:var(--fill-a) !important}
 /* 카드·패널: 바탕과 같은 색 + 얇은 테두리로만 구분 */
 .card,.ls-card,.page-nav-card,.exp-card,.vs-card,.stat-list-card,.dot-grid-card,.bubble-card,.bubble-overlap-card,.ts-kw-card,.sum-main,#streamSec,#progSec,.sbar-wrap,
-.ts-section,.wc-wrap,.exp-section,.sent-section,.vinfo-card,#subpage-wordcloud #blockSec,.crowd-stage{background:var(--black) !important;border:1px solid var(--line2) !important}
+.ts-section,.wc-wrap,.exp-section,.sent-section,#subpage-wordcloud #blockSec,.crowd-stage{background:#1a1b1d !important;border:none !important}
+/* 테두리 블럭은 상단 '분석 중인 영상' 카드에만 */
+.vinfo-card{background:var(--black) !important;border:1px solid var(--line2) !important}
+/* 회색 카드 안의 채움 요소는 한 단계 더 밝게 */
+.card .stream-ctrl-btn,.sum-main .kchip,.ts-section .ts-fb,.wc-wrap .wc-fb,#blockSec .block-inp{background:rgba(255,255,255,.08) !important}
+.page-nav-card:hover,.exp-card:hover{background:#202124 !important;border:none !important}
+#tsBucketPanel,#tsKwPanel.on{border:none !important;background:rgba(255,255,255,.04) !important}
 .app-sidebar,#appSidebar{border-right:1px solid var(--line) !important}
 /* 부드러운 전환 */
 button,.sidebar-item,.dtab,.kchip,input,.vs-card,.tl-item{transition:background-color .22s var(--ease),color .22s var(--ease),border-color .22s var(--ease),opacity .22s var(--ease),transform .18s var(--ease),box-shadow .22s var(--ease) !important}
 button:active:not(:disabled),.sidebar-item:active{transform:scale(.97)}
 .ch-clock,.ch-ratio,.ch-ctrl,.crowd-zoom{background:rgba(255,255,255,.06) !important;border:none !important;box-shadow:none !important;backdrop-filter:blur(8px)}
+
+/* ══ 반응형 ══ */
+.stream-ctrl-btn,.cnt-btn,.ts-fb,.wc-fb,.cfb,.dtab,.sidebar-item{white-space:nowrap}
+.sec-zone-header{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;justify-content:space-between}
+.sec-zone-title{white-space:nowrap}
+.stream-controls{display:flex;flex-wrap:wrap;gap:6px}
+.vinfo-card{min-width:0}
+/* 패드(769~1100): 사이드바를 아이콘 레일로 접어 본문 폭 확보 */
+@media(min-width:769px) and (max-width:1100px){
+  .app-sidebar,#appSidebar{width:64px !important}
+  .app-content{margin-left:64px !important;max-width:calc(100% - 64px) !important;padding:0 24px 180px !important}
+  .sidebar-logo{padding:18px 0 14px !important;justify-content:center !important}
+  .sidebar-logo .brand-name,.sidebar-logo .brand-sep,.sidebar-section-lbl{display:none !important}
+  .sidebar-logo .brand-mark{height:12px !important}
+  .sidebar-nav{padding:10px 8px !important}
+  .sidebar-item{justify-content:center !important;font-size:0 !important;gap:0 !important;padding:10px 0 !important}
+  .sidebar-item svg,.sidebar-item .nav-ic{width:18px !important;height:18px !important}
+  .sidebar-item .sidebar-badge,.sidebar-guest-badge{display:none !important}
+  .sidebar-footer{padding:8px !important}
+  #floatingSearchBar{left:64px !important}
+  .sum-grid{grid-template-columns:1fr 1fr !important}
+}
+/* 모바일(≤768) */
+@media(max-width:768px){
+  .ch-speeds button[data-v="0.5"],.ch-speeds button[data-v="8"],.crowd-zoom [data-z="in"],.crowd-zoom [data-z="out"],.crowd-zoom .cz-v{display:none !important}
+  .cb-big .cb-in{max-width:min(var(--mw,180px),170px) !important}
+  .crowd-stage{height:420px !important}
+}
+@media(max-width:768px){
+  .app-content{padding:0 14px 200px !important}
+  .vinfo-card{padding:12px !important;gap:12px !important}
+  .vinfo-card>div:first-child{width:96px !important;height:54px !important}
+  #videoTitle{font-size:14px !important}
+  .card,.sum-main,.ts-section,.wc-wrap,.exp-section,.sent-section,#subpage-wordcloud #blockSec{padding:16px !important}
+  .sum-grid{grid-template-columns:1fr !important}
+  .sum-grid>.card{grid-column:auto !important}
+  .crowd-head{flex-wrap:wrap;gap:6px}
+  .crowd-legend em{display:none}
+  .stream-ctrl-btn{padding:0 10px !important}
+  .detail-tab-nav{overflow-x:auto;scrollbar-width:none}
+  .tkp-row{grid-template-columns:16px 80px 1fr 40px !important}
+}
 </style>
-<script src="crowd.js?v=20261221d" defer></script>
+<script src="crowd.js?v=20261221g" defer></script>
 </head>
 <body>
 

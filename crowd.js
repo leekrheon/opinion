@@ -47,8 +47,8 @@
   function fitCam(cam,W,H){
     const T=window.THREE;cam.aspect=W/H;
     const half=14.2,tan=Math.tan(cam.fov*Math.PI/360);
-    const z=st?st.zoom||1:1,px=st?st.panX||0:0,pz=st?st.panZ||0:0;
-    const dist=Math.max(20,Math.min(60,half/(tan*cam.aspect)*1.02))/z;
+    const narrow=W/H<1.1,z=(st?st.zoom||1:1)*(narrow?1.2:1),px=(st?st.panX||0:0)+(narrow&&st?st.autoX||0:0),pz=st?st.panZ||0:0;
+    const dist=Math.max(20,Math.min(95,half/(tan*cam.aspect)*1.02))/z;
     const ey=Math.max(.5,Math.min(.9,.5+(2.4-cam.aspect)*.35)); // 세로로 긴 화면일수록 위에서 내려다봐 바닥을 크게
     cam.position.copy(new T.Vector3(0,ey,.866).normalize().multiplyScalar(dist)).add(new T.Vector3(px,0,pz-3+3));cam.lookAt(px,.9,-3+pz);cam.updateProjectionMatrix();
   }
@@ -520,6 +520,9 @@
        p.armL.rotation.z+=(zL-p.armL.rotation.z)*L;p.armR.rotation.z+=(zR-p.armR.rotation.z)*L;}
       if(p.target)p.mat.color.lerp(p.target,Math.min(1,dt*3.5));
     }
+    if(st.W/st.H<1.1&&!st.userMoved&&st.people.length){ // 좁은 화면: 확대해 두고 군중 중심을 카메라가 따라감
+      let sx=0;st.people.forEach(p=>sx+=p.g.position.x);const tx=Math.max(-9,Math.min(9,sx/st.people.length));
+      const nx=(st.autoX||0)+(tx-(st.autoX||0))*Math.min(1,dt*1.2);if(Math.abs(nx-(st.autoX||0))>.002){st.autoX=nx;fitCam(st.cam,st.W,st.H);}}
     if(st.flying&&st.flying.length){st.flying=st.flying.filter(f=>{const k=Math.min(1,(st.t-f.t0)/f.dur);
       f.ball.position.set(f.from.x+(f.to.x-f.from.x)*k,f.from.y*(1-k)+Math.sin(k*Math.PI)*.25,f.from.z+(f.to.z-f.from.z)*k);
       if(k>=1){st.scene.remove(f.ball);f.ball.material.dispose();splat(f);return false;}return true;});}
@@ -569,7 +572,7 @@
       });
       /* 확대: 휠·핀치·버튼, 확대 상태에서 드래그로 이동 */
       const cvs=s.renderer.domElement;
-      const clampPan=()=>{const lim=(st.zoom-1)/st.zoom;st.panX=Math.max(-14*lim,Math.min(14*lim,st.panX));st.panZ=Math.max(-6*lim,Math.min(6*lim,st.panZ));};
+      const clampPan=()=>{st.userMoved=true;const lim=(st.zoom-1)/st.zoom;st.panX=Math.max(-14*lim,Math.min(14*lim,st.panX));st.panZ=Math.max(-6*lim,Math.min(6*lim,st.panZ));};
       const setZoom=(z,ax,ay)=>{const old=st.zoom;st.zoom=Math.max(1,Math.min(4,z));
         if(ax!=null&&st.zoom!==old){const r=cvs.getBoundingClientRect();const nx=(ax-r.left)/r.width-.5,ny=(ay-r.top)/r.height-.5;const k=(1/old-1/st.zoom);st.panX+=nx*28*k;st.panZ+=ny*14*k;}
         if(st.zoom===1){st.panX=st.panZ=0;}clampPan();fitCam(st.cam,st.W,st.H);zb.querySelector('.cz-v').textContent=Math.round(st.zoom*100)+'%';};
