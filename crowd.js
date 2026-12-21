@@ -14,7 +14,7 @@
   let loading=null;
   const loadThree=()=>window.THREE?Promise.resolve():(loading||(loading=new Promise((res,rej)=>{const s=document.createElement('script');s.src=THREE_URL;s.onload=res;s.onerror=rej;document.head.appendChild(s);})));
 
-  const CAP=120,PLAY_SEC=45,MAX_BIG=5,MAX_REPLY=3;
+  const CAP=120,PLAY_SEC=45,MAX_BIG=9,MAX_REPLY=3;
   const COL={base:0x55585f,neu:0xa3a6ad,pos2:0x2fbf7f,pos1:0x62cc9b,neg2:0xee5f63,neg1:0xf08d90}; // 사이트 차트 색(DS_C)과 동일, 약한 감정은 옅게
   const K={Positive:'pos',Negative:'neg',Neutral:'neu'};
   const DOOR={x:12.6,z:-1.2,ry:-Math.PI/2+.35},X0=-11.5,X1=9.5;
@@ -137,7 +137,9 @@
     const size=(parent?.85:.95)+Math.min(.4,Math.log10(1+tr.likes)*.12);
     const p={g,mat,head,body,armL,armR,legL,legR,headBase,c,tr,size,rank,parent,kids:[],topic:topicOf(tr),phase:Math.random()*6.28,born:st.t,
       vx:0,vz:0,sent:null,strength:0,lastTalk:-9,react:null,reactUntil:0,reactSrc:null,viaDoor,run:!opt.instant&&rank>.92&&!parent,
-      infl:Math.log10(1+tr.likes),pace:.8+Math.random()*.35,entry:viaDoor?{t0:opt.entryT0||st.t,dur:opt.entryDur||1.1,lat:opt.entryLat||0}:null,rz:(Math.random()-.5)*11};
+      infl:Math.log10(1+tr.likes),pace:.8+Math.random()*.35,entry:null,rz:(Math.random()-.5)*11};
+    p.strideK=.85+Math.random()*.3;p.walkPh=Math.random()*Math.PI*2; // 사람마다 보폭·발 위상 다르게
+    if(viaDoor)p.entry={t0:opt.entryT0||st.t,dur:(opt.entryDur||1.5)/p.pace,lat:opt.entryLat||0};
     if(parent)parent.kids.push(p);
     if(st.sentMap)paint(p,true);
     st.people.push(p);return p;
@@ -217,7 +219,7 @@
     const maxV=1.05*walkMul;
     for(const a of P){
       if(a.inDoor&&a.entry){a.g.visible=st.t>=a.entry.t0;const k=Math.max(0,Math.min(1,(st.t-a.entry.t0)/a.entry.dur)),e=k,d=-.15+e*2.15;
-        const lt=a.entry.lat;a.g.position.x=DOOR.x+DN.x*d+DN.z*lt;a.g.position.z=DOOR.z+DN.z*d-DN.x*lt;a.vx=DN.x*.9;a.vz=DN.z*.9;a.speed=.9;st.door.until=Math.max(st.door.until,st.t+.6);continue;}
+        const lt=a.entry.lat;a.g.position.x=DOOR.x+DN.x*d+DN.z*lt;a.g.position.z=DOOR.z+DN.z*d-DN.x*lt;a.vx=DN.x*.9*a.pace;a.vz=DN.z*.9*a.pace;a.speed=.9*a.pace;st.door.until=Math.max(st.door.until,st.t+.6);continue;}
       a.vx=(a.vx+a.fx*dt*1.3)*Math.pow(.12,dt);a.vz=(a.vz+a.fz*dt*1.3)*Math.pow(.12,dt);
       if(a.huddle&&st.t<a.huddleUntil&&a.huddling){a.vx*=Math.pow(.0005,dt);a.vz*=Math.pow(.0005,dt);if(Math.hypot(a.vx,a.vz)<.12){a.vx=a.vz=0;}}
       const v=Math.hypot(a.vx,a.vz),mv=maxV*a.pace;if(v>mv){a.vx*=mv/v;a.vz*=mv/v;}
@@ -309,13 +311,16 @@
     else{
       const max=[34,46,60,78][lv];
       const body=tr.ts?(tr.t.replace(tr.ts,'').trim()||tr.t):tr.t;
-      inner=`${tr.ts?`<span class="cb-ts">▶ ${tr.ts}</span>`:''}<span class="cb-t">${escH(short(body,max))}</span>`;
+      const cut=body.length>max;
+      inner=`${tr.ts?`<span class="cb-ts">▶ ${tr.ts}</span>`:''}<span class="cb-t">${escH(cut?body.slice(0,max-1)+'…':body)}</span>${cut?'<button class="cb-more">더보기</button>':''}`;
     }
     b.innerHTML=`<div class="cb-in">${inner}<i class="cb-tail"></i></div>`;
     if(p.sent)b.dataset.s=p.sent;
     st.bubbles.appendChild(b);
+    {const mb=b.querySelector('.cb-more');if(mb)mb.addEventListener('click',e=>{e.stopPropagation();const body=tr.ts?(tr.t.replace(tr.ts,'').trim()||tr.t):tr.t;
+      b.querySelector('.cb-t').textContent=body;mb.remove();b.classList.add('cb-open','cb-pin');const o=st.bub.find(x=>x.el===b);if(o)o.life=Math.max(o.life,st.t-o.born+4+body.length/5);});}
     const shown=(b.textContent||'').length;
-    const o={p,el:b,born:st.t,life:kind==='big'?Math.max(3.2,1.6+shown/7):1.5,big:kind==='big'}; // 읽는 속도 약 7자/초 기준p.talkUntil=st.t+o.life;
+    const o={p,el:b,born:st.t,life:kind==='big'?Math.max(5,2.6+shown/5):2.2,big:kind==='big'}; p.talkUntil=st.t+o.life; // 읽는 속도 기준
     st.bub.push(o);p.lastTalk=st.t;
     requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.add('on')));
     if(kind==='big'||p.strength>=2)contagion(p);
@@ -328,7 +333,7 @@
   /* 큰 말풍선은 화면 위 사각형이 다른 큰 말풍선과 겹치지 않을 때만 */
   function estRect(p){const [x,y]=project(p,st.tmp);const lv=Math.min(3,Math.floor(Math.log10(1+p.tr.likes)));const w=[125,150,175,200][lv],h=lv>1?56:46;return {l:x-w/2,r:x+w/2,t:y-h-12,b:y};}
   function overlaps(r){
-    for(const b of st.bub){if(!b.big)continue;const e=b.el.getBoundingClientRect(),s=st.el.getBoundingClientRect();
+    for(const b of st.bub){const e=b.el.firstChild.getBoundingClientRect(),s=st.el.getBoundingClientRect();
       const q={l:e.left-s.left-18,r:e.right-s.left+18,t:e.top-s.top-14,b:e.bottom-s.top+14};
       if(r.l<q.r&&r.r>q.l&&r.t<q.b&&r.b>q.t)return true;}
     return false;
@@ -413,17 +418,8 @@
     }else if(st.mode==='play'&&!st.paused){
       st.prog=Math.min(1,st.prog+dt*st.speed/PLAY_SEC);
       const tnow=st.tmin+(st.tmax-st.tmin)*st.prog;let n=0;
-      {// 입장 대기열이 시간 바보다 늦지 않게: 밀린 인원이 많으면 간격을 줄이고 한 프레임에 여러 명
-        const due=st.sched.filter(s=>!s.done&&s.t<=tnow);
-        // 문틀 안으로 한 명씩 줄지어 입장: 앞사람이 문틀을 30% 이상 빠져나가야 다음 사람. 밀리면 걷는 시간을 줄여 따라잡는다.
-        // 한 프레임에 여러 명이 와도 문틀 안 한 줄로 간격(앞사람 진행 30%)을 두고 이어서 들어온다(뒷사람은 문 뒤에서 대기·숨김)
-        // 문 입장: 항상 같은 걸음 속도(1.5초)로 문틀 안을 걸어 들어온다. 밀리면 속도를 올리지 않고
-        // 앞사람과의 간격을 줄여 문 뒤에서 겹쳐 밀려 들어오게 한다(시간 바와 동기 유지).
-        if(due.length){const dur=1.5;let c=0;
-          const gap=Math.max(0,dur*.32/(1+(due.length-1)*.6));
-          for(const s of due){if(c>=12)break;const L=st.lastEntrant;
-            const t0=L&&L.entry?Math.max(st.t,L.entry.t0+gap):st.t;if(t0>st.t+.5)break;
-            const q=spawnSched(s,{entryDur:dur,entryT0:t0,entryLat:(Math.random()-.5)*.36*st.cs});if(q){s.done=true;st.lastEntrant=q;c++;}}}}
+      // 실제 댓글 작성 시각이 되는 바로 그 순간 문으로 들어온다(대기열 없음 → 하단 바와 정확히 일치). 동시에 오면 문틀 안에서 겹쳐 들어온다.
+      for(const s of st.sched){if(!s.done&&s.t<=tnow){const q=spawnSched(s,{entryLat:(Math.random()-.5)*.36*st.cs});if(q){s.done=true;st.lastEntrant=q;}}}
       if(st.prog>=1&&!st.ended){st.ended=true;}
     }
     const wantOpen=st.t<D.until?1:0;D.open+=(wantOpen-D.open)*Math.min(1,dt*(wantOpen?5:2.5));
@@ -470,7 +466,7 @@
       // 팔다리: 걷기 = 다리·팔 교차 스윙, 말하기 = 한 팔을 들어 제스처, 환호 = 두 팔 위로, 물러섬 = 두 팔 앞으로
       {const L=Math.min(1,dt*10);let lA=0,lB=0,aL=0,aR=0,zL=.06,zR=-.06;
        // 보폭 연동: 실제 이동 거리만큼만 다리 위상이 진행(한 걸음 ≈ 0.42m×크기), 진폭도 속도에 비례
-       const stride=.42*p.size*st.cs;p.walkPh=(p.walkPh||0)+p.speed*dt/stride*Math.PI;
+       const stride=.42*p.size*st.cs*p.strideK;p.walkPh=(p.walkPh||0)+p.speed*dt/stride*Math.PI;
        const amp=Math.min(.38,p.speed*.32);p.walkAmp=(p.walkAmp||0)+(amp-(p.walkAmp||0))*Math.min(1,dt*6);
        if(p.walkAmp>.01){lA=Math.sin(p.walkPh)*p.walkAmp;lB=-lA;aL=-lA*.7;aR=lA*.7;}
        const speaking=st.t<(p.talkUntil||0);
@@ -505,7 +501,7 @@
     {const live=st.bub.filter(b=>b.el.classList.contains('on')&&st.t-b.born>.15&&!b.el.classList.contains('cb-pin')).map(b=>{const r=b.el.firstChild.getBoundingClientRect();return {b,r};});
      live.sort((x,y)=>(y.b.big-x.b.big)||(x.b.born-y.b.born));
      for(let i=0;i<live.length;i++)for(let j=0;j<i;j++){const A=live[i].r,B=live[j].r;
-       if(A.left<B.right+6&&A.right>B.left-6&&A.top<B.bottom+6&&A.bottom>B.top-6){const bb=live[i].b;if(st.t-bb.born>bb.life*.6)bb.life=Math.min(bb.life,st.t-bb.born);break;}}}
+       if(A.left<B.right+6&&A.right>B.left-6&&A.top<B.bottom+6&&A.bottom>B.top-6){const bb=live[i].b;bb.life=Math.min(bb.life,st.t-bb.born);break;}}}
     updateRings(dt);
     if(st.t-(st.lastHud||0)>.1){st.lastHud=st.t;updateHud();}
     renderer.render(st.scene,cam);
