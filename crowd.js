@@ -130,14 +130,14 @@
     const rank=st.timeRank(tr.time);
     const viaDoor=!opt.instant; // 예외 없이 모두 문으로 입장(구간 이동 시에만 즉시 배치)
     if(opt.instant){const x=parent?parent.g.position.x+.9:X0+rank*(X1-X0);const tp=topicOf(tr);const k=st.topics?st.topics.length:1;g.position.set(x,0,parent?parent.g.position.z+.5:(Math.random()-.5)*11);}
-    else if(viaDoor){g.position.set(DOOR.x-DN.x*.05,0,DOOR.z-DN.z*.05);st.door.until=st.t+1.6;}
+    else if(viaDoor){g.position.set(DOOR.x-DN.x*.15,0,DOOR.z-DN.z*.15);st.door.until=st.t+1.6;}
     else g.position.set(-19,0,(Math.random()-.5)*10);
     g.scale.setScalar(viaDoor||opt.instant?1:.001);
     scene.add(g);
     const size=(parent?.85:.95)+Math.min(.4,Math.log10(1+tr.likes)*.12);
     const p={g,mat,head,body,armL,armR,legL,legR,headBase,c,tr,size,rank,parent,kids:[],topic:topicOf(tr),phase:Math.random()*6.28,born:st.t,
       vx:0,vz:0,sent:null,strength:0,lastTalk:-9,react:null,reactUntil:0,reactSrc:null,viaDoor,run:!opt.instant&&rank>.92&&!parent,
-      infl:Math.log10(1+tr.likes),rz:(Math.random()-.5)*11};
+      infl:Math.log10(1+tr.likes),pace:.8+Math.random()*.35,entry:viaDoor?{t0:opt.entryT0||st.t,dur:opt.entryDur||1.1,lat:opt.entryLat||0}:null,rz:(Math.random()-.5)*11};
     if(parent)parent.kids.push(p);
     if(st.sentMap)paint(p,true);
     st.people.push(p);return p;
@@ -183,10 +183,10 @@
     if(a.parent){a.state='talk';a.goal=a.parent;return;}
     if(a.huddle&&st.t<a.huddleUntil)return;
     if(a.state==='talk'&&st.t<a.until&&a.goal&&a.goal.g.parent)return;
-    if(a.state==='talk'){if(a.goal)(a.met||(a.met=new Map())).set(a.goal,st.t);a.goal=null;a.state='walk';a.nextThink=st.t+2+Math.random()*2;}
+    if(a.state==='talk'){if(a.goal)(a.met||(a.met=new Map())).set(a.goal,st.t);a.goal=null;a.state='walk';a.nextThink=st.t+4+Math.random()*5;}
     if(a.state==='approach'&&a.goal&&a.goal.g.parent&&st.t<a.nextThink)return;
     if(st.t<(a.nextThink||0))return;
-    a.goal=choose(a);a.state=a.goal?'approach':'stroll';a.nextThink=st.t+(a.goal?6:3);
+    a.goal=choose(a);a.state=a.goal?'approach':'stroll';a.nextThink=st.t+(a.goal?10:6+Math.random()*6);
     if(!a.goal){const h=homeOf(a);a.wp={x:h.x+Math.sin(a.phase*7+st.t*.1)*2.5,z:h.z+Math.cos(a.phase*5+st.t*.1)*1.5};}
   }
   function simulate(dt,walkMul){
@@ -194,27 +194,33 @@
     for(const a of P){
       if(st.t-(a.lastThink||0)>.5){a.lastThink=st.t;think(a);}
       let fx=0,fz=0;const ax=a.g.position.x,az=a.g.position.z;
-      if(a.viaDoor&&st.t-a.born<1.1){fx=(DOOR.x+DN.x*2-ax)*3;fz=(DOOR.z+DN.z*2-az)*3;}
+      if(a.entry){const k=(st.t-a.entry.t0)/a.entry.dur;
+        if(k<1){a.fx=a.fz=0;a.inDoor=true;continue;}a.entry=null;a.inDoor=false;}
+      // 문 앞 통로(문틀 폭, 앞으로 2.6m)에 서 있는 사람은 옆으로 비켜 준다
+      {const rx=ax-DOOR.x,rz=az-DOOR.z,f=rx*DN.x+rz*DN.z,l=rx*DN.z-rz*DN.x;if(f>-.2&&f<2.6&&Math.abs(l)<.95){const s2=l>=0?1:-1;fx+=DN.z*s2*1.1;fz+=-DN.x*s2*1.1;}}
+      if(false){}
       else if(a.huddle&&st.t<a.huddleUntil){const dx=a.huddle.x-ax,dz=a.huddle.z-az,d=Math.hypot(dx,dz);if(d>.05){const k=Math.min(2.2,d*3);fx+=dx/d*k;fz+=dz/d*k;}a.huddling=d<.25;}
       else if(a.goal&&a.goal.g.parent){
         const dx=a.goal.g.position.x-ax,dz=a.goal.g.position.z-az,d=Math.hypot(dx,dz)||1;
         const want=(a.parent?.95:1.15)*st.cs;
-        if(d>want+.15){fx+=dx/d*2.2;fz+=dz/d*2.2;}else if(d<want-.15){fx-=dx/d*1.5;fz-=dz/d*1.5;}
+        if(d>want+.15){fx+=dx/d*1.5;fz+=dz/d*1.5;}else if(d<want-.15){fx-=dx/d*1.5;fz-=dz/d*1.5;}
         if(a.state==='approach'&&d<want+.3){a.state='talk';a.until=st.t+8+Math.min(8,(a.infl+a.goal.infl)*1.6)+Math.random()*4;
           if(a.goal.state!=='talk'||!a.goal.goal){a.goal.goal=a;a.goal.state='talk';a.goal.until=a.until;}}
       }
-      if(!a.parent&&!(a.viaDoor&&st.t-a.born<1.1)){const h=homeOf(a);fx+=(h.x-ax)*.12;fz+=(h.z-az)*.06;}
-      if(a.state!=='talk'&&a.state!=='approach'&&a.wp){const dx=a.wp.x-ax,dz=a.wp.z-az,d=Math.hypot(dx,dz);if(d>.4){fx+=dx/d*1.2;fz+=dz/d*1.2;}}
+      if(!a.parent){const h=homeOf(a);fx+=(h.x-ax)*.12;fz+=(h.z-az)*.06;}
+      if(a.state!=='talk'&&a.state!=='approach'&&a.wp){const dx=a.wp.x-ax,dz=a.wp.z-az,d=Math.hypot(dx,dz);if(d>.6){fx+=dx/d*.7;fz+=dz/d*.7;}}
       for(const b of P){if(b===a)continue;const dx=b.g.position.x-ax,dz=b.g.position.z-az,d2=dx*dx+dz*dz;const minD=.68*(a.size+b.size)*st.cs;
         if(d2<minD*minD){const d=Math.sqrt(d2)||.01;const k=(minD-d)*10;fx-=dx/d*k;fz-=dz/d*k;}}
       if(a.react==='recoil'&&st.t<a.reactUntil&&a.reactSrc){const dx=ax-a.reactSrc.g.position.x,dz=az-a.reactSrc.g.position.z,d=Math.hypot(dx,dz)||1;fx+=dx/d*1.8;fz+=dz/d*1.8;}
       a.fx=fx;a.fz=fz;
     }
-    const maxV=1.6*walkMul;
+    const maxV=1.05*walkMul;
     for(const a of P){
-      a.vx=(a.vx+a.fx*dt*2.2)*Math.pow(.06,dt);a.vz=(a.vz+a.fz*dt*2.2)*Math.pow(.06,dt);
+      if(a.inDoor&&a.entry){a.g.visible=st.t>=a.entry.t0;const k=Math.max(0,Math.min(1,(st.t-a.entry.t0)/a.entry.dur)),e=k,d=-.15+e*2.15;
+        const lt=a.entry.lat;a.g.position.x=DOOR.x+DN.x*d+DN.z*lt;a.g.position.z=DOOR.z+DN.z*d-DN.x*lt;a.vx=DN.x*.9;a.vz=DN.z*.9;a.speed=.9;st.door.until=Math.max(st.door.until,st.t+.6);continue;}
+      a.vx=(a.vx+a.fx*dt*1.3)*Math.pow(.12,dt);a.vz=(a.vz+a.fz*dt*1.3)*Math.pow(.12,dt);
       if(a.huddle&&st.t<a.huddleUntil&&a.huddling){a.vx*=Math.pow(.0005,dt);a.vz*=Math.pow(.0005,dt);if(Math.hypot(a.vx,a.vz)<.12){a.vx=a.vz=0;}}
-      const v=Math.hypot(a.vx,a.vz),mv=a.run?maxV*2:maxV;if(v>mv){a.vx*=mv/v;a.vz*=mv/v;}
+      const v=Math.hypot(a.vx,a.vz),mv=maxV*a.pace;if(v>mv){a.vx*=mv/v;a.vz*=mv/v;}
       a.g.position.x=Math.max(RX0,Math.min(RX1+2,a.g.position.x+a.vx*dt));a.g.position.z=Math.max(RZ0,Math.min(RZ1,a.g.position.z+a.vz*dt));
       if(v<.3)a.run=false;a.speed=v;
     }
@@ -384,7 +390,7 @@
   function spawnSched(s,opt){
     const parent=s.parentC?st.people.find(p=>p.c===s.parentC):null;
     if(s.parentC&&!parent)return false;
-    newPerson(s.c,{...opt,parent});return true;
+    return newPerson(s.c,{...opt,parent});
   }
   function seek(prog){
     st.prog=prog;st.ended=false;const now=st.tmin+(st.tmax-st.tmin)*prog;
@@ -400,24 +406,30 @@
     const dt=Math.min(.05,(now-(st.last||now))/1000);st.last=now;st.t+=dt;
     const {renderer,cam}=st;const tmp=st.tmp,D=st.door;
     if(st.mode==='gather'){
-      if(st.queue.length&&st.t-st.lastSpawn>.06){newPerson(st.queue.shift());st.lastSpawn=st.t;}
+      {const L=st.lastEntrant;if(st.queue.length&&(!L||!L.entry||(st.t-L.entry.t0)/L.entry.dur>.3)){st.lastEntrant=newPerson(st.queue.shift(),{entryDur:1.5});st.lastSpawn=st.t;}}
     }else if(st.mode==='play'&&!st.paused){
       st.prog=Math.min(1,st.prog+dt*st.speed/PLAY_SEC);
       const tnow=st.tmin+(st.tmax-st.tmin)*st.prog;let n=0;
       {// 입장 대기열이 시간 바보다 늦지 않게: 밀린 인원이 많으면 간격을 줄이고 한 프레임에 여러 명
         const due=st.sched.filter(s=>!s.done&&s.t<=tnow);
-        if(due.length){const gap=Math.min(.32/st.speed,.5/due.length);
-          if(st.t-(st.lastDoor||0)>=gap){const k=Math.max(1,Math.ceil(dt/Math.max(gap,1e-3)),due.length>4?due.length:1);let c=0;
-            for(const s of due){if(c>=k)break;if(spawnSched(s,{})){s.done=true;c++;}}st.lastDoor=st.t;}}} // 문으로 한 명씩 차례로
+        // 문틀 안으로 한 명씩 줄지어 입장: 앞사람이 문틀을 30% 이상 빠져나가야 다음 사람. 밀리면 걷는 시간을 줄여 따라잡는다.
+        // 한 프레임에 여러 명이 와도 문틀 안 한 줄로 간격(앞사람 진행 30%)을 두고 이어서 들어온다(뒷사람은 문 뒤에서 대기·숨김)
+        // 문 입장: 항상 같은 걸음 속도(1.5초)로 문틀 안을 걸어 들어온다. 밀리면 속도를 올리지 않고
+        // 앞사람과의 간격을 줄여 문 뒤에서 겹쳐 밀려 들어오게 한다(시간 바와 동기 유지).
+        if(due.length){const dur=1.5;let c=0;
+          const gap=Math.max(0,dur*.32/(1+(due.length-1)*.6));
+          for(const s of due){if(c>=12)break;const L=st.lastEntrant;
+            const t0=L&&L.entry?Math.max(st.t,L.entry.t0+gap):st.t;if(t0>st.t+.5)break;
+            const q=spawnSched(s,{entryDur:dur,entryT0:t0,entryLat:(Math.random()-.5)*.36*st.cs});if(q){s.done=true;st.lastEntrant=q;c++;}}}}
       if(st.prog>=1&&!st.ended){st.ended=true;}
     }
     const wantOpen=st.t<D.until?1:0;D.open+=(wantOpen-D.open)*Math.min(1,dt*(wantOpen?5:2.5));
     D.hinge.rotation.y=-D.open*1.75;D.glow.material.opacity=D.open*.5;D.light.intensity=D.open*1.4;
-    const walkMul=st.mode==='play'?Math.min(2.2,.8+st.speed*.35):1;
+    const walkMul=st.mode==='play'?Math.min(1.6,.85+st.speed*.12):1;
     if(!st.paused){simulate(dt,walkMul);}
 
     for(const p of st.people){
-      p.g.scale.setScalar((p.viaDoor?Math.min(1,.4+(st.t-p.born)*1.2):Math.min(1,(st.t-p.born)*2.2))*p.size*st.cs);
+      p.g.scale.setScalar((p.viaDoor?Math.min(1,.4+Math.max(0,st.t-(p.entry?p.entry.t0:p.born))*1.2):Math.min(1,(st.t-p.born)*2.2))*p.size*st.cs);
       const moving=p.speed>.25;
       // 바라보기: 반응 중이면 반응 대상(물러설 땐 반대), 답글이면 원댓글, 이동 중이면 진행 방향, 아니면 가까운 영향력자
       let tx=null,tz=null;
@@ -430,7 +442,7 @@
       else if(p.kids.length){tx=p.kids[0].g.position.x;tz=p.kids[0].g.position.z;}
       else{tx=p.g.position.x;tz=p.g.position.z+4;}
       const yaw=Math.atan2(tx-p.g.position.x,tz-p.g.position.z);
-      p.g.rotation.y+=((yaw-p.g.rotation.y+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(1,dt*5);
+      p.g.rotation.y+=((yaw-p.g.rotation.y+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(1,dt*2.6);
       // 동작
       const tr=p.tr,talking=st.t-p.lastTalk<1.5;
       let y=0,tiltX=0,tiltZ=0,headX=0,headZ=0;
