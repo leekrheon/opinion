@@ -14,7 +14,7 @@
   let loading=null;
   const loadThree=()=>window.THREE?Promise.resolve():(loading||(loading=new Promise((res,rej)=>{const s=document.createElement('script');s.src=THREE_URL;s.onload=res;s.onerror=rej;document.head.appendChild(s);})));
 
-  const CAP=120,PLAY_SEC=45,MAX_BIG=9,MAX_REPLY=3;
+  const CAP=120,PLAY_SEC=45,MAX_BIG=12,MAX_REPLY=3;
   const COL={base:0x4b4e55,neu:0x8c9098,pos2:0x0f9a5c,pos1:0x3fb27f,neg2:0xd32f36,neg1:0xe2666b}; // 사이트 차트 색(DS_C)과 동일, 약한 감정은 옅게
   const K={Positive:'pos',Negative:'neg',Neutral:'neu'};
   const DOOR={x:12.6,z:-1.2,ry:-Math.PI/2+.35},X0=-11.5,X1=9.5;
@@ -41,7 +41,7 @@
   const escH=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const fmtK=n=>n>=10000?(n/10000).toFixed(1).replace('.0','')+'만':n>=1000?(n/1000).toFixed(1).replace('.0','')+'천':n.toLocaleString();
   const pad=n=>String(n).padStart(2,'0');
-  const fmtClock=t=>{const d=new Date(t);return {d:`${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())}`,h:`${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`};};
+  const fmtClock=t=>{const d=new Date(t);return {d:`${d.getFullYear()}.${pad(d.getMonth()+1)}.${pad(d.getDate())}`,h:`${pad(d.getHours())}:${pad(d.getMinutes())}`};};
   const fmtSpan=ms=>{const m=Math.floor(ms/60000);if(m<60)return `${m}분`;const h=Math.floor(m/60);if(h<48)return `${h}시간 ${m%60}분`;return `${Math.floor(h/24)}일 ${h%24}시간`;};
 
   function fitCam(cam,W,H){
@@ -353,7 +353,19 @@
     let r=Math.random()*w.reduce((a,b)=>a+b,0),p=ready[0];
     for(let i=0;i<ready.length;i++){r-=w[i];if(r<=0){p=ready[i];break;}}
     const tr=p.tr;
-    tryBig(p); // 실제 댓글 문장만 말한다(자리가 없으면 이번엔 쉰다)
+    /* 타이핑 중(…) 말풍선: 댓글에서 근거를 찾는다
+       - 긴 댓글(60자↑): 작성에 시간이 걸린 글
+       - 답글: 원댓글을 듣고 대답을 고르는 중
+       - 질문(?): 말을 고르는 중
+       자리가 없을 때도 …으로 '말하려는 중'을 보여 준다 */
+    const typing=(tr.t||'').length>=60||!!p.parent||!!tr.question;
+    if(typing&&!p._typing){
+      p._typing=true;const d=bubble(p,'dots');d.life=1.3+Math.min(1.4,(tr.t||'').length/120);
+      setTimeout(()=>{if(!st)return;d.life=0;p._typing=false;
+        setTimeout(()=>{if(st&&p.g.parent&&!st.bub.some(b=>b.p===p&&b.big))tryBig(p,true);},250);},d.life*1000);
+      return;
+    }
+    if(!tryBig(p)&&typing===false&&Math.random()<.35&&!st.bub.some(b=>b.p===p))bubble(p,'dots'); // 자리가 없으면 잠깐 …
   }
 
   /* ── 시계·재생 컨트롤 ── */
@@ -381,7 +393,7 @@
     H.querySelector('.ch-ratio').style.opacity=n?1:0;
     if(st.mode==='play'){
       const now=st.tmin+(st.tmax-st.tmin)*st.prog;const f=fmtClock(now);
-      H.querySelector('.ch-time').textContent=f.h;H.querySelector('.ch-date').textContent=`${f.d} · ${st.uploaded?'업로드':'첫 댓글'} +${fmtSpan(now-st.tmin)}`;
+      H.querySelector('.ch-time').textContent=f.h;H.querySelector('.ch-date').textContent=f.d;
       // 바늘 각도: 0~360 되돌림 없이 연속 값(정각에 거꾸로 도는 현상 방지)
       const local=(now-new Date(now).getTimezoneOffset()*60000)/60000;
       H.querySelector('.ch-hh').style.transform=`rotate(${(local/720%1)*360}deg)`;H.querySelector('.ch-mm').style.transform=`rotate(${(local/60%1)*360}deg)`;
@@ -526,7 +538,7 @@
     if(st.flying&&st.flying.length){st.flying=st.flying.filter(f=>{const k=Math.min(1,(st.t-f.t0)/f.dur);
       f.ball.position.set(f.from.x+(f.to.x-f.from.x)*k,f.from.y*(1-k)+Math.sin(k*Math.PI)*.25,f.from.z+(f.to.z-f.from.z)*k);
       if(k>=1){st.scene.remove(f.ball);f.ball.material.dispose();splat(f);return false;}return true;});}
-    if(st.people.length>3&&st.t-st.lastChat>.55&&!st.paused){st.lastChat=st.t;speak();}
+    if(st.people.length>3&&st.t-st.lastChat>.38&&!st.paused){st.lastChat=st.t;speak();}
     const W=st.W,Hh=st.H;
     st.bub=st.bub.filter(b=>{
       if(st.t-b.born>b.life||!b.p.g.parent){b.el.classList.remove('on');b.el.classList.add('off');setTimeout(()=>b.el.remove(),500);return false;}

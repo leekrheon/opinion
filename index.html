@@ -2234,8 +2234,41 @@ body *{letter-spacing:-.01em !important}
 .ls-right{flex:1 1 100% !important;width:100% !important;max-width:none !important;border-left:none !important;display:flex !important;flex-direction:column !important;align-items:center !important;justify-content:center !important}
 .ls-right>*{width:100%;max-width:400px}
 .ls-key-back{height:30px !important;padding:0 10px !important;margin-bottom:14px !important;line-height:1 !important}
+.ai-badge,.ai-badge.ok,.ai-badge.fail{height:30px;padding:0 12px !important;border-radius:8px !important;background:var(--fill,rgba(255,255,255,.07)) !important;color:var(--g6,#c4c7cc) !important;font-size:12px;font-weight:500 !important}
+.ai-badge::before{display:none !important}
+.ch-face{display:none !important}
+.crowd-head{display:flex;align-items:center;justify-content:space-between}.crowd-legend{margin-left:auto}
+
+/* 감정 진단 — 100% 누적 막대 */
+.sol-emos2{margin-bottom:22px}
+.se-bar{display:flex;height:30px;border-radius:8px;overflow:hidden;gap:2px;margin-bottom:14px}
+.se-bar i{display:flex;align-items:center;justify-content:center;min-width:0;font-style:normal;animation:tkpGrow .7s var(--ease) both;transform-origin:left}
+.se-bar i span{font-size:11.5px;font-weight:600;color:#111;white-space:nowrap;overflow:hidden}
+.se-bar i:nth-child(n+3) span{color:#f3f4f6}
+.se-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:4px 22px}
+.se-row{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.05)}
+.se-dot{width:8px;height:8px;border-radius:2px;margin-top:6px;flex-shrink:0}
+.se-main{flex:1;min-width:0}
+.se-top{display:flex;align-items:baseline;gap:8px;font-size:13.5px}
+.se-top b{color:var(--t1);font-weight:600}
+.se-t{color:var(--t3);font-size:12px;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.se-v{color:var(--t1);font-variant-numeric:tabular-nums;font-size:13px;font-weight:600}
+.se-q{margin-top:4px;font-size:12px;color:var(--t2);line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* 콘텐츠 대응 카드 */
+.sol-grid{grid-template-columns:repeat(auto-fit,minmax(240px,1fr)) !important;gap:12px !important}
+.sol-card{background:#202124 !important;border:none !important;border-radius:12px !important;padding:18px 18px 16px !important;gap:8px !important}
+.sol-card:hover{background:#26272a !important}
+.sol-n{display:flex;align-items:center;gap:8px;margin-bottom:2px}
+.sc-num{display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:7px;background:rgba(255,255,255,.08);color:var(--t1);font-size:12px;font-weight:600}
+.sc-for{font-size:11.5px;color:var(--t2);background:rgba(255,255,255,.05);padding:3px 8px;border-radius:6px}
+.sol-card .sol-t{font-size:15px;line-height:1.4}
+.sol-card .sol-how{font-size:13px;color:var(--t2);opacity:1}
+.sol-card .sol-why{font-size:12px;color:var(--t3);line-height:1.55;padding-top:8px;margin-top:auto;border-top:1px solid rgba(255,255,255,.06)}
+.sc-k{font-size:11px;color:var(--t2);background:rgba(255,255,255,.06);padding:1px 6px;border-radius:4px;margin-right:6px}
+.sol-diag{background:#1f2023 !important;border:none !important}
+.brand-side .brand-op{height:20px !important}
 </style>
-<script src="crowd.js?v=20261221g" defer></script>
+<script src="crowd.js?v=20261221j" defer></script>
 </head>
 <body>
 
@@ -2623,7 +2656,7 @@ body *{letter-spacing:-.01em !important}
 <!-- ══ LEFT SIDEBAR ══ -->
   <aside class="app-sidebar" id="appSidebar">
     <div class="sidebar-logo">
-      <div class="brand brand-side"><img class="brand-mark" src="lab-logo.svg" alt="IMBY Logical Creative Laboratory"></div>
+      <div class="brand brand-side"><img class="brand-op" src="opinion-logo.png" alt="Opinion"></div>
       <span class="sidebar-logo-txt" style="display:none">Opinion</span>
       <!-- 모바일 닫기 버튼 (사이드바 내부) -->
       <button class="sidebar-close-btn" id="sidebarCloseBtn" onclick="closeMobileSidebar()" aria-label="닫기" style="display:none">
@@ -2788,7 +2821,7 @@ body *{letter-spacing:-.01em !important}
 
   <!-- ── 여론 군중 시뮬레이션 (대시보드 최상단, 로딩 중·후 계속 동작) ── -->
   <section id="crowdSec" style="display:none">
-    <div class="crowd-head"><span>여론 군중</span><span class="crowd-legend"><i class="lg-p"></i>긍정<i class="lg-n"></i>부정<i class="lg-u"></i>중립<em>진할수록 강한 감정 · 왼쪽 과거 → 오른쪽 최근</em></span></div>
+    <div class="crowd-head"><span></span><span class="crowd-legend"><i class="lg-p"></i>긍정<i class="lg-n"></i>부정<i class="lg-u"></i>중립</span></div>
     <div id="crowdStage" class="crowd-stage"></div>
   </section>
 
@@ -2970,7 +3003,22 @@ body *{letter-spacing:-.01em !important}
 
     <!-- ─── 시계열 서브 페이지 ─── -->
     <div id="subpage-timeseries" class="sub-page" style="display:none">
-      <div class="ts-section fu">
+      <div class="ts-section fu" style="animation-delay:.08s">
+        <div class="sec-zone-title" style="margin-bottom:8px">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M1 12L5 7l3 3 3-4 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          감성 추이
+        </div>
+        <div class="ts-sent-filters" style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
+          <button class="ts-fb active" onclick="tsSentFilter('all',this)">전체 비율</button>
+          <button class="ts-fb" onclick="tsSentFilter('pos',this)">긍정</button>
+          <button class="ts-fb" onclick="tsSentFilter('neg',this)">부정</button>
+          <button class="ts-fb" onclick="tsSentFilter('neu',this)">중립</button>
+        </div>
+        <div class="ts-chart-wrap"><canvas id="tsSentCanvas"></canvas></div>
+        <div class="ts-hint">그래프의 구간을 클릭하면 그 시간대 주요 키워드를 볼 수 있어요</div>
+        <div id="tsKwPanel"></div>
+      </div>
+      <div class="ts-section fu" style="margin-top:24px">
         <div class="sec-zone-title" style="margin-bottom:18px">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="8" width="3" height="7" rx="1" stroke="currentColor" stroke-width="1.4"/><rect x="6" y="5" width="3" height="10" rx="1" stroke="currentColor" stroke-width="1.4"/><rect x="11" y="2" width="3" height="13" rx="1" stroke="currentColor" stroke-width="1.4"/></svg>
           타임라인
@@ -2983,22 +3031,6 @@ body *{letter-spacing:-.01em !important}
       </div>
       <!-- 인기 시점 카드 -->
       <div class="ts-section fu" id="tsHotSpots" style="display:none;animation-delay:.06s;margin-top:24px"></div>
-      <div class="ts-section fu" style="animation-delay:.08s;margin-top:24px">
-        <div class="sec-zone-title" style="margin-bottom:8px">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M1 12L5 7l3 3 3-4 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          시간 흐름에 따른 감성 여론
-        </div>
-        <div style="font-size:12px;color:var(--g5);margin-bottom:16px">댓글이 달린 순서를 시간 구간으로 나눠 긍정/부정/중립 비율의 변화를 보여줍니다</div>
-        <div class="ts-sent-filters" style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
-          <button class="ts-fb active" onclick="tsSentFilter('all',this)">전체 비율</button>
-          <button class="ts-fb" onclick="tsSentFilter('pos',this)">긍정</button>
-          <button class="ts-fb" onclick="tsSentFilter('neg',this)">부정</button>
-          <button class="ts-fb" onclick="tsSentFilter('neu',this)">중립</button>
-        </div>
-        <div class="ts-chart-wrap"><canvas id="tsSentCanvas"></canvas></div>
-        <div class="ts-hint">그래프의 구간을 클릭하면 그 시간대 주요 키워드를 볼 수 있어요</div>
-        <div id="tsKwPanel"></div>
-      </div>
       <div class="ts-section fu" id="tsKwSection" style="display:none">
         <div class="sec-zone-title" style="margin-bottom:8px">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 8h2M6 5h2M9 6h2M3 11h8" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><rect x="1" y="1" width="14" height="14" rx="2" stroke="currentColor" stroke-width="1.4"/></svg>
@@ -4822,7 +4854,7 @@ async function aiSolution(vInfo,data){
       <div class="sol-replies">${A(x.replies).map(r=>`<div class="sol-reply"><div class="sol-target">${esc(r.target||'')}</div><div class="sol-bubble"><span>${esc(r.text||'')}</span><button class="sol-copy" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent);this.textContent='복사됨';setTimeout(()=>this.textContent='복사',1200)">복사</button></div><div class="sol-why">${esc(r.why||'')}${r.ref?` · <span class="sol-ref-in">${esc(r.ref)}</span>`:''}</div></div>`).join('')}</div>
       ${A(x.avoid).length?`<div class="sol-label">피해야 할 대응</div><div class="sol-avoid">${A(x.avoid).map(v=>`<div class="sol-av"><span class="sol-x">✕</span><div><b>${esc(v.what||'')}</b><span>${esc(v.why||'')}</span></div></div>`).join('')}</div>`:''}
       <div class="sol-foot">표본 ${(window._solSampleInfo?.n||0).toLocaleString()}개 / 전체 ${(window._solSampleInfo?.N||0).toLocaleString()}개 댓글 (신뢰수준 95%, 허용오차 ±3%, 감성 비율 층화 추출) · AI가 연구 원칙을 이번 댓글에 적용한 제안입니다. 실제 대응 전 사실관계를 꼭 확인하세요.</div>`;
-    patchHistory(window._curVid,{solHTML:b.innerHTML});
+    patchHistory(window._curVid,{solHTML:b.innerHTML});enhanceSol(b);
   }catch(e){b.innerHTML='<div class="sol-foot">솔루션을 불러오지 못했어요. 잠시 후 다시 분석해 주세요.</div>';}
 }
 
@@ -4876,7 +4908,7 @@ async function run(){
     const aiMap=await aiSentimentBatch(allTexts);
     const sentOf=t=>aiMap.get(normCmt(t))||getSentiment(t);
     const aiCnt=allTexts.filter(t=>aiMap.has(normCmt(t))).length;
-    if(aiCnt>0)setAiBadge('ok',`AI 감정 분석 완료 · ${aiCnt.toLocaleString()}/${allTexts.length.toLocaleString()}개 AI 판정`);
+    if(aiCnt>0)setAiBadge('ok',`${aiCnt.toLocaleString()}/${allTexts.length.toLocaleString()}개 AI 판정`);
     else setAiBadge('fail','AI 분석 실패 · 기본(로컬) 분석 결과 표시 중');
     allData=raw.map(c=>({
       ...c,
@@ -5602,6 +5634,27 @@ function printReport(){
   const imgs=[...el.querySelectorAll('img')];
   Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r;}))).then(()=>{setTimeout(()=>{window.print();setTimeout(()=>{document.title=old;},500);},100);});
 }
+
+/* 감정 진단: 개별 막대 → 100% 한 줄 누적 막대 + 범례 목록 / 콘텐츠 대응 카드 정리 */
+const SOL_EMO_C=['#e5e7eb','#9ca3af','#6b7280','#4b5563','#374151','#1f2937'];
+function enhanceSol(root){
+  const box=root.querySelector('.sol-emos');
+  if(box&&!box.dataset.done){
+    box.dataset.done=1;
+    const items=[...box.querySelectorAll('.sol-emo')].map(e=>({n:e.querySelector('.sol-emo-n')?.textContent||'',t:(e.querySelector('.sol-emo-t')?.textContent||'').replace(/^→\s*/,''),v:parseInt(e.querySelector('.sol-emo-v')?.textContent)||0,q:e.querySelector('.sol-emo-q')?.textContent||''}));
+    const sum=items.reduce((a,b)=>a+b.v,0)||1;
+    const seg=items.map((m,i)=>`<i style="flex:${m.v/sum};background:${SOL_EMO_C[i%SOL_EMO_C.length]}" title="${m.n} ${m.v}%"><span>${Math.round(m.v/sum*100)}%</span></i>`).join('');
+    const rows=items.map((m,i)=>`<div class="se-row"><span class="se-dot" style="background:${SOL_EMO_C[i%SOL_EMO_C.length]}"></span><div class="se-main"><div class="se-top"><b>${m.n}</b>${m.t?`<span class="se-t">${m.t}</span>`:''}<span class="se-v">${Math.round(m.v/sum*100)}%</span></div>${m.q?`<div class="se-q">${m.q}</div>`:''}</div></div>`).join('');
+    box.className='sol-emos2';box.innerHTML=`<div class="se-bar">${seg}</div><div class="se-rows">${rows}</div>`;
+  }
+  root.querySelectorAll('.sol-card').forEach(c=>{
+    if(c.dataset.done)return;c.dataset.done=1;
+    const n=c.querySelector('.sol-n');if(!n)return;
+    const [num,...rest]=n.textContent.split(' · ');
+    n.innerHTML=`<span class="sc-num">${num}</span>${rest.length?`<span class="sc-for">${rest.join(' · ')}</span>`:''}`;
+    const why=c.querySelector('.sol-why');if(why&&why.textContent.trim())why.innerHTML=`<span class="sc-k">왜</span>${why.innerHTML}`;
+  });
+}
 function patchHistory(vid,patch){
   if(!vid)return;const tryPatch=(n)=>{const list=loadHistoryList();const h=list.find(x=>x.vid===vid);
     if(!h){if(n>0)setTimeout(()=>tryPatch(n-1),1500);return;}
@@ -5691,7 +5744,7 @@ function loadHistory(idx){
     const guide=document.getElementById('usageGuide');
     if(guide)guide.style.display='none';
     document.getElementById('progSec').style.display='none';
-    renderAll(allData);{const sw=document.getElementById("solWrap"),sb=document.getElementById("solBody");if(sw){if(h.solHTML&&sb){sb.innerHTML=h.solHTML;sw.style.display="";}else sw.style.display="none";}if(h.insightHTML){const st=document.getElementById("sumTxt");if(st)st.innerHTML=h.insightHTML;}}
+    renderAll(allData);{const sw=document.getElementById("solWrap"),sb=document.getElementById("solBody");if(sw){if(h.solHTML&&sb){sb.innerHTML=h.solHTML;enhanceSol(sb);sw.style.display="";}else sw.style.display="none";}if(h.insightHTML){const st=document.getElementById("sumTxt");if(st)st.innerHTML=h.insightHTML;}}
     if(window.Crowd&&allData.length){document.getElementById('crowdSec').style.display='block';Crowd.start(document.getElementById('crowdStage')).then(()=>Crowd.timeline(allData,{uploadedAt:h.uploadedAt}));}
     dispCount=50;curFilter='all';
     vstreamPool=[...allData];
