@@ -35,6 +35,8 @@
       love:/❤|♥|💕|사랑|최고|고마워|감사|응원/.test(t),
       likes:c.likes||0,reply:c.replyCount||0,time:c.publishedAt?Date.parse(c.publishedAt):0};
   }
+  // 타이핑 효과: 글자마다 순서대로 나타나게(말풍선 크기는 처음부터 고정되어 흔들리지 않음)
+  const typeHTML=t=>[...t].map((ch,i)=>`<i class="ty" style="animation-delay:${(.12+i*.022).toFixed(3)}s">${escH(ch)}</i>`).join('');
   const short=(t,n)=>t.length>n?t.slice(0,n-1)+'…':t;
   const escH=s=>s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
   const fmtK=n=>n>=10000?(n/10000).toFixed(1).replace('.0','')+'만':n>=1000?(n/1000).toFixed(1).replace('.0','')+'천':n.toLocaleString();
@@ -309,10 +311,10 @@
     else if(kind==='laugh')inner='<span class="cb-sym">ㅋㅋ</span>';
     else if(kind==='emoji')inner=`<span class="cb-sym">${escH(short(tr.t,6))}</span>`;
     else{
-      const max=[34,46,60,78][lv];
+      const max=[90,110,130,150][lv]; // 웬만한 길이는 다 보여 주고, 아주 긴 댓글만 더보기
       const body=tr.ts?(tr.t.replace(tr.ts,'').trim()||tr.t):tr.t;
       const cut=body.length>max;
-      inner=`${tr.ts?`<span class="cb-ts">▶ ${tr.ts}</span>`:''}<span class="cb-t">${escH(cut?body.slice(0,max-1)+'…':body)}</span>${cut?'<button class="cb-more">더보기</button>':''}`;
+      inner=`${tr.ts?`<span class="cb-ts">▶ ${tr.ts}</span>`:''}<span class="cb-t">${typeHTML(cut?body.slice(0,max-1)+'…':body)}</span>${cut?'<button class="cb-more">더보기</button>':''}`;
     }
     b.innerHTML=`<div class="cb-in">${inner}<i class="cb-tail"></i></div>`;
     if(p.sent)b.dataset.s=p.sent;
@@ -331,7 +333,7 @@
   }
   function project(p,out){out.copy(p.g.position);out.y=1.95*p.size*st.cs+p.g.position.y;out.project(st.cam);return [(out.x*.5+.5)*st.W,(-out.y*.5+.5)*st.H];}
   /* 큰 말풍선은 화면 위 사각형이 다른 큰 말풍선과 겹치지 않을 때만 */
-  function estRect(p){const [x,y]=project(p,st.tmp);const lv=Math.min(3,Math.floor(Math.log10(1+p.tr.likes)));const w=[125,150,175,200][lv],h=lv>1?56:46;return {l:x-w/2,r:x+w/2,t:y-h-12,b:y};}
+  function estRect(p){const [x,y]=project(p,st.tmp);const lv=Math.min(3,Math.floor(Math.log10(1+p.tr.likes)));const w=[125,150,175,200][lv],fs=[9,10,11.5,13][lv],len=Math.min([90,110,130,150][lv],p.tr.t.length),lines=Math.max(1,Math.ceil(len*fs*1.02/(w-20))),h=16+lines*fs*1.45+(p.tr.ts?16:0);return {l:x-w/2,r:x+w/2,t:y-h-12,b:y};}
   function overlaps(r){
     for(const b of st.bub){const e=b.el.firstChild.getBoundingClientRect(),s=st.el.getBoundingClientRect();
       const q={l:e.left-s.left-18,r:e.right-s.left+18,t:e.top-s.top-14,b:e.bottom-s.top+14};
