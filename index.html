@@ -2161,6 +2161,70 @@ button:active:not(:disabled),.sidebar-item:active{transform:scale(.97)}
   .detail-tab-nav{overflow-x:auto;scrollbar-width:none}
   .tkp-row{grid-template-columns:16px 80px 1fr 40px !important}
 }
+
+/* ══ 타이포 통일: Pretendard · 자간 -0.01em · 굵기 400/500/600 세 단계만 ══ */
+body,button,input,textarea,select{font-family:Pretendard,-apple-system,BlinkMacSystemFont,system-ui,sans-serif !important}
+body *{letter-spacing:-.01em !important}
+[style*="font-weight:700"],[style*="font-weight:800"],[style*="font-weight:900"],[style*="font-weight: 700"],b,strong,h1,h2,h3,h4,th{font-weight:600 !important}
+[style*="text-transform:uppercase"]{text-transform:none !important}
+.ch-time,.cz-v{letter-spacing:0 !important}
+/* 내보내기: 작은 버튼 한 줄 */
+.exp-bar{display:flex;align-items:center;gap:6px;margin:0 0 16px}
+.exp-pdf{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 14px;border:none;border-radius:9px;background:var(--t1);color:#121314;font-size:13px;font-weight:600;cursor:pointer}
+.exp-pdf:hover{background:#e4e4e7}
+.exp-sm{height:34px;padding:0 12px;border:none;border-radius:9px;background:rgba(255,255,255,.07);color:var(--t1);font-size:12px;font-weight:500;cursor:pointer}
+.exp-sm:hover{background:rgba(255,255,255,.11)}
+#printReport{display:none}
+@media print{
+  @page{size:A4;margin:16mm 14mm 16mm}
+  html,body{background:#fff !important;color:#1a1a1a !important;height:auto !important;overflow:visible !important}
+  body>*:not(#printReport){display:none !important}
+  #printReport{display:block !important;font-size:9.5pt;line-height:1.6;color:#1a1a1a;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  #printReport *{color:#1a1a1a;letter-spacing:-.015em !important;box-shadow:none !important}
+  #printReport section{margin:0 0 9mm;break-inside:avoid-page}
+  #printReport h2{font-size:12pt;font-weight:600;margin:0 0 4mm;padding-bottom:2mm;border-bottom:.6pt solid #d9d9d9}
+  .rp-cover{min-height:240mm;display:flex;flex-direction:column;justify-content:center;break-after:page;break-inside:auto !important}
+  .rp-logo{height:9mm;width:auto;align-self:flex-start;filter:invert(1);margin-bottom:28mm}
+  .rp-kicker{font-size:10pt;color:#777 !important;margin-bottom:3mm}
+  .rp-cover h1{font-size:22pt;font-weight:600;line-height:1.3;margin:0 0 2mm}
+  .rp-ch{font-size:11pt;color:#555 !important;margin-bottom:10mm}
+  .rp-thumb{width:90mm;border-radius:2mm;margin-bottom:12mm}
+  .rp-meta th,.rp-tbl th{text-align:left;font-weight:500;color:#777 !important;padding:1.4mm 8mm 1.4mm 0;width:40mm}
+  .rp-meta td,.rp-tbl td{padding:1.4mm 0}
+  .rp-tbl{width:100%;border-collapse:collapse}.rp-tbl tr{border-bottom:.4pt solid #eee}
+  .rp-kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:4mm;margin-bottom:3mm}
+  .rp-kpis div{background:#f5f5f6;border-radius:2mm;padding:3.5mm 4mm}.rp-kpis b{display:block;font-size:18pt;font-weight:600;line-height:1.1}.rp-kpis span{font-size:8.5pt;color:#666 !important}
+  .rp-bar{display:flex;height:3mm;border-radius:2mm;overflow:hidden;margin-bottom:5mm}
+  .rp-bar i,.rp-tb i,.rp-leg i{display:block}
+  #printReport .p{background:#0f9a5c !important}#printReport .n{background:#d32f36 !important}#printReport .u{background:#b5b8be !important}
+  .rp-lead{font-size:10.5pt;line-height:1.75;margin:0 0 4mm}
+  .rp-chips{display:flex;flex-wrap:wrap;gap:1.5mm}.rp-chips span{background:#f0f0f1;border-radius:1mm;padding:.8mm 2.2mm;font-size:8.5pt}
+  .rp-tl{display:flex;align-items:flex-end;gap:1.5mm;height:42mm}
+  .rp-tc{flex:1;height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center}
+  .rp-tb{width:100%;display:flex;flex-direction:column;border-radius:1mm 1mm 0 0;overflow:hidden;min-height:.5mm}
+  .rp-tc span{font-size:7pt;color:#888 !important;margin-top:1mm}
+  .rp-tla{display:flex;justify-content:space-between;font-size:7.5pt;color:#888 !important;margin-top:1mm}
+  .rp-leg{font-size:8pt;margin-top:2mm;display:flex;gap:4mm;align-items:center}.rp-leg i{display:inline-block;width:2.5mm;height:2.5mm;border-radius:.5mm;margin-right:1mm}
+  .rp-kw,.rp-top{width:100%;border-collapse:collapse}
+  .rp-kw td,.rp-kw th{padding:1.1mm 2mm 1.1mm 0;font-size:9pt;text-align:left}.rp-kw td:first-child{width:6mm;color:#999 !important}.rp-kw th{width:30mm;font-weight:500}.rp-kw td:last-child{width:12mm;text-align:right;color:#666 !important}
+  .rp-kb{height:2mm;background:#f0f0f1;border-radius:1mm;overflow:hidden}.rp-kb i{display:block;height:100%;background:#3a3f4a !important}
+  .rp-top tr{border-bottom:.4pt solid #eee;break-inside:avoid}.rp-top td{padding:2mm 2mm 2mm 0;vertical-align:top;font-size:9pt}
+  .rp-top td:first-child{width:6mm;color:#999 !important}.rp-top td:nth-child(3){width:16mm;text-align:right;white-space:nowrap;color:#555 !important}.rp-top td:last-child{width:12mm;text-align:right}
+  .rp-s{font-size:7.5pt;padding:.4mm 1.6mm;border-radius:1mm;background:#eee}.rp-s.Positive{background:#e3f3eb !important;color:#0f7a4a !important}.rp-s.Negative{background:#fbe5e6 !important;color:#b3262c !important}
+  .rp-solsec{break-before:page;break-inside:auto !important}
+  .rp-sol *{background:transparent !important;border-color:#e5e5e5 !important}
+  .rp-sol .sol-label{font-size:10pt;font-weight:600;margin:5mm 0 2mm}
+  .rp-sol .sol-card,.rp-sol .sol-reply,.rp-sol .sol-av,.rp-sol .sol-emo{background:#f6f6f7 !important;border-radius:2mm;padding:3mm;margin-bottom:2mm;break-inside:avoid}
+  .rp-sol .sol-grid{display:grid;grid-template-columns:1fr 1fr;gap:2mm}
+  .rp-sol .sol-copy{display:none !important}
+  .rp-sol .sol-pill{border:.5pt solid #ccc !important;border-radius:1mm;padding:.5mm 2mm;margin-right:1.5mm;font-size:8pt}
+  .rp-method p{font-size:8.5pt;color:#555 !important}
+  #printReport th,#printReport td{color:#1a1a1a !important}
+  #printReport .rp-meta th,#printReport .rp-tbl th{color:#777 !important}
+  #printReport .rp-kw td:first-child,#printReport .rp-top td:first-child{color:#999 !important}
+  #printReport .rp-kw td:last-child,#printReport .rp-top td:nth-child(3){color:#555 !important}
+}
+.brand-name,.ip-title,.dot-popup-type,.block-title,.eng-v,.tl-likes,.terms-hdr-title,.terms-tab,.terms-h1,.terms-close-btn,.stat-big-num,.sbar-pct-num,.ch-time{font-weight:600 !important}
 </style>
 <script src="crowd.js?v=20261221g" defer></script>
 </head>
@@ -2938,19 +3002,11 @@ button:active:not(:disabled),.sidebar-item:active{transform:scale(.97)}
 
     <!-- ─── 내보내기 서브 페이지 ─── -->
     <div id="subpage-export" class="sub-page" style="display:none">
-      <div class="exp-cards">
-        <div class="exp-card fu">
-          <div class="exp-title">CSV 다운로드</div>
-          <div class="exp-desc">댓글 전체 데이터를 CSV 형식으로 내보냅니다. Excel, Google Sheets 등에서 바로 열 수 있습니다.</div>
-          <div class="exp-meta" id="csvMeta">—</div>
-          <button class="dl-btn" onclick="dlCSV()">CSV 다운로드</button>
-        </div>
-        <div class="exp-card fu" style="animation-delay:.07s">
-          <div class="exp-title">JSON 다운로드</div>
-          <div class="exp-desc">구조화된 JSON 형식으로 내보냅니다. 추가 데이터 처리 및 개발 연동에 적합합니다.</div>
-          <div class="exp-meta" id="jsonMeta">—</div>
-          <button class="dl-btn" onclick="dlJSON()">JSON 다운로드</button>
-        </div>
+      <div class="exp-bar">
+        <button class="exp-pdf" onclick="printReport()"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 1.5h5.5L13 5v9.5H4z"/><path d="M9.5 1.5V5H13"/><path d="M6.5 9.5h4M6.5 12h3"/></svg>PDF 보고서</button>
+        <button class="exp-sm" onclick="dlCSV()">CSV</button>
+        <button class="exp-sm" onclick="dlJSON()">JSON</button>
+        <span id="csvMeta" hidden></span><span id="jsonMeta" hidden></span>
       </div>
       <div class="cmt-fltrs">
         <button class="cfb active" onclick="filterCmt('all',this)">전체</button>
@@ -5487,6 +5543,56 @@ function loadHistoryList(){
   catch(e){return [];}
 }
 
+/* ── PDF 보고서: 화면 전용 요소를 숨기고 A4 인쇄용 문서를 만들어 window.print (IMBY Lab 보고서 방식) ── */
+function printReport(){
+  if(!allData.length)return;
+  const D=allData,N=D.length,cnt=k=>D.filter(d=>d.sentiment===k).length,P=cnt('Positive'),Ng=cnt('Negative'),U=N-P-Ng;
+  const pct=v=>N?Math.round(v/N*100):0,E=t=>esc(String(t??''));
+  const title=document.getElementById('videoTitle')?.textContent||'',ch=document.getElementById('videoChannel')?.textContent||'';
+  const thumb=document.getElementById('videoThumb')?.src||'';
+  const insight=(document.getElementById('sumTxt')?.textContent||'').replace(/^AI 인사이트\s*/,'');
+  const kws=[...document.querySelectorAll('#sumChips .kchip')].map(e=>e.textContent);
+  const eng=[...document.querySelectorAll('#engageStats .eng-item')].map(e=>[e.querySelector('.eng-k')?.textContent,e.querySelector('.eng-v')?.textContent]);
+  const sol=document.getElementById('solWrap')?.style.display!=='none'?document.getElementById('solBody')?.innerHTML||'':'';
+  const top=[...D].sort((a,b)=>(b.likes||0)-(a.likes||0)).slice(0,10);
+  const SL={Positive:'긍정',Negative:'부정',Neutral:'중립'};
+  // 키워드 빈도
+  const STOP=getStopAll(),fq={};D.forEach(({text})=>String(text).replace(/[^\uAC00-\uD7A3\s]/g,' ').split(/\s+/).forEach(w=>{if(w.length<2||STOP.has(w))return;fq[w]=(fq[w]||0)+1;}));
+  const fqs=Object.entries(fq).sort((a,b)=>b[1]-a[1]).slice(0,15),fmax=fqs[0]?.[1]||1;
+  // 시간 분포(12구간)
+  const tm=D.filter(d=>d.publishedAt).map(d=>({t:Date.parse(d.publishedAt),s:d.sentiment})).sort((a,b)=>a.t-b.t);
+  let tl='';if(tm.length>1){const t0=tm[0].t,t1=tm[tm.length-1].t,B=12,w=(t1-t0)/B||1;const bk=Array.from({length:B},()=>({P:0,N:0,U:0}));
+    tm.forEach(x=>{const i=Math.min(B-1,Math.floor((x.t-t0)/w));bk[i][x.s==='Positive'?'P':x.s==='Negative'?'N':'U']++;});
+    const mx=Math.max(...bk.map(b=>b.P+b.N+b.U))||1,f=t=>{const d=new Date(t);return `${d.getMonth()+1}/${d.getDate()} ${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`;};
+    tl=`<div class="rp-tl">${bk.map(b=>{const h=(b.P+b.N+b.U)/mx*100;return `<div class="rp-tc"><div class="rp-tb" style="height:${h}%"><i style="flex:${b.N}" class="n"></i><i style="flex:${b.U}" class="u"></i><i style="flex:${b.P}" class="p"></i></div><span>${b.P+b.N+b.U}</span></div>`}).join('')}</div><div class="rp-tla"><span>${f(t0)}</span><span>${f(t1)}</span></div>`;}
+  const now=new Date(),dstr=`${now.getFullYear()}.${String(now.getMonth()+1).padStart(2,'0')}.${String(now.getDate()).padStart(2,'0')}`;
+  const si=window._solSampleInfo;
+  const html=`
+  <section class="rp-cover">
+    <img class="rp-logo" src="lab-logo.svg" alt="">
+    <div class="rp-kicker">유튜브 댓글 여론 분석 보고서</div>
+    <h1>${E(title)}</h1><div class="rp-ch">${E(ch)}</div>
+    ${thumb?`<img class="rp-thumb" src="${E(thumb)}" alt="">`:''}
+    <table class="rp-meta"><tr><th>분석 댓글</th><td>${N.toLocaleString()}개</td></tr><tr><th>작성일</th><td>${dstr}</td></tr><tr><th>분석 도구</th><td>Opinion · Logical Creative Laboratory</td></tr></table>
+  </section>
+  <section><h2>1. 요약</h2>
+    <div class="rp-kpis"><div><b>${pct(P)}%</b><span>긍정 ${P.toLocaleString()}</span></div><div><b>${pct(Ng)}%</b><span>부정 ${Ng.toLocaleString()}</span></div><div><b>${pct(U)}%</b><span>중립 ${U.toLocaleString()}</span></div></div>
+    <div class="rp-bar"><i class="p" style="width:${pct(P)}%"></i><i class="u" style="width:${pct(U)}%"></i><i class="n" style="width:${pct(Ng)}%"></i></div>
+    ${insight?`<p class="rp-lead">${E(insight)}</p>`:''}
+    ${kws.length?`<div class="rp-chips">${kws.map(k=>`<span>${E(k)}</span>`).join('')}</div>`:''}
+  </section>
+  ${eng.length?`<section><h2>2. 인게이지먼트 지표</h2><table class="rp-tbl">${eng.map(([k,v])=>`<tr><th>${E(k)}</th><td>${E(v)}</td></tr>`).join('')}</table></section>`:''}
+  ${tl?`<section><h2>3. 시간대별 댓글 흐름</h2>${tl}<div class="rp-leg"><i class="p"></i>긍정 <i class="u"></i>중립 <i class="n"></i>부정</div></section>`:''}
+  <section><h2>4. 주요 키워드</h2><table class="rp-kw">${fqs.map(([w,c],i)=>`<tr><td>${i+1}</td><th>${E(w)}</th><td><div class="rp-kb"><i style="width:${c/fmax*100}%"></i></div></td><td>${c}</td></tr>`).join('')}</table></section>
+  <section><h2>5. 좋아요 상위 댓글</h2><table class="rp-top">${top.map((d,i)=>`<tr><td>${i+1}</td><td>${E(d.text)}</td><td>${(d.likes||0).toLocaleString()}</td><td><span class="rp-s ${d.sentiment}">${SL[d.sentiment]||''}</span></td></tr>`).join('')}</table></section>
+  ${sol?`<section class="rp-solsec"><h2>6. AI 여론 대응 솔루션</h2><div class="rp-sol">${sol}</div></section>`:''}
+  <section class="rp-method"><h2>분석 방법</h2><p>댓글은 YouTube Data API로 수집했고, 감성(긍정·부정·중립)과 강도는 AI 분류 결과입니다. 키워드는 조사·어미를 제거한 빈도 기준입니다.${si?` AI 솔루션은 전체 ${si.N.toLocaleString()}개 댓글 중 ${si.n.toLocaleString()}개 표본(신뢰수준 95%, 허용오차 ±3%, 감성 비율 층화 추출)을 근거로 생성했습니다.`:''}</p></section>`;
+  let el=document.getElementById('printReport');if(!el){el=document.createElement('div');el.id='printReport';document.body.appendChild(el);}
+  el.innerHTML=html;
+  const old=document.title;document.title=`Opinion 보고서 - ${title}`.slice(0,90);
+  const imgs=[...el.querySelectorAll('img')];
+  Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r;}))).then(()=>{setTimeout(()=>{window.print();setTimeout(()=>{document.title=old;},500);},100);});
+}
 function patchHistory(vid,patch){
   if(!vid)return;const tryPatch=(n)=>{const list=loadHistoryList();const h=list.find(x=>x.vid===vid);
     if(!h){if(n>0)setTimeout(()=>tryPatch(n-1),1500);return;}
