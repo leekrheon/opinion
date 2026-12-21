@@ -2481,13 +2481,13 @@ body *{letter-spacing:-.01em !important}
         <!-- 게스트: 중간 패널 없이 바로 시작 -->
         <button class="ls-mode-btn yellow" id="lsGuestQuickBtn" style="margin-top:18px;display:flex;align-items:center;justify-content:center;gap:8px" onclick="tryGuestQuick(this)">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-          Continue As Guest
+          Guest
         </button>
 
         <!-- 나의 API KEY -->
         <button class="ls-mode-btn yellow" style="display:flex;align-items:center;justify-content:center;gap:8px" onclick="showKeyPanel('apikey')">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><line x1="11.5" y1="11.5" x2="21" y2="3"/><line x1="19" y1="5" x2="21" y2="7"/><line x1="16" y1="8" x2="18" y2="10"/></svg>
-          Continue With API
+          Continue With API <span style="opacity:.55;font-weight:500">(Unlimited)</span>
         </button>
         <div id="lsGuestQuickHint" style="font-size:11px;margin-top:-8px;text-align:center;min-height:14px;color:#f87171;line-height:1.5"></div>
 
@@ -2500,7 +2500,7 @@ body *{letter-spacing:-.01em !important}
 
         <!-- IMBY MEMBERS -->
         <button class="ls-mode-btn gray" onclick="showKeyPanel('members')">
-          Continue As Members
+          IMBY Members
         </button>
       </div>
 
@@ -3349,7 +3349,7 @@ async function tryGuestQuick(btn){
   btn.disabled=true;
   btn.innerHTML=`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="animation:spinR .7s linear infinite"><path d="M8 2a6 6 0 1 0 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> 연결 중...`;
   _lsCurrentMode='guest';
-  const _guestQuickOriginal=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg> Continue As Guest`;
+  const _guestQuickOriginal=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg> Guest`;
   try{
     /* 서버에서 세션 토큰 발급 (키 자체는 클라이언트에 오지 않음) */
     const res=await fetch('/api/guest-session',{method:'POST'});
