@@ -45,8 +45,10 @@
   function fitCam(cam,W,H){
     const T=window.THREE;cam.aspect=W/H;
     const half=14.2,tan=Math.tan(cam.fov*Math.PI/360);
-    const dist=Math.max(20,Math.min(60,half/(tan*cam.aspect)*1.02));
-    cam.position.copy(new T.Vector3(0,.5,.866).normalize().multiplyScalar(dist));cam.lookAt(0,.9,-3);cam.updateProjectionMatrix();
+    const z=st?st.zoom||1:1,px=st?st.panX||0:0,pz=st?st.panZ||0:0;
+    const dist=Math.max(20,Math.min(60,half/(tan*cam.aspect)*1.02))/z;
+    const ey=Math.max(.5,Math.min(.9,.5+(2.4-cam.aspect)*.35)); // 세로로 긴 화면일수록 위에서 내려다봐 바닥을 크게
+    cam.position.copy(new T.Vector3(0,ey,.866).normalize().multiplyScalar(dist)).add(new T.Vector3(px,0,pz-3+3));cam.lookAt(px,.9,-3+pz);cam.updateProjectionMatrix();
   }
 
   function makeScene(el){
@@ -499,7 +501,7 @@
       try{await loadThree();}catch(e){return;}
       const s=makeScene(el);
       Object.assign(s,{people:[],bub:[],queue:[],seen:new Set(),fedAll:[],t:0,lastSpawn:0,lastChat:0,tmin:Infinity,tmax:-Infinity,mode:'gather',speed:1,paused:false,prog:0,
-        tmp:new s.T.Vector3(),cs:1});
+        tmp:new s.T.Vector3(),cs:1,zoom:1,panX:0,panZ:0});
       s.timeRank=t=>s.tmax>s.tmin&&t?Math.max(0,Math.min(1,(t-s.tmin)/(s.tmax-s.tmin))):.5;
       st=s;buildHud();
       // 인물 클릭 → 그 사람의 실제 댓글 말풍선
@@ -512,6 +514,23 @@
         st.bub.forEach(b=>{if(b.p===p)b.life=0;});
         setTimeout(()=>{if(st&&p.g.parent){const o=bubble(p,'big');o.life=Math.max(o.life,5);o.el.classList.add('cb-pin');}},60);
       });
+      /* 확대: 휠·핀치·버튼, 확대 상태에서 드래그로 이동 */
+      const cvs=s.renderer.domElement;
+      const clampPan=()=>{const lim=(st.zoom-1)/st.zoom;st.panX=Math.max(-14*lim,Math.min(14*lim,st.panX));st.panZ=Math.max(-6*lim,Math.min(6*lim,st.panZ));};
+      const setZoom=(z,ax,ay)=>{const old=st.zoom;st.zoom=Math.max(1,Math.min(4,z));
+        if(ax!=null&&st.zoom!==old){const r=cvs.getBoundingClientRect();const nx=(ax-r.left)/r.width-.5,ny=(ay-r.top)/r.height-.5;const k=(1/old-1/st.zoom);st.panX+=nx*28*k;st.panZ+=ny*14*k;}
+        if(st.zoom===1){st.panX=st.panZ=0;}clampPan();fitCam(st.cam,st.W,st.H);zb.querySelector('.cz-v').textContent=Math.round(st.zoom*100)+'%';};
+      cvs.addEventListener('wheel',e=>{if(!st)return;e.preventDefault();setZoom(st.zoom*Math.exp(-e.deltaY*.0015),e.clientX,e.clientY);},{passive:false});
+      const pts=new Map();let pinch0=0,z0=1,drag=null;
+      cvs.addEventListener('pointerdown',e=>{pts.set(e.pointerId,e);if(pts.size===2){const [a,b]=[...pts.values()];pinch0=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);z0=st.zoom;}else drag={x:e.clientX,y:e.clientY,px:st.panX,pz:st.panZ};});
+      cvs.addEventListener('pointermove',e=>{if(!st||!pts.has(e.pointerId))return;pts.set(e.pointerId,e);
+        if(pts.size===2){const [a,b]=[...pts.values()];const d=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);setZoom(z0*d/Math.max(1,pinch0),(a.clientX+b.clientX)/2,(a.clientY+b.clientY)/2);}
+        else if(drag&&st.zoom>1){const r=cvs.getBoundingClientRect();st.panX=drag.px-(e.clientX-drag.x)/r.width*28/st.zoom;st.panZ=drag.pz-(e.clientY-drag.y)/r.height*14/st.zoom;clampPan();fitCam(st.cam,st.W,st.H);cvs.style.cursor='grabbing';}});
+      const up=e=>{pts.delete(e.pointerId);drag=null;};cvs.addEventListener('pointerup',up);cvs.addEventListener('pointercancel',up);
+      cvs.style.touchAction='none';
+      const zb=document.createElement('div');zb.className='crowd-zoom';zb.innerHTML='<button data-z="in" title="확대">+</button><span class="cz-v">100%</span><button data-z="out" title="축소">−</button><button data-z="reset" title="원래 크기">⤢</button>';
+      zb.onclick=e=>{const b=e.target.closest('button');if(!b)return;const z=b.dataset.z;setZoom(z==='in'?st.zoom*1.4:z==='out'?st.zoom/1.4:1);};
+      el.appendChild(zb);
       s.renderer.domElement.addEventListener('pointermove',e=>{
         if(!st)return;const r=st.renderer.domElement.getBoundingClientRect();
         ndc.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(ndc,st.cam);
