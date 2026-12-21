@@ -618,6 +618,17 @@ html{
 .sbar-pct-item{background:var(--g2);border-radius:14px;padding:16px;text-align:center}
 .sbar-pct-num{font-size:30px;font-weight:900;letter-spacing:-2px;line-height:1}
 .sbar-pct-lbl{font-size:11px;color:var(--g5);margin-top:5px}
+.str-sum{font-size:13px;line-height:1.6;color:var(--g6);margin-bottom:18px}
+.str-cols{display:grid;grid-template-columns:repeat(5,1fr);gap:12px}
+.str-col{text-align:center;min-width:0}
+.str-val{font-size:15px;font-weight:600;color:var(--white);font-variant-numeric:tabular-nums}
+.str-cnt{font-size:11px;color:var(--g5);margin-top:2px;font-variant-numeric:tabular-nums}
+.str-plot{height:140px;display:flex;align-items:flex-end;justify-content:center;margin-top:8px;border-bottom:1px solid var(--line2)}
+.str-bar{width:100%;max-width:56px;height:0;border-radius:4px 4px 0 0;transition:height .8s cubic-bezier(.16,1,.3,1)}
+.str-lbl{font-size:12px;color:var(--g6);margin-top:8px;word-break:keep-all}
+.str-note{font-size:11px;color:var(--g5);margin-top:14px}
+@media(max-width:600px){.str-cols{gap:6px}.str-plot{height:110px}.str-lbl{font-size:11px}.str-val{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.str-bar{transition:none}}
 
 /* TABS */
 #tabsSec{display:none}
@@ -649,6 +660,14 @@ html{
 .eng-item:last-child{border-bottom:none}
 .eng-k{color:var(--g5)}
 .eng-v{font-weight:700}
+/* 눈여겨볼 지표: 타임라인 인기 시점 막대와 같은 주기(약 2.4초)로 깜빡임 */
+.eng-item.eng-hot{position:relative;border-bottom-color:transparent}
+.eng-item.eng-hot::before{content:"";position:absolute;inset:2px -10px;border:1.5px solid rgba(255,255,255,.8);border-radius:8px;background:rgba(255,255,255,.06);box-shadow:0 0 8px rgba(255,255,255,.35);pointer-events:none;animation:engHot 2.4s ease-in-out infinite}
+.eng-hot .eng-k,.eng-hot .eng-v{color:var(--white)}
+.eng-why{font-size:11px;color:var(--g6);margin-top:3px;line-height:1.4}
+@keyframes engHot{0%,100%{opacity:.25}50%{opacity:1}}
+@media(max-width:768px){.eng-item.eng-hot::before{inset:2px}}
+@media(prefers-reduced-motion:reduce){.eng-item.eng-hot::before{animation:none;opacity:.8}}
 
 .len-bars{display:flex;gap:8px;align-items:flex-end;height:70px}
 .len-col{display:flex;flex-direction:column;align-items:center;flex:1;gap:4px}
@@ -1336,7 +1355,7 @@ html{
   #urlInp{height:50px !important;font-size:15px;padding:0 8px 0 0 !important}
   .cnt-btn{font-size:11px;padding:4px 9px}
   /* ── 영상 정보: 가로 배치 유지 ── */
-  #videoInfoSec > div{flex-direction:row !important;gap:12px !important;align-items:center !important;padding:12px 14px !important;}
+  #videoInfoSec > .vinfo-card{flex-direction:row !important;gap:12px !important;align-items:center !important;padding:12px 14px !important;}
   #videoThumb{width:80px !important;height:45px !important;flex-shrink:0 !important;}
   #videoInfoSec #videoTitle{font-size:13px !important;-webkit-line-clamp:2 !important;}
   #videoInfoSec #videoChannel{font-size:11px !important;margin-top:3px !important;}
@@ -2125,7 +2144,12 @@ button:active:not(:disabled),.sidebar-item:active{transform:scale(.97)}
 .sec-zone-header{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;justify-content:space-between}
 .sec-zone-title{white-space:nowrap}
 .stream-controls{display:flex;flex-wrap:wrap;gap:6px}
-.vinfo-card{min-width:0}
+.vinfo-card{min-width:0;text-decoration:none;color:inherit;transition:border-color .15s,background .15s}
+.vinfo-card[href]{cursor:pointer}
+.vinfo-card[href]:hover{border-color:rgba(255,255,255,.28) !important;background:var(--g1) !important}
+.vinfo-card:focus-visible{outline:2px solid var(--white);outline-offset:2px}
+.vinfo-ext{flex-shrink:0;color:var(--g5);transition:color .15s}
+.vinfo-card[href]:hover .vinfo-ext{color:var(--white)}
 /* 패드(769~1100): 사이드바를 아이콘 레일로 접어 본문 폭 확보 */
 @media(min-width:769px) and (max-width:1100px){
   .app-sidebar,#appSidebar{width:64px !important}
@@ -2804,7 +2828,7 @@ body *{letter-spacing:-.01em !important}
 
   <!-- 영상 정보 (썸네일 + 제목) -->
   <div id="videoInfoSec" style="display:none;margin-bottom:32px">
-    <div class="vinfo-card" style="display:flex;align-items:center;gap:20px;background:#18191b;border-radius:16px;padding:18px 22px">
+    <a class="vinfo-card" id="videoLink" target="_blank" rel="noopener" title="유튜브에서 영상 보기" style="display:flex;align-items:center;gap:20px;background:#18191b;border-radius:16px;padding:18px 22px">
       <div style="flex-shrink:0;border-radius:10px;overflow:hidden;width:140px;height:79px;background:var(--g2)">
         <img id="videoThumb" src="" alt="" style="width:100%;height:100%;object-fit:cover;display:block">
       </div>
@@ -2814,7 +2838,8 @@ body *{letter-spacing:-.01em !important}
         <div id="videoChannel" style="font-size:12px;color:var(--g5);margin-top:5px">—</div>
         <div id="aiBadge" class="ai-badge" style="display:none"></div>
       </div>
-    </div>
+      <svg class="vinfo-ext" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 2.5h4v4M13.2 2.8L7.5 8.5M11.5 9v3.5a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1H7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
   </div>
 
   <input type="hidden" id="cntSel" value="100">
@@ -2932,6 +2957,14 @@ body *{letter-spacing:-.01em !important}
           <div class="stat-desc" id="sUpct">—</div>
         </div>
       </div>
+      <!-- 감성 강도 -->
+      <div style="margin-bottom:24px">
+        <div class="card fu" style="animation-delay:.05s"><div class="sec-zone-title" style="margin-bottom:14px"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 13v-3M6.4 13V8M9.8 13V5.5M13.2 13V3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>감성 강도</div><div id="strengthChart"></div></div>
+      </div>
+      <!-- 감성 키워드 (전체 너비) -->
+      <div style="margin-bottom:24px">
+        <div class="card fu" style="animation-delay:.07s"><div class="sec-zone-title" style="margin-bottom:14px"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 5h12M2 8h8M2 11h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>감성 키워드</div><div id="emoBreakdown"></div></div>
+      </div>
       <!-- 도트 그리드 -->
       <div style="margin-bottom:24px">
         <div class="dot-grid-card fu" style="width:100%">
@@ -2949,10 +2982,6 @@ body *{letter-spacing:-.01em !important}
           <div class="dot-grid-title" style="display:none">총 <strong id="dotTotal">0</strong>개 댓글</div>
           <div class="dot-grid" id="dotGrid" style="gap:3px;margin-bottom:6px"></div><div class="dot-axis"><span>← 첫 댓글</span><span>최근 댓글 →</span></div>
         </div>
-      </div>
-      <!-- 감성 키워드 (전체 너비) -->
-      <div style="margin-bottom:24px">
-        <div class="card fu" style="animation-delay:.07s"><div class="sec-zone-title" style="margin-bottom:14px"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 5h12M2 8h8M2 11h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>감성 키워드</div><div id="emoBreakdown"></div></div>
       </div>
     </div>
 
@@ -3958,6 +3987,8 @@ function extractId(r){
   for(const p of ps){const m=r.match(p);if(m)return m[1]}
   return /^[a-zA-Z0-9_-]{11}$/.test(r)?r:null;
 }
+/* '분석 중인 영상' 블록 → 유튜브 영상 (새 탭) */
+function setVideoLink(vid){const a=document.getElementById('videoLink');if(!a)return;if(vid)a.href='https://www.youtube.com/watch?v='+encodeURIComponent(vid);else a.removeAttribute('href');}
 function pct(n,t){return t?((n/t)*100).toFixed(1):'0.0'}
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function animNum(el,target,dur=700){
@@ -4500,6 +4531,23 @@ function renderSummary(data,pos,neg,neu,n){
   if(sumChipsEl) sumChipsEl.innerHTML=tw.map(w=>`<span class="kchip">${esc(w)}</span>`).join('');
 }
 
+/* 감성 강도: AI가 매긴 강도(1=약함, 2=강함)를 5단계로 집계. AI가 판정하지 못한 댓글(strengthAI=false)은 제외 */
+function renderStrength(data){
+  const el=document.getElementById('strengthChart');if(!el)return;
+  const rated=data.filter(d=>d.strengthAI);
+  if(!rated.length){el.innerHTML='<div style="font-size:13px;color:var(--g4);padding:12px 0">AI 강도 데이터가 없어요. 영상을 다시 분석하면 표시됩니다.</div>';return;}
+  const cnt=(s,strong)=>rated.filter(d=>d.sentiment===s&&(d.strength>=2)===strong).length;
+  const nS=cnt('Negative',true),nW=cnt('Negative',false),pW=cnt('Positive',false),pS=cnt('Positive',true);
+  const n=rated.length,neu=n-nS-nW-pW-pS;
+  const rows=[['강한 부정',nS,'var(--red)',1],['약한 부정',nW,'var(--red)',.5],['중립',neu,'var(--g4)',1],['약한 긍정',pW,'var(--green)',.5],['강한 긍정',pS,'var(--green)',1]];
+  const mx=Math.max(...rows.map(r=>r[1]));
+  const part=(k,strong,all)=>all?`${k} 댓글의 <strong>${Math.round(strong/all*100)}%</strong>가 강한 ${k}`:`${k} 댓글 없음`;
+  el.innerHTML=`<div class="str-sum">${part('긍정',pS,pS+pW)} · ${part('부정',nS,nS+nW)}</div>
+    <div class="str-cols">${rows.map(([l,c,col,op])=>`<div class="str-col"><div class="str-val">${pct(c,n)}%</div><div class="str-cnt">${c.toLocaleString()}개</div><div class="str-plot"><div class="str-bar" data-h="${(c/mx*100).toFixed(1)}" style="background:${col};opacity:${op}"></div></div><div class="str-lbl">${l}</div></div>`).join('')}</div>
+    <div class="str-note">AI가 강도를 판정한 댓글 ${n.toLocaleString()}개 기준${n<data.length?` (전체 ${data.length.toLocaleString()}개 중)`:''}</div>`;
+  setTimeout(()=>el.querySelectorAll('.str-bar').forEach(b=>b.style.height=b.dataset.h+'%'),200);
+}
+
 function renderEmo(data){
   const pw={},nw={};
   data.forEach(({text,sentiment:s})=>{
@@ -4547,7 +4595,7 @@ function renderEngage(data){
 
   // 시간대 분석 (publishedAt 있을 때)
   const withTime=data.filter(d=>d.publishedAt);
-  let peakHour='—';
+  let peakHour='—',peakShare=0;
   if(withTime.length>0){
     const hourCount={};
     withTime.forEach(d=>{
@@ -4555,7 +4603,7 @@ function renderEngage(data){
       hourCount[h]=(hourCount[h]||0)+1;
     });
     const ph=Object.entries(hourCount).sort((a,b)=>b[1]-a[1])[0];
-    if(ph) peakHour=ph[0]+'시';
+    if(ph){peakHour=ph[0]+'시';peakShare=ph[1]/withTime.length;}
   }
 
   // 긍정 댓글 좋아요 비율
@@ -4564,6 +4612,7 @@ function renderEngage(data){
   // 시간 기반 지표 계산
   const timed=data.filter(d=>d.publishedAt).sort((a,b)=>new Date(a.publishedAt)-new Date(b.publishedAt));
   let spanLabel='—', cmtPerHour='—', hotLabel='—', firstCmtLabel='—', firstHourPct='—';
+  let spanHours=0,firstShare=0,hotShare=0,hotIdx=0;
   if(timed.length>=2){
     const tStart=new Date(timed[0].publishedAt).getTime();
     const tEnd=new Date(timed[timed.length-1].publishedAt).getTime();
@@ -4582,12 +4631,14 @@ function renderEngage(data){
       if(cnt>maxB.count) maxB={count:cnt,idx:i};
     }
     const hotMs=tStart+maxB.idx*bucketMs;
+    spanHours=spanMs/3600000;hotShare=maxB.count/timed.length;hotIdx=maxB.idx;
     const hotD=new Date(hotMs);
     hotLabel=hotD.toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(/\.\s*/g,'/').replace(/\/$/,'')+' 경';
     const firstD=new Date(timed[0].publishedAt);
     firstCmtLabel=firstD.toLocaleString('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).replace(/\.\s*/g,'.').replace(/\.$/,'');
     const firstHourCnt=timed.filter(d=>new Date(d.publishedAt).getTime()<=tStart+3600000).length;
-    firstHourPct=Math.round(firstHourCnt/timed.length*100)+'%';
+    firstShare=firstHourCnt/timed.length;
+    firstHourPct=Math.round(firstShare*100)+'%';
   }
 
   const rows=[
@@ -4603,9 +4654,22 @@ function renderEngage(data){
     ['초기 집중도(1시간)', firstHourPct],
   ];
 
+  /* 눈여겨볼 지표 하나 고르기: [지표명, 값, 기준값, 이유]. 기준을 가장 크게 넘은 것만 강조하고, 없으면 강조하지 않음 */
+  const p100=v=>Math.round(v*100);
+  const topShare=total>0?max/total:0;
+  const cands=n<30?[]:[
+    ['최다 좋아요',max>=50?topShare:0,.3,`댓글 하나가 전체 좋아요의 ${p100(topShare)}%를 받았어요`],
+    ['초기 집중도(1시간)',spanHours>=6?firstShare:0,.3,`첫 1시간에 댓글의 ${p100(firstShare)}%가 몰렸어요`],
+    ['가장 활발한 시점',hotIdx>0?hotShare:0,.25,`초반이 아닌 이 무렵에 댓글의 ${p100(hotShare)}%가 몰렸어요`],
+    ['가장 활발한 시간대',spanHours>=72?peakShare:0,.2,`하루 중 이 시간대에 댓글의 ${p100(peakShare)}%가 달렸어요`],
+  ];
+  /* 한 번에 몰린 댓글은 시간대 비율도 함께 높이므로, 시간대는 다른 후보가 없을 때만 쓴다 */
+  const pass=cands.filter(c=>c[1]>=c[2]),strong=pass.filter(c=>c[0]!=='가장 활발한 시간대');
+  const hot=(strong.length?strong:pass).sort((a,b)=>b[1]/b[2]-a[1]/a[2])[0];
+
   const engageEl=document.getElementById('engageStats');
   if(engageEl) engageEl.innerHTML=rows
-    .map(([k,v])=>`<div class="eng-item"><div class="eng-k">${k}</div><div class="eng-v">${v}</div></div>`)
+    .map(([k,v])=>{const h=hot&&hot[0]===k;return `<div class="eng-item${h?' eng-hot':''}"><div><div class="eng-k">${k}</div>${h?`<div class="eng-why">${hot[3]}</div>`:''}</div><div class="eng-v">${v}</div></div>`;})
     .join('');
 }
 
@@ -4669,7 +4733,7 @@ function renderAll(data){
   },300);
 
   renderSummary(data,pos,neg,neu,n);
-  renderEmo(data);renderEngage(data);renderTopLiked(data);
+  renderStrength(data);renderEmo(data);renderEngage(data);renderTopLiked(data);
   document.getElementById('csvMeta').textContent=`${n.toLocaleString()}행 · UTF-8 CSV`;
   document.getElementById('jsonMeta').textContent=`${n.toLocaleString()}개 객체 · JSON`;
   dispCount=50;curFilter='all';
@@ -4859,9 +4923,9 @@ async function aiSolution(vInfo,data){
       ${A(x.emotions).length?`<div class="sol-label">감정 진단</div><div class="sol-emos">${A(x.emotions).map(m=>{const v=Math.max(0,Math.min(100,parseInt(m.share)||0));return `<div class="sol-emo"><div class="sol-emo-top"><span class="sol-emo-n">${esc(m.name||'')}</span><span class="sol-emo-t">→ ${esc(m.target||'')}</span><span class="sol-emo-v">${v}%</span></div><div class="sol-emo-bar"><i style="width:${v}%"></i></div>${m.evidence?`<div class="sol-emo-q">“${esc(m.evidence)}”</div>`:''}</div>`}).join('')}</div>`:''}
       <div class="sol-diag"><div class="sol-pills"><span class="sol-pill">${esc(x.type||'')}</span>${x.tone?`<span class="sol-pill ghost">톤 · ${esc(x.tone)}</span>`:''}</div><p>${esc(x.situation||'')}</p></div>
       <div class="sol-label">콘텐츠 대응</div>
-      <div class="sol-grid">${A(x.actions).map((a,i)=>`<div class="sol-card"><div class="sol-n">${String(i+1).padStart(2,'0')}${a.for?` · ${esc(a.for)}`:''}</div><div class="sol-t">${esc(a.title||'')}</div><div class="sol-how">${esc(a.how||'')}</div><div class="sol-why">${esc(a.why||'')}</div>${a.ref?`<div class="sol-ref">${esc(a.ref)}</div>`:''}</div>`).join('')}</div>
+      <div class="sol-grid">${A(x.actions).map((a,i)=>`<div class="sol-card"><div class="sol-n">${String(i+1).padStart(2,'0')}${a.for?` · ${esc(a.for)}`:''}</div><div class="sol-t">${esc(a.title||'')}</div><div class="sol-how">${esc(a.how||'')}</div>${a.ref?`<div class="sol-ref">${esc(a.ref)}</div>`:''}</div>`).join('')}</div>
       <div class="sol-label">댓글 응답 예시</div>
-      <div class="sol-replies">${A(x.replies).map(r=>`<div class="sol-reply"><div class="sol-target">${esc(r.target||'')}</div><div class="sol-bubble"><span>${esc(r.text||'')}</span><button class="sol-copy" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent);this.textContent='복사됨';setTimeout(()=>this.textContent='복사',1200)">복사</button></div><div class="sol-why">${esc(r.why||'')}${r.ref?` · <span class="sol-ref-in">${esc(r.ref)}</span>`:''}</div></div>`).join('')}</div>
+      <div class="sol-replies">${A(x.replies).slice(0,2).map(r=>`<div class="sol-reply"><div class="sol-bubble"><span>${esc(r.text||'')}</span><button class="sol-copy" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent);this.textContent='복사됨';setTimeout(()=>this.textContent='복사',1200)">복사</button></div>${r.ref||r.why?`<div class="sol-why">근거 · ${esc(r.ref||r.why)}</div>`:''}</div>`).join('')}</div>
       ${A(x.avoid).length?`<div class="sol-label">피해야 할 대응</div><div class="sol-avoid">${A(x.avoid).map(v=>`<div class="sol-av"><span class="sol-x">✕</span><div><b>${esc(v.what||'')}</b><span>${esc(v.why||'')}</span></div></div>`).join('')}</div>`:''}
       <div class="sol-foot">표본 ${(window._solSampleInfo?.n||0).toLocaleString()}개 / 전체 ${(window._solSampleInfo?.N||0).toLocaleString()}개 댓글 (신뢰수준 95%, 허용오차 ±3%, 감성 비율 층화 추출) · AI가 연구 원칙을 이번 댓글에 적용한 제안입니다. 실제 대응 전 사실관계를 꼭 확인하세요.</div>`;
     patchHistory(window._curVid,{solHTML:b.innerHTML});enhanceSol(b);
@@ -4907,7 +4971,7 @@ async function run(){
     if(titleEl)titleEl.textContent=vInfo.title||'—';
     window._curUploadedAt=vInfo.publishedAt||'';
     if(channelEl)channelEl.textContent=vInfo.channel||'—';
-    document.getElementById('videoInfoSec').style.display='block';
+    setVideoLink(vid);document.getElementById('videoInfoSec').style.display='block';
     const aiPingP=aiPing();
     const raw=await fetchComments(vid,max);
     await aiPingP;
@@ -4924,6 +4988,7 @@ async function run(){
       ...c,
       sentiment:sentOf(c.text),
       strength:_aiStrength.get(normCmt(c.text))??(sentOf(c.text)==='Neutral'?0:1),
+      strengthAI:aiMap.has(normCmt(c.text)),
       replies:(c.replies||[]).map(r=>({...r,sentiment:sentOf(r.text)})),
     }));
     filtered=allData;
@@ -5661,17 +5726,23 @@ function enhanceSol(root){
   { // 피해야 할 대응 → 콘텐츠 대응 카드 묶음에 합치기
     const av=root.querySelector('.sol-avoid'),grid=root.querySelector('.sol-grid');
     if(av&&grid){
-      av.querySelectorAll('.sol-av').forEach(v=>{const w=v.querySelector('b')?.textContent||'',y=v.querySelector('span:not(.sol-x)')?.textContent||'';
-        grid.insertAdjacentHTML('beforeend',`<div class="sol-card sol-card-x" data-done="1"><div class="sol-n"><span class="sc-num sc-x">✕</span><span class="sc-for">피해야 할 대응</span></div><div class="sol-t">${w}</div>${y?`<div class="sol-why"><span class="sc-k">왜</span>${y}</div>`:''}</div>`);});
+      av.querySelectorAll('.sol-av').forEach(v=>{const w=v.querySelector('b')?.textContent||'';
+        grid.insertAdjacentHTML('beforeend',`<div class="sol-card sol-card-x" data-done="1"><div class="sol-n"><span class="sc-num sc-x">✕</span><span class="sc-for">피해야 할 대응</span></div><div class="sol-t">${w}</div></div>`);});
       const lb=av.previousElementSibling;if(lb&&lb.classList.contains('sol-label'))lb.remove();av.remove();
     }
   }
+  // 예전 기록의 댓글 응답 예시도 같은 형식으로: 2개만, 감정 구분 없이, 근거 하나씩
+  root.querySelectorAll('.sol-reply').forEach((r,i)=>{
+    if(i>1){r.remove();return;}
+    r.querySelector('.sol-target')?.remove();
+    const ref=r.querySelector('.sol-ref-in');if(ref)r.querySelector('.sol-why').textContent='근거 · '+ref.textContent;
+  });
   root.querySelectorAll('.sol-card').forEach(c=>{
     if(c.dataset.done)return;c.dataset.done=1;
     const n=c.querySelector('.sol-n');if(!n)return;
     const [num,...rest]=n.textContent.split(' · ');
     n.innerHTML=`<span class="sc-num">${num}</span>${rest.length?`<span class="sc-for">${rest.join(' · ')}</span>`:''}`;
-    const why=c.querySelector('.sol-why');if(why&&why.textContent.trim())why.innerHTML=`<span class="sc-k">왜</span>${why.innerHTML}`;
+    c.querySelector('.sol-why')?.remove(); // 예전 기록에 저장된 '왜' 블록도 표시하지 않음
   });
 }
 function patchHistory(vid,patch){
@@ -5756,7 +5827,7 @@ function loadHistory(idx){
   if(thumbEl)thumbEl.src=h.thumbUrl||'';
   if(titleEl)titleEl.textContent=h.title||'—';
   if(channelEl)channelEl.textContent=h.channel||'—';
-  document.getElementById('videoInfoSec').style.display='block';
+  setVideoLink(h.vid);document.getElementById('videoInfoSec').style.display='block';
   if(h.data&&h.data.length){
     allData=h.data;
     filtered=allData;
