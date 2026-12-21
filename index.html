@@ -46,8 +46,6 @@
 <meta name="twitter:image"       content="og_image.png">                <!-- OG_IMAGE     -->
 <link rel="stylesheet" as="style" onload="this.rel='stylesheet'"
   href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
-<script>(function(){try{var q=new URLSearchParams(location.search).get('theme');if(q)localStorage.setItem('opTheme',q);if((q||localStorage.getItem('opTheme'))==='light')document.documentElement.classList.add('light');}catch(e){}})();</script>
-<link rel="stylesheet" href="light.css">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;min-width:0}
 :root{
@@ -2092,6 +2090,8 @@ canvas{display:block}
 .ts-tip .r{display:flex;align-items:center;gap:6px;color:var(--t2)}
 .ts-tip .r i{width:7px;height:7px;border-radius:2px;display:inline-block}
 .ts-tip .r span{margin-left:auto;padding-left:14px;color:var(--t1)}
+#subpage-wordcloud #blockSec{display:block !important;margin:20px 0 0 !important;border-radius:12px !important;border-top:1px solid var(--line) !important;padding:20px 24px !important}
+.nav-ic{flex:none;width:16px;height:16px}
 </style>
 <script src="crowd.js" defer></script>
 </head>
@@ -2522,7 +2522,6 @@ canvas{display:block}
     </nav>
 
     <div class="sidebar-footer">
-      <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()"><svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.4"/><path d="M8 2.5a5.5 5.5 0 0 0 0 11z" fill="currentColor"/></svg><span id="themeLbl">라이트 모드</span></button>
       <!-- 게스트 사용 횟수 -->
       <div id="guestUsageBadge" style="display:none" class="sidebar-guest-badge">
         <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="var(--yellow)" stroke-width="1.5"/><path d="M8 5v3.5l2 2" stroke="var(--yellow)" stroke-width="1.4" stroke-linecap="round"/></svg>
@@ -4116,7 +4115,7 @@ function renderIndicatorList(pos,neg,neu,n,data){
 /* ═══════════════════════════════════════════
    WORD CLOUD
 ═══════════════════════════════════════════ */
-const WCC=document.documentElement.classList.contains('light')?['#18191e','#3a3f4a','#6b7280','#9aa0a8','#18191e','#4d515a','#2184dd']:['#fafafa','#ffffff','#c0c0c0','#888888','#fafafa','#e0e0e0','#ffffff'];
+const WCC=['#fafafa','#ffffff','#c0c0c0','#888888','#fafafa','#e0e0e0','#ffffff'];
 function buildWordCloud(data,sf){
   const stage=document.getElementById('wcStage');
   stage.innerHTML='';
@@ -4647,7 +4646,7 @@ async function aiInsight(vInfo,data){
     const r=await fetch('/api/insight',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({session:_SESSION_TOKEN,title:vInfo.title,channel:vInfo.channel,stats,keywords,samples})});
     const d=r.ok?await r.json():null;
-    if(d&&d.insight){el.innerHTML=`<span class="ai-ins-tag">AI 인사이트</span> ${esc(d.insight)}`;return;}
+    if(d&&d.insight){el.innerHTML=`<span class="ai-ins-tag">AI 인사이트</span> ${esc(d.insight)}`;patchHistory(window._curVid,{insightHTML:el.innerHTML});return;}
   }catch(e){}
   el.textContent=localTxt;
 }
@@ -4689,6 +4688,7 @@ async function aiSolution(vInfo,data){
       <div class="sol-replies">${A(x.replies).map(r=>`<div class="sol-reply"><div class="sol-target">${esc(r.target||'')}</div><div class="sol-bubble"><span>${esc(r.text||'')}</span><button class="sol-copy" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent);this.textContent='복사됨';setTimeout(()=>this.textContent='복사',1200)">복사</button></div><div class="sol-why">${esc(r.why||'')}${r.ref?` · <span class="sol-ref-in">${esc(r.ref)}</span>`:''}</div></div>`).join('')}</div>
       ${A(x.avoid).length?`<div class="sol-label">피해야 할 대응</div><div class="sol-avoid">${A(x.avoid).map(v=>`<div class="sol-av"><span class="sol-x">✕</span><div><b>${esc(v.what||'')}</b><span>${esc(v.why||'')}</span></div></div>`).join('')}</div>`:''}
       <div class="sol-foot">표본 ${(window._solSampleInfo?.n||0).toLocaleString()}개 / 전체 ${(window._solSampleInfo?.N||0).toLocaleString()}개 댓글 (신뢰수준 95%, 허용오차 ±3%, 감성 비율 층화 추출) · AI가 연구 원칙을 이번 댓글에 적용한 제안입니다. 실제 대응 전 사실관계를 꼭 확인하세요.</div>`;
+    patchHistory(window._curVid,{solHTML:b.innerHTML});
   }catch(e){b.innerHTML='<div class="sol-foot">솔루션을 불러오지 못했어요. 잠시 후 다시 분석해 주세요.</div>';}
 }
 
@@ -4754,7 +4754,7 @@ async function run(){
     if(window.Crowd){Crowd.colorize(allData);setProg(88,'감정 분석 결과 반영 중...');await new Promise(r=>setTimeout(r,1800));}
     setProg(90,'시각화 구성 중...');await tick();
     renderAll(allData);
-    aiInsight(vInfo,allData);aiSolution(vInfo,allData);
+    window._curVid=vid;aiInsight(vInfo,allData);aiSolution(vInfo,allData);
     setProg(100,'완료');
     await new Promise(r=>setTimeout(r,350));
     document.getElementById('progSec').style.display='none';
@@ -5116,11 +5116,7 @@ function setupHiDpiCanvas(canvas, cssW, cssH) {
 }
 
 /* ═══ 시계열 차트 v2 — 부드러운 애니메이션 + 호버 툴팁 ═══ */
-const DS_C=document.documentElement.classList.contains('light')
-  ?{pos:'#12a46a',neg:'#e5484d',neu:'#c9ced6',grid:'rgba(24,25,30,.06)',axis:'rgba(24,25,30,.14)',t2:'rgba(24,25,30,.62)',t3:'rgba(24,25,30,.42)'}
-  :{pos:'#3ecf8e',neg:'#f2777a',neu:'#4a4d55',grid:'rgba(255,255,255,.06)',axis:'rgba(255,255,255,.12)',t2:'rgba(255,255,255,.6)',t3:'rgba(255,255,255,.4)'};
-function toggleTheme(){const l=!document.documentElement.classList.contains('light');try{localStorage.setItem('opTheme',l?'light':'dark')}catch(e){}location.reload();}
-document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('themeLbl');if(e)e.textContent=document.documentElement.classList.contains('light')?'다크 모드':'라이트 모드';});
+const DS_C={pos:'#3ecf8e',neg:'#f2777a',neu:'#4a4d55',grid:'rgba(255,255,255,.06)',axis:'rgba(255,255,255,.12)',t2:'rgba(255,255,255,.6)',t3:'rgba(255,255,255,.4)'};
 const DS_FONT=(s,w)=>`${w||400} ${s}px Pretendard,-apple-system,sans-serif`;
 const dsEase=t=>1-Math.pow(1-t,3);
 function dsTip(){let t=document.getElementById('dsTip');if(!t){t=document.createElement('div');t.id='dsTip';t.className='ts-tip';document.body.appendChild(t);}return t;}
@@ -5422,6 +5418,12 @@ function loadHistoryList(){
   catch(e){return [];}
 }
 
+function patchHistory(vid,patch){
+  if(!vid)return;const tryPatch=(n)=>{const list=loadHistoryList();const h=list.find(x=>x.vid===vid);
+    if(!h){if(n>0)setTimeout(()=>tryPatch(n-1),1500);return;}
+    Object.assign(h,patch);try{localStorage.setItem(HISTORY_KEY,JSON.stringify(list));}catch(e){}};
+  tryPatch(8);
+}
 function saveHistory(entry){
   let list=loadHistoryList();
   list=list.filter(h=>h.vid!==entry.vid);
@@ -5505,7 +5507,7 @@ function loadHistory(idx){
     const guide=document.getElementById('usageGuide');
     if(guide)guide.style.display='none';
     document.getElementById('progSec').style.display='none';
-    renderAll(allData);{const sw=document.getElementById("solWrap");if(sw)sw.style.display="none";}
+    renderAll(allData);{const sw=document.getElementById("solWrap"),sb=document.getElementById("solBody");if(sw){if(h.solHTML&&sb){sb.innerHTML=h.solHTML;sw.style.display="";}else sw.style.display="none";}if(h.insightHTML){const st=document.getElementById("sumTxt");if(st)st.innerHTML=h.insightHTML;}}
     if(window.Crowd&&allData.length){document.getElementById('crowdSec').style.display='block';Crowd.start(document.getElementById('crowdStage')).then(()=>Crowd.timeline(allData,{uploadedAt:h.uploadedAt}));}
     dispCount=50;curFilter='all';
     vstreamPool=[...allData];

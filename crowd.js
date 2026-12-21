@@ -15,7 +15,7 @@
   const loadThree=()=>window.THREE?Promise.resolve():(loading||(loading=new Promise((res,rej)=>{const s=document.createElement('script');s.src=THREE_URL;s.onload=res;s.onerror=rej;document.head.appendChild(s);})));
 
   const CAP=120,PLAY_SEC=45,MAX_BIG=9,MAX_REPLY=3;
-  const COL=document.documentElement.classList.contains('light')?{base:0x4b5059,neu:0x7d838c,pos2:0x05864f,pos1:0x1fa56b,neg2:0xcc1f2a,neg1:0xe0505a}:{base:0x55585f,neu:0xa3a6ad,pos2:0x2fbf7f,pos1:0x62cc9b,neg2:0xee5f63,neg1:0xf08d90}; // 사이트 차트 색(DS_C)과 동일, 약한 감정은 옅게
+  const COL={base:0x55585f,neu:0xa3a6ad,pos2:0x2fbf7f,pos1:0x62cc9b,neg2:0xee5f63,neg1:0xf08d90}; // 사이트 차트 색(DS_C)과 동일, 약한 감정은 옅게
   const K={Positive:'pos',Negative:'neg',Neutral:'neu'};
   const DOOR={x:12.6,z:-1.2,ry:-Math.PI/2+.35},X0=-11.5,X1=9.5;
   const DN={x:Math.sin(DOOR.ry),z:Math.cos(DOOR.ry)}; // 문 앞쪽(방 안쪽) 방향
@@ -59,9 +59,9 @@
     const renderer=new T.WebGLRenderer({antialias:true,alpha:true});
     renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
     renderer.setSize(W,H);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
-    renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=document.documentElement.classList.contains('light')?.82:1.0;renderer.physicallyCorrectLights=false;
+    renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;renderer.physicallyCorrectLights=false;
     el.appendChild(renderer.domElement);
-    const scene=new T.Scene();const LIGHT=document.documentElement.classList.contains('light');
+    const scene=new T.Scene();const LIGHT=false;
     const cam=new T.PerspectiveCamera(28,W/H,.1,200);fitCam(cam,W,H);
     scene.add(new T.HemisphereLight(0xffffff,LIGHT?0x9097a1:0x2c2e34,LIGHT?.7:.8));
     const sun=new T.DirectionalLight(0xffffff,1.15);sun.position.set(5,15,9);sun.castShadow=true;
@@ -395,7 +395,7 @@
     st.all.forEach(d=>{const t=Date.parse(d.publishedAt)||0;const i=Math.max(0,Math.min(B-1,Math.floor((t-st.tmin)/(st.tmax-st.tmin||1)*B)));const k=K[d.sentiment];bins[i][k==='pos'?'p':k==='neg'?'n':'u']++;});
     const mx=Math.max(1,...bins.map(b=>b.p+b.n+b.u));const bw=w/B;
     bins.forEach((b,i)=>{const tot=b.p+b.n+b.u;if(!tot)return;const hh=Math.max(2,(tot/mx)*h);let y=h;
-      (document.documentElement.classList.contains('light')?[['p','#12a46a'],['u','#c9ced6'],['n','#e5484d']]:[['p','#3ecf8e'],['u','#a3a6ad'],['n','#f2777a']]).forEach(([k,col])=>{const v=b[k]/tot*hh;x.fillStyle=col;x.globalAlpha=.85;x.fillRect(i*bw+1,y-v,bw-2,v);y-=v;});});
+      [['p','#3ecf8e'],['u','#a3a6ad'],['n','#f2777a']].forEach(([k,col])=>{const v=b[k]/tot*hh;x.fillStyle=col;x.globalAlpha=.85;x.fillRect(i*bw+1,y-v,bw-2,v);y-=v;});});
   }
   function spawnSched(s,opt){
     const parent=s.parentC?st.people.find(p=>p.c===s.parentC):null;
