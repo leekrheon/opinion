@@ -15,7 +15,7 @@
   const loadThree=()=>window.THREE?Promise.resolve():(loading||(loading=new Promise((res,rej)=>{const s=document.createElement('script');s.src=THREE_URL;s.onload=res;s.onerror=rej;document.head.appendChild(s);})));
 
   const CAP=120,PLAY_SEC=45,MAX_BIG=9,MAX_REPLY=3;
-  const COL={base:0x55585f,neu:0xa3a6ad,pos2:0x2fbf7f,pos1:0x62cc9b,neg2:0xee5f63,neg1:0xf08d90}; // 사이트 차트 색(DS_C)과 동일, 약한 감정은 옅게
+  const COL=document.documentElement.classList.contains('light')?{base:0x4b5059,neu:0x7d838c,pos2:0x05864f,pos1:0x1fa56b,neg2:0xcc1f2a,neg1:0xe0505a}:{base:0x55585f,neu:0xa3a6ad,pos2:0x2fbf7f,pos1:0x62cc9b,neg2:0xee5f63,neg1:0xf08d90}; // 사이트 차트 색(DS_C)과 동일, 약한 감정은 옅게
   const K={Positive:'pos',Negative:'neg',Neutral:'neu'};
   const DOOR={x:12.6,z:-1.2,ry:-Math.PI/2+.35},X0=-11.5,X1=9.5;
   const DN={x:Math.sin(DOOR.ry),z:Math.cos(DOOR.ry)}; // 문 앞쪽(방 안쪽) 방향
@@ -59,18 +59,18 @@
     const renderer=new T.WebGLRenderer({antialias:true,alpha:true});
     renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
     renderer.setSize(W,H);renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
-    renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;renderer.physicallyCorrectLights=false;
+    renderer.outputEncoding=T.sRGBEncoding;renderer.toneMapping=T.ACESFilmicToneMapping;renderer.toneMappingExposure=document.documentElement.classList.contains('light')?.82:1.0;renderer.physicallyCorrectLights=false;
     el.appendChild(renderer.domElement);
-    const scene=new T.Scene();
+    const scene=new T.Scene();const LIGHT=document.documentElement.classList.contains('light');
     const cam=new T.PerspectiveCamera(28,W/H,.1,200);fitCam(cam,W,H);
-    scene.add(new T.HemisphereLight(0xffffff,0x2c2e34,.8));
+    scene.add(new T.HemisphereLight(0xffffff,LIGHT?0x9097a1:0x2c2e34,LIGHT?.7:.8));
     const sun=new T.DirectionalLight(0xffffff,1.15);sun.position.set(5,15,9);sun.castShadow=true;
     sun.shadow.mapSize.set(2048,1024);sun.shadow.radius=5;sun.shadow.bias=-.0005;const sc=sun.shadow.camera;sc.left=-18;sc.right=18;sc.top=12;sc.bottom=-12;
     scene.add(sun);
     const rim=new T.DirectionalLight(0xa9bcff,.4);rim.position.set(-9,6,-10);scene.add(rim);
-    const ground=new T.Mesh(new T.PlaneGeometry(90,60),new T.ShadowMaterial({opacity:.34}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
+    const ground=new T.Mesh(new T.PlaneGeometry(90,60),new T.ShadowMaterial({opacity:LIGHT?.22:.34}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
     // 바닥: 가운데가 살짝 밝은 원형 그라데이션(깊이감)
-    {const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');const gr=x.createRadialGradient(128,128,10,128,128,128);gr.addColorStop(0,'rgba(255,255,255,.07)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,256,256);
+    {const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');const gr=x.createRadialGradient(128,128,10,128,128,128);gr.addColorStop(0,LIGHT?'rgba(255,255,255,.6)':'rgba(255,255,255,.07)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,256,256);
      const fl=new T.Mesh(new T.PlaneGeometry(40,22),new T.MeshBasicMaterial({map:new T.CanvasTexture(c),transparent:true,depthWrite:false}));fl.rotation.x=-Math.PI/2;fl.position.set(0,.002,-.5);scene.add(fl);}
     // 발밑 접지 그림자 텍스처
     const blob=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d');const gr=x.createRadialGradient(32,32,2,32,32,32);gr.addColorStop(0,'rgba(0,0,0,.55)');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,64,64);return new T.CanvasTexture(c);})();
@@ -81,8 +81,8 @@
     const ex=(shape)=>{const g=new T.ExtrudeGeometry(shape,{depth:DEP-BEV*2,bevelEnabled:true,bevelThickness:BEV,bevelSize:BEV,bevelSegments:3,curveSegments:8});g.translate(0,0,-(DEP-BEV*2)/2);g.computeVertexNormals();return g;};
     const head=new T.CylinderGeometry(.165,.165,DEP,40,1);head.rotateX(Math.PI/2);
     const geo={torso:ex(rr(.46,.56,.1)),arm:ex(rr(.12,.54,.055)),leg:ex(rr(.16,.74,.07)),head};
-    const frameMat=new T.MeshStandardMaterial({color:0x2a2c31,roughness:.55,metalness:.15});
-    const doorMat=new T.MeshStandardMaterial({color:0x33353b,roughness:.45,metalness:.1});
+    const frameMat=new T.MeshStandardMaterial({color:LIGHT?0xd9dde3:0x2a2c31,roughness:.55,metalness:.15});
+    const doorMat=new T.MeshStandardMaterial({color:LIGHT?0xeef0f3:0x33353b,roughness:.45,metalness:.1});
     const door=new T.Group();door.position.set(DOOR.x,0,DOOR.z);door.rotation.y=DOOR.ry;
     const fw=1.5,fh=2.9,ft=.16;
     const postL=new T.Mesh(new T.BoxGeometry(ft,fh,ft*1.6),frameMat);postL.position.set(-fw/2,fh/2,0);
@@ -395,7 +395,7 @@
     st.all.forEach(d=>{const t=Date.parse(d.publishedAt)||0;const i=Math.max(0,Math.min(B-1,Math.floor((t-st.tmin)/(st.tmax-st.tmin||1)*B)));const k=K[d.sentiment];bins[i][k==='pos'?'p':k==='neg'?'n':'u']++;});
     const mx=Math.max(1,...bins.map(b=>b.p+b.n+b.u));const bw=w/B;
     bins.forEach((b,i)=>{const tot=b.p+b.n+b.u;if(!tot)return;const hh=Math.max(2,(tot/mx)*h);let y=h;
-      [['p','#3ecf8e'],['u','#a3a6ad'],['n','#f2777a']].forEach(([k,col])=>{const v=b[k]/tot*hh;x.fillStyle=col;x.globalAlpha=.85;x.fillRect(i*bw+1,y-v,bw-2,v);y-=v;});});
+      (document.documentElement.classList.contains('light')?[['p','#12a46a'],['u','#c9ced6'],['n','#e5484d']]:[['p','#3ecf8e'],['u','#a3a6ad'],['n','#f2777a']]).forEach(([k,col])=>{const v=b[k]/tot*hh;x.fillStyle=col;x.globalAlpha=.85;x.fillRect(i*bw+1,y-v,bw-2,v);y-=v;});});
   }
   function spawnSched(s,opt){
     const parent=s.parentC?st.people.find(p=>p.c===s.parentC):null;

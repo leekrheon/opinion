@@ -46,6 +46,8 @@
 <meta name="twitter:image"       content="og_image.png">                <!-- OG_IMAGE     -->
 <link rel="stylesheet" as="style" onload="this.rel='stylesheet'"
   href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+<script>(function(){try{var q=new URLSearchParams(location.search).get('theme');if(q)localStorage.setItem('opTheme',q);if((q||localStorage.getItem('opTheme'))==='light')document.documentElement.classList.add('light');}catch(e){}})();</script>
+<link rel="stylesheet" href="light.css">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;min-width:0}
 :root{
@@ -2491,37 +2493,36 @@ canvas{display:block}
       <!-- 대시보드: 항상 활성 (잠금 없음) -->
       <div class="sidebar-section-lbl">대시보드</div>
       <button class="sidebar-item" id="sidenav-dashboard" onclick="showDashboard()">
-        <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><rect x="1" y="8" width="4" height="7" rx="1" stroke="currentColor" stroke-width="1.4"/><rect x="6" y="4" width="4" height="11" rx="1" stroke="currentColor" stroke-width="1.4"/><rect x="11" y="1" width="4" height="14" rx="1" stroke="currentColor" stroke-width="1.4"/></svg>
+        <svg class="nav-ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="2" width="5" height="5" rx="1.2"/><rect x="9" y="2" width="5" height="5" rx="1.2"/><rect x="2" y="9" width="5" height="5" rx="1.2"/><rect x="9" y="9" width="5" height="5" rx="1.2"/></svg>
         대시보드
       </button>
 
       <div class="sidebar-section-lbl" style="margin-top:10px">분석 결과</div>
 
       <button class="sidebar-item locked" id="sidenav-summary" onclick="openSubPage('summary')">
-        <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M2 8h8M2 12h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <svg class="nav-ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><rect x="2.5" y="2" width="11" height="12" rx="2"/><path d="M5.5 5.5h5M5.5 8h5M5.5 10.5h3"/></svg>
         요약
       </button>
       <button class="sidebar-item locked" id="sidenav-wordcloud" onclick="openSubPage('wordcloud')">
-        <!-- A 텍스트 아이콘 -->
-        <span style="width:15px;height:15px;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:900;line-height:1;flex-shrink:0;font-family:serif;font-style:italic">A</span>
+        <svg class="nav-ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 12.5h7.2a2.8 2.8 0 0 0 .4-5.57A3.8 3.8 0 0 0 4.8 6.2 3.2 3.2 0 0 0 4.5 12.5z"/></svg>
         워드클라우드
       </button>
       <button class="sidebar-item locked" id="sidenav-timeseries" onclick="openSubPage('timeseries')">
-        <!-- 시계 아이콘 -->
-        <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.4"/><path d="M8 5v3.2l2.2 2.2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <svg class="nav-ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 13.5h12"/><path d="M3 10.5l3-3.5 2.5 2L13 3.5"/></svg>
         시계열
       </button>
       <button class="sidebar-item locked" id="sidenav-sentiment" onclick="openSubPage('sentiment')">
-        <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.4"/><path d="M5.5 9.5s1 1.5 2.5 1.5 2.5-1.5 2.5-1.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="5.5" cy="6.5" r=".8" fill="currentColor"/><circle cx="10.5" cy="6.5" r=".8" fill="currentColor"/></svg>
+        <svg class="nav-ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M5.7 9.6c.6.8 1.4 1.2 2.3 1.2s1.7-.4 2.3-1.2"/><path d="M6 6.3v.4M10 6.3v.4"/></svg>
         감정 분석
       </button>
       <button class="sidebar-item locked" id="sidenav-export" onclick="openSubPage('export')">
-        <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M8 2v8M5 7l3 3 3-3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M2 12v1a1 1 0 001 1h10a1 1 0 001-1v-1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <svg class="nav-ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v7.5M5 7l3 3 3-3"/><path d="M2.5 11v1.5a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V11"/></svg>
         내보내기 및 데이터
       </button>
     </nav>
 
     <div class="sidebar-footer">
+      <button class="theme-toggle" id="themeToggle" onclick="toggleTheme()"><svg viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="5.5" stroke="currentColor" stroke-width="1.4"/><path d="M8 2.5a5.5 5.5 0 0 0 0 11z" fill="currentColor"/></svg><span id="themeLbl">라이트 모드</span></button>
       <!-- 게스트 사용 횟수 -->
       <div id="guestUsageBadge" style="display:none" class="sidebar-guest-badge">
         <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="var(--yellow)" stroke-width="1.5"/><path d="M8 5v3.5l2 2" stroke="var(--yellow)" stroke-width="1.4" stroke-linecap="round"/></svg>
@@ -2619,7 +2620,7 @@ canvas{display:block}
 
   <!-- 영상 정보 (썸네일 + 제목) -->
   <div id="videoInfoSec" style="display:none;margin-bottom:32px">
-    <div style="display:flex;align-items:center;gap:20px;background:#18191b;border-radius:16px;padding:18px 22px">
+    <div class="vinfo-card" style="display:flex;align-items:center;gap:20px;background:#18191b;border-radius:16px;padding:18px 22px">
       <div style="flex-shrink:0;border-radius:10px;overflow:hidden;width:140px;height:79px;background:var(--g2)">
         <img id="videoThumb" src="" alt="" style="width:100%;height:100%;object-fit:cover;display:block">
       </div>
@@ -2675,29 +2676,7 @@ canvas{display:block}
     </div>
   </section>
 
-  <!-- ── 제외 단어 패널 (스트림 바로 아래) ── -->
-  <section id="blockSec" style="display:none;margin-bottom:40px">
-    <div class="block-panel fu">
-      <div class="block-header">
-        <div>
-          <div class="block-title">제외 단어 관리</div>
-          <div class="block-subtitle">워드클라우드·빈도 분석에서 제외할 단어를 직접 추가하세요</div>
-        </div>
-        <div class="block-count" id="blockCount">0개</div>
-      </div>
-      <div class="block-inp-row">
-        <input class="block-inp" id="blockInp" type="text" placeholder="제외할 단어 입력 (예: 진짜, ㅋㅋ, 구독)" onkeydown="if(event.key==='Enter')addBlockWord()">
-        <button class="block-add-btn" onclick="addBlockWord()">추가</button>
-      </div>
-      <div class="block-tags" id="blockTags">
-        <span class="block-empty">아직 추가된 제외 단어가 없습니다.</span>
-      </div>
-      <div class="block-notify" id="blockNotify">
-        <div class="block-notify-dot"></div>
-        <span id="blockNotifyTxt">워드클라우드 실시간 반영 중...</span>
-      </div>
-    </div>
-  </section>
+
 
 
 
@@ -2795,11 +2774,34 @@ canvas{display:block}
         <button class="wc-fb" onclick="wcFilter('Neutral',this)">중립</button>
       </div>
       <div class="wc-stage" id="wcStage"></div>
-      <div style="display:flex;align-items:center;gap:8px;margin:8px 0 14px;padding:11px 16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.15);border-radius:10px">
+      <div class="wc-hint" style="display:flex;align-items:center;gap:8px;margin:8px 0 14px;padding:11px 16px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.15);border-radius:10px">
         <svg width="14" height="14" viewBox="0 0 14 14" fill="none" style="flex-shrink:0;color:var(--yellow)"><circle cx="7" cy="7" r="6" stroke="currentColor" stroke-width="1.4"/><path d="M7 6v4M7 4.5v.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
         <span style="font-size:12px;color:var(--g6)">단어를 클릭해 상세 댓글을 살펴보세요.</span>
       </div>
       <div class="freq-list" id="freqList"></div>
+  <!-- ── 제외 단어 패널 (워드클라우드 안) ── -->
+  <section id="blockSec" style="display:none;margin-bottom:40px">
+    <div class="block-panel fu">
+      <div class="block-header">
+        <div>
+          <div class="block-title">제외 단어 관리</div>
+          <div class="block-subtitle">워드클라우드·빈도 분석에서 제외할 단어를 직접 추가하세요</div>
+        </div>
+        <div class="block-count" id="blockCount">0개</div>
+      </div>
+      <div class="block-inp-row">
+        <input class="block-inp" id="blockInp" type="text" placeholder="제외할 단어 입력 (예: 진짜, ㅋㅋ, 구독)" onkeydown="if(event.key==='Enter')addBlockWord()">
+        <button class="block-add-btn" onclick="addBlockWord()">추가</button>
+      </div>
+      <div class="block-tags" id="blockTags">
+        <span class="block-empty">아직 추가된 제외 단어가 없습니다.</span>
+      </div>
+      <div class="block-notify" id="blockNotify">
+        <div class="block-notify-dot"></div>
+        <span id="blockNotifyTxt">워드클라우드 실시간 반영 중...</span>
+      </div>
+    </div>
+  </section>
     </div>
 
     <!-- ─── 요약 서브 페이지 ─── -->
@@ -4114,7 +4116,7 @@ function renderIndicatorList(pos,neg,neu,n,data){
 /* ═══════════════════════════════════════════
    WORD CLOUD
 ═══════════════════════════════════════════ */
-const WCC=['#fafafa','#ffffff','#c0c0c0','#888888','#fafafa','#e0e0e0','#ffffff'];
+const WCC=document.documentElement.classList.contains('light')?['#18191e','#3a3f4a','#6b7280','#9aa0a8','#18191e','#4d515a','#2184dd']:['#fafafa','#ffffff','#c0c0c0','#888888','#fafafa','#e0e0e0','#ffffff'];
 function buildWordCloud(data,sf){
   const stage=document.getElementById('wcStage');
   stage.innerHTML='';
@@ -5114,7 +5116,11 @@ function setupHiDpiCanvas(canvas, cssW, cssH) {
 }
 
 /* ═══ 시계열 차트 v2 — 부드러운 애니메이션 + 호버 툴팁 ═══ */
-const DS_C={pos:'#3ecf8e',neg:'#f2777a',neu:'#4a4d55',grid:'rgba(255,255,255,.06)',axis:'rgba(255,255,255,.12)',t2:'rgba(255,255,255,.6)',t3:'rgba(255,255,255,.4)'};
+const DS_C=document.documentElement.classList.contains('light')
+  ?{pos:'#12a46a',neg:'#e5484d',neu:'#c9ced6',grid:'rgba(24,25,30,.06)',axis:'rgba(24,25,30,.14)',t2:'rgba(24,25,30,.62)',t3:'rgba(24,25,30,.42)'}
+  :{pos:'#3ecf8e',neg:'#f2777a',neu:'#4a4d55',grid:'rgba(255,255,255,.06)',axis:'rgba(255,255,255,.12)',t2:'rgba(255,255,255,.6)',t3:'rgba(255,255,255,.4)'};
+function toggleTheme(){const l=!document.documentElement.classList.contains('light');try{localStorage.setItem('opTheme',l?'light':'dark')}catch(e){}location.reload();}
+document.addEventListener('DOMContentLoaded',()=>{const e=document.getElementById('themeLbl');if(e)e.textContent=document.documentElement.classList.contains('light')?'다크 모드':'라이트 모드';});
 const DS_FONT=(s,w)=>`${w||400} ${s}px Pretendard,-apple-system,sans-serif`;
 const dsEase=t=>1-Math.pow(1-t,3);
 function dsTip(){let t=document.getElementById('dsTip');if(!t){t=document.createElement('div');t.id='dsTip';t.className='ts-tip';document.body.appendChild(t);}return t;}
