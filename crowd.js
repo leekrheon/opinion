@@ -187,7 +187,7 @@
     if(a.state==='approach'&&a.goal&&a.goal.g.parent&&st.t<a.nextThink)return;
     if(st.t<(a.nextThink||0))return;
     a.goal=choose(a);a.state=a.goal?'approach':'stroll';a.nextThink=st.t+(a.goal?10:6+Math.random()*6);
-    if(!a.goal){const h=homeOf(a);a.wp={x:h.x+Math.sin(a.phase*7+st.t*.1)*2.5,z:h.z+Math.cos(a.phase*5+st.t*.1)*1.5};}
+    if(!a.goal){const h=homeOf(a);if(st.t<(a.huddleCool||0))a.rz=(Math.random()-.5)*11;a.wp={x:h.x+Math.sin(a.phase*7+st.t*.1)*2.5,z:h.z+Math.cos(a.phase*5+st.t*.1)*1.5};}
   }
   function simulate(dt,walkMul){
     const P=st.people;
@@ -229,7 +229,7 @@
   /* ── 대화 무리와 주제: 대화 중(서로 다가간 관계) + 1.6m 이내로 연결된 3명 이상 = 무리.
      무리 구성원 댓글에서 가장 많이 함께 나온 키워드(2명 이상 공통)를 바닥 원과 함께 표시. ── */
   function clusters(){
-    const P=st.people.filter(p=>p.state==='talk'||p.parent);const seen=new Set(),out=[];
+    const P=st.people.filter(p=>(p.state==='talk'||p.parent)&&!(st.t<(p.huddleCool||0)));const seen=new Set(),out=[];
     for(const a of P){if(seen.has(a))continue;const grp=[a];seen.add(a);
       for(let i=0;i<grp.length;i++){const x=grp[i];for(const b of P){if(seen.has(b))continue;
         const link=x.goal===b||b.goal===x||x.parent===b||b.parent===x||Math.hypot(b.g.position.x-x.g.position.x,b.g.position.z-x.g.position.z)<1.15*st.cs;
@@ -258,7 +258,10 @@
         // 같은 키워드 구성원: 무리 중심을 바라보며 원형으로 서서 멈춘다
         {const n=c.mem.length,R=Math.max(.8,.23*n)*st.cs;
          const sorted=[...c.mem].sort((a,b)=>Math.atan2(a.g.position.z-c.cz,a.g.position.x-c.cx)-Math.atan2(b.g.position.z-c.cz,b.g.position.x-c.cx));
-         sorted.forEach((p,i)=>{const ang=i/n*Math.PI*2+(best.ang||0);p.huddle={x:c.cx+Math.cos(ang)*R,z:c.cz+Math.sin(ang)*R,cx:c.cx,cz:c.cz};p.huddleUntil=st.t+2.5;p.state='talk';p.until=Math.max(p.until||0,st.t+2.5);});
+         sorted.forEach((p,i)=>{if(st.t<(p.huddleCool||0))return; // 대화를 마친 사람은 한동안 다시 묶이지 않는다
+           if(!p.huddleStart||st.t>p.huddleUntil+.5)p.huddleStart=st.t,p.huddleLen=10+Math.min(8,p.infl*2)+Math.random()*6;
+           if(st.t-p.huddleStart>p.huddleLen){p.huddle=null;p.huddleCool=st.t+15+Math.random()*10;p.state='walk';p.goal=null;p.nextThink=st.t;return;} // 대화 끝 → 흩어짐
+           const ang=i/n*Math.PI*2+(best.ang||0);p.huddle={x:c.cx+Math.cos(ang)*R,z:c.cz+Math.sin(ang)*R,cx:c.cx,cz:c.cz};p.huddleUntil=st.t+2.5;p.state='talk';p.until=Math.max(p.until||0,st.t+2.5);});
          best.ang=best.ang||Math.atan2(sorted[0].g.position.z-c.cz,sorted[0].g.position.x-c.cx);}
         best.claimed=true;best.want=1;best.tx=c.cx;best.tz=c.cz;best.tr=c.r;
         const col={pos:0x3ecf8e,neg:0xf2777a,neu:0xa3a6ad}[c.dom];best.m.material.color.setHex(col);best.fill.material.color.setHex(col);
