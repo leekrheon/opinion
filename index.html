@@ -2266,7 +2266,17 @@ body *{letter-spacing:-.01em !important}
 .sol-card .sol-why{font-size:12px;color:var(--t3);line-height:1.55;padding-top:8px;margin-top:auto;border-top:1px solid rgba(255,255,255,.06)}
 .sc-k{font-size:11px;color:var(--t2);background:rgba(255,255,255,.06);padding:1px 6px;border-radius:4px;margin-right:6px}
 .sol-diag{background:#1f2023 !important;border:none !important}
-.brand-side .brand-op{height:20px !important}
+.brand-side{display:flex !important;flex-direction:row !important;flex-wrap:nowrap !important;align-items:center !important;gap:10px !important;width:auto !important}.brand-side>*{flex-shrink:0}.brand-side .brand-mark{height:18px !important;width:auto}.brand-side .brand-op{height:15px !important}.brand-side .brand-sep{display:block !important;width:1px;height:16px;background:rgba(255,255,255,.18)}
+.se-tags{display:flex;gap:2px;margin-bottom:8px;align-items:flex-end}
+.se-tags i{display:flex;justify-content:center;min-width:0;font-style:normal}
+.se-tag{position:relative;max-width:100%;padding:5px 9px;border-radius:7px;background:#2a2b2e;color:var(--t1);font-size:11.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.se-tag b{font-weight:600;margin-right:4px}
+.se-tag::after{content:'';position:absolute;left:50%;bottom:-4px;width:8px;height:8px;background:#2a2b2e;transform:translateX(-50%) rotate(45deg)}
+.se-tags i{position:relative;padding-bottom:5px}
+.se-tags i::after{content:'';position:absolute;left:50%;bottom:1px;width:8px;height:8px;background:#2a2b2e;transform:translateX(-50%) rotate(45deg)}
+.se-tag::after{display:none}
+.se-tag{display:block}
+.sc-x{background:rgba(229,72,77,.16) !important;color:#f08a8e !important}.sol-card-x .sc-for{color:#f08a8e;background:rgba(229,72,77,.1)}
 </style>
 <script src="crowd.js?v=20261221j" defer></script>
 </head>
@@ -2632,7 +2642,7 @@ body *{letter-spacing:-.01em !important}
     </div>
   </div>
   <div class="ck-welcome" id="ckWelcome">어떤 여론을 읽어볼까요?</div>
-  <div class="ck-sub" id="ckSub">YouTube 링크를 입력해주세요.</div>
+  <div class="ck-sub" id="ckSub">가장 심도 있게 유튜브 영상을 파악해요</div>
 </div>
 
 <!-- ══ MOBILE TOP BAR (모바일 전용) ══ -->
@@ -2656,7 +2666,7 @@ body *{letter-spacing:-.01em !important}
 <!-- ══ LEFT SIDEBAR ══ -->
   <aside class="app-sidebar" id="appSidebar">
     <div class="sidebar-logo">
-      <div class="brand brand-side"><img class="brand-op" src="opinion-logo.png" alt="Opinion"></div>
+      <div class="brand brand-side"><img class="brand-mark" src="lab-logo.svg" alt="IMBY Logical Creative Laboratory"><span class="brand-sep"></span><img class="brand-op" src="opinion-logo.png" alt="Opinion"></div>
       <span class="sidebar-logo-txt" style="display:none">Opinion</span>
       <!-- 모바일 닫기 버튼 (사이드바 내부) -->
       <button class="sidebar-close-btn" id="sidebarCloseBtn" onclick="closeMobileSidebar()" aria-label="닫기" style="display:none">
@@ -2878,6 +2888,13 @@ body *{letter-spacing:-.01em !important}
     <div style="padding:28px">
     <!-- ─── 감정 분석 서브 페이지 ─── -->
     <div id="subpage-sentiment" class="sub-page" style="display:none">
+      <div class="sum-main fu sol-wrap" id="solWrap" style="display:none;margin-bottom:24px">
+        <div class="sol-head">
+          <div class="sec-zone-title"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1.5l5.5 2v4.2c0 3.3-2.3 5.6-5.5 6.8-3.2-1.2-5.5-3.5-5.5-6.8V3.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M5.6 8.1l1.7 1.7 3.2-3.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>여론 대응 솔루션</div>
+          
+        </div>
+        <div id="solBody"></div>
+      </div>
       <!-- 전체 감성 분포 바 -->
       <div class="sbar-wrap fu" style="margin-bottom:24px">
         <div class="sbar-header"><div class="sec-zone-title" style="font-size:15px;font-weight:800;letter-spacing:1.5px;color:var(--white)">긍/부정 감성 분포</div></div>
@@ -2987,13 +3004,6 @@ body *{letter-spacing:-.01em !important}
         </div>
         <div class="sum-txt" id="sumTxt"></div>
         <div class="kchips" id="sumChips"></div>
-      </div>
-      <div class="sum-main fu sol-wrap" id="solWrap" style="display:none">
-        <div class="sol-head">
-          <div class="sec-zone-title"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1.5l1.8 3.9 4.2.5-3.1 2.9.8 4.2L8 11l-3.7 2 .8-4.2L2 5.9l4.2-.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>여론 대응 솔루션</div>
-          <span class="sol-sub">위기커뮤니케이션 · 설득심리 연구 기반 AI 제안</span>
-        </div>
-        <div id="solBody"></div>
       </div>
       <div class="sum-grid">
         <div class="card fu" style="animation-delay:.07s;display:flex;flex-direction:column"><div class="sec-zone-title" style="margin-bottom:14px"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.4"/><path d="M8 5v3l2 2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>인게이지먼트 지표</div><div id="engageStats" style="flex:1"></div></div>
@@ -5645,7 +5655,16 @@ function enhanceSol(root){
     const sum=items.reduce((a,b)=>a+b.v,0)||1;
     const seg=items.map((m,i)=>`<i style="flex:${m.v/sum};background:${SOL_EMO_C[i%SOL_EMO_C.length]}" title="${m.n} ${m.v}%"><span>${Math.round(m.v/sum*100)}%</span></i>`).join('');
     const rows=items.map((m,i)=>`<div class="se-row"><span class="se-dot" style="background:${SOL_EMO_C[i%SOL_EMO_C.length]}"></span><div class="se-main"><div class="se-top"><b>${m.n}</b>${m.t?`<span class="se-t">${m.t}</span>`:''}<span class="se-v">${Math.round(m.v/sum*100)}%</span></div>${m.q?`<div class="se-q">${m.q}</div>`:''}</div></div>`).join('');
-    box.className='sol-emos2';box.innerHTML=`<div class="se-bar">${seg}</div><div class="se-rows">${rows}</div>`;
+    const tags=items.map((m,i)=>`<i style="flex:${m.v/sum}">${m.t?`<span class="se-tag"><b>${m.n}</b>→ ${m.t}</span>`:''}</i>`).join('');
+    box.className='sol-emos2';box.innerHTML=`<div class="se-tags">${tags}</div><div class="se-bar">${seg}</div><div class="se-rows">${rows}</div>`;
+  }
+  { // 피해야 할 대응 → 콘텐츠 대응 카드 묶음에 합치기
+    const av=root.querySelector('.sol-avoid'),grid=root.querySelector('.sol-grid');
+    if(av&&grid){
+      av.querySelectorAll('.sol-av').forEach(v=>{const w=v.querySelector('b')?.textContent||'',y=v.querySelector('span:not(.sol-x)')?.textContent||'';
+        grid.insertAdjacentHTML('beforeend',`<div class="sol-card sol-card-x" data-done="1"><div class="sol-n"><span class="sc-num sc-x">✕</span><span class="sc-for">피해야 할 대응</span></div><div class="sol-t">${w}</div>${y?`<div class="sol-why"><span class="sc-k">왜</span>${y}</div>`:''}</div>`);});
+      const lb=av.previousElementSibling;if(lb&&lb.classList.contains('sol-label'))lb.remove();av.remove();
+    }
   }
   root.querySelectorAll('.sol-card').forEach(c=>{
     if(c.dataset.done)return;c.dataset.done=1;
