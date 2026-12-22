@@ -127,7 +127,7 @@ async function start(){
   if(!vb){err.textContent='비교할 영상의 YouTube 주소를 확인해 주세요.';$('#fdB').focus();return;}
   if(va===vb){err.textContent='서로 다른 영상 두 개를 넣어 주세요.';return;}
   if(document.getElementById('progSec').style.display==='block'){err.textContent='대시보드에서 분석이 진행 중이에요. 끝난 뒤 다시 눌러 주세요.';return;}
-  if(_lsCurrentMode==='guest'&&!await useGuest(m=>{err.textContent=m;}))return;
+  if(_lsCurrentMode==='guest'&&!await useGuest(m=>{err.textContent=m;addHelp(err,m);}))return;
   if(busy)return;
   busy=true;$('.fd-go').disabled=true;$('#fdOut').innerHTML='';
   try{
@@ -158,7 +158,7 @@ async function start(){
     const E=[sa.map(k=>A.m.get(k)),rows.map(r=>r.ca),rows.map(r=>r.cb),sb.map(k=>B.m.get(k))].map(emo);
     const dist=v=>({P:v.filter(s=>s==='P').length,U:v.filter(s=>s==='U').length,N:v.filter(s=>s==='N').length,n:v.length});
     render({A,B,older,rows,E,onlyA:onlyA.length,onlyB:onlyB.length,dA:dist(sa.map(k=>vote(A.m.get(k)))),dB:dist(sb.map(k=>vote(B.m.get(k)))),fA:dist(rows.map(r=>r.x)),fB:dist(rows.map(r=>r.y)),aiOk:ai.size>0});
-  }catch(e){err.textContent=e.message||'비교하지 못했어요. 잠시 후 다시 시도해 주세요.';}
+  }catch(e){err.textContent=e.message||'비교하지 못했어요. 잠시 후 다시 시도해 주세요.';addHelp(err,err.textContent);}
   finally{busy=false;$('.fd-go').disabled=false;prog(null);}
 }
 
@@ -275,7 +275,7 @@ function render(R){
   const pairs=[...rows].sort((a,b)=>score(b)-score(a)).slice(0,40).map(r=>({a:r.a.text,sa:r.x,b:r.b.text,sb:r.y}));
   const box=$('#fdAi'),inf=v=>({title:v.info.title,date:(v.info.publishedAt||'').slice(0,10)});
   fetch('/api/insight',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang:LANG(),mode:'fandom',a:inf(A),b:inf(B),stats:{fans:n,up,same,down:dn,posA:pct(fA.P,n),posB:pct(fB.P,n)},pairs})})
-   .then(r=>r.json()).then(d=>{if(!box.isConnected)return;if(!d.insight)throw 0;box.textContent=d.insight;}).catch(()=>{if(box.isConnected)box.textContent='AI 요약을 불러오지 못했어요.';});
+   .then(r=>r.json()).then(d=>{if(!box.isConnected)return;if(!d.insight)throw 0;box.textContent=d.insight;}).catch(()=>{if(box.isConnected){box.textContent='AI 요약을 불러오지 못했어요.';addHelp(box,'AI 요약 실패');}});
 }
 
 $('.fd-go').onclick=start;

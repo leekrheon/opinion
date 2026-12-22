@@ -2114,6 +2114,10 @@ canvas{display:block}
 .sol-av span{color:var(--t2);font-size:12px}
 .sol-x{color:var(--red);font-size:11px;margin-top:3px}
 .sol-foot{font-size:11px;color:var(--t3)}
+.help-box{display:flex;align-items:center;gap:10px 14px;flex-wrap:wrap;margin-top:12px;padding:12px 14px;border-radius:12px;background:var(--fill);font-size:12.5px;line-height:1.6;color:var(--t2);text-align:left}
+.help-box>span{flex:1 1 200px}
+.help-box a{display:inline-flex;align-items:center;gap:7px;height:36px;padding:0 14px;border-radius:9px;background:#fff;color:#111;font-size:12.5px;font-weight:700;text-decoration:none;white-space:nowrap}
+.help-box a:hover{background:#e6e6e8}.help-box a:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .sol-loading{display:flex;flex-direction:column;gap:10px}
 .sol-sk{height:12px;border-radius:6px;background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(255,255,255,.08),rgba(255,255,255,.04));background-size:200% 100%;animation:solSk 1.2s linear infinite}
 @keyframes solSk{to{background-position:-200% 0}}
@@ -2520,10 +2524,10 @@ button{white-space:nowrap}
 #mobileHistBtn{width:40px !important;height:40px !important;padding:0 !important;display:flex !important;align-items:center;justify-content:center;border:none !important;border-radius:10px;background:transparent !important;color:var(--t1)}
 #mobileHistBtn:active{background:var(--fill-h) !important}
 </style>
-<script src="i18n.js?v=20261223d"></script>
+<script src="i18n.js?v=20261223e"></script>
 <script src="crowd.js?v=20261222j" defer></script>
 <script defer src="login-bg.js?v=20261222b"></script>
-<script defer src="fandom.js?v=20261223f"></script>
+<script defer src="fandom.js?v=20261223g"></script>
 </head>
 <body>
 
@@ -3073,6 +3077,7 @@ button{white-space:nowrap}
       </div>
       <svg class="vinfo-ext" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 2.5h4v4M13.2 2.8L7.5 8.5M11.5 9v3.5a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1H7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </a>
+    <div id="aiHelp"></div>
   </div>
 
   <input type="hidden" id="cntSel" value="100">
@@ -3654,7 +3659,7 @@ async function tryMembersUnlock(){
         if(el){el.value='';el.classList.add('err');setTimeout(()=>el.classList.remove('err'),500);}
       });
       document.getElementById('mPin0')?.focus();
-      if(hint){hint.textContent=data.error||'❌ 코드가 올바르지 않습니다.';}
+      if(hint){hint.textContent=data.error||'❌ 코드가 올바르지 않습니다.';if(res.status>=500)addHelp(hint,'멤버스 서비스 오류');}
       if(btn){btn.disabled=false;btn.innerHTML='시작하기';}
       return;
     }
@@ -3691,7 +3696,7 @@ async function tryGuestQuick(btn){
     const res=await fetch('/api/guest-session',{method:'POST'});
     const data=await res.json();
     if(!res.ok||!data.session){
-      if(hint){hint.innerHTML='게스트 서비스가 일시적으로 사용 불가합니다.<br>잠시 후 다시 시도해주세요.';}
+      if(hint){hint.innerHTML='게스트 서비스가 일시적으로 사용 불가합니다.<br>잠시 후 다시 시도해주세요.';if(res.status!==429)addHelp(hint,'게스트 서비스 오류');}
       btn.disabled=false;
       btn.innerHTML=_guestQuickOriginal;
       return;
@@ -3723,7 +3728,7 @@ async function tryGuestUnlock(){
     const res=await fetch('/api/guest-session',{method:'POST'});
     const data=await res.json();
     if(!res.ok||!data.session){
-      if(hint){hint.innerHTML='게스트 서비스가 일시적으로 사용 불가합니다.<br>잠시 후 다시 시도해주세요.';}
+      if(hint){hint.innerHTML='게스트 서비스가 일시적으로 사용 불가합니다.<br>잠시 후 다시 시도해주세요.';if(res.status!==429)addHelp(hint,'게스트 서비스 오류');}
       if(btn){btn.disabled=false;btn.innerHTML=_guestDirectOriginal;}
       return;
     }
@@ -4282,7 +4287,16 @@ function setProg(v,msg){
   document.getElementById('progPct').textContent=v+'%';
   document.getElementById('progMsg').textContent=msg;
 }
-function showErr(msg){const e=document.getElementById('errBox');e.textContent=msg;e.style.display='block'}
+function showErr(msg){const e=document.getElementById('errBox');e.textContent=msg;e.style.display='block';addHelp(e,msg);}
+/* 운영자가 풀어 줘야 하는 오류면 문의 안내와 버튼을 붙인다.
+   사용자가 직접 고칠 수 있는 것(주소 오류, 로그인 만료, 인터넷 끊김, BYOK 키 문제)에는 붙이지 않는다 */
+const NO_HELP=/만료되|만료됐|비활성화된 영상|영상을 찾을 수 없|올바른 YouTube|영상 두 개|비교할 영상의|네트워크 오류|요청이 너무 많|요청이 잠시 몰/;
+function addHelp(el,msg){
+  if(!el||!msg||NO_HELP.test(msg)||(_lsCurrentMode==='apikey'&&/할당량|AI|권한 오류/.test(msg)))return;
+  const d=document.createElement('div');d.className='help-box';
+  d.innerHTML='<span>관리자에게 문의해 주시면 빠르게 처리해 드릴게요. 보통 10~20분 안에 답장이 와요.</span><a target="_blank" rel="noopener noreferrer"><svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M14 2L7.2 8.8M14 2L9.7 14l-2.5-5.2L2 6.3 14 2z" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>관리자에게 문의하기</a>';
+  d.querySelector('a').href=document.getElementById('contactBtn').href;el.append(d);
+}
 function hideErr(){document.getElementById('errBox').style.display='none'}
 
 /* ═══════════════════════════════════════════
@@ -5169,6 +5183,7 @@ document.addEventListener('mousemove',e=>{
 function setAiBadge(state,text){
   const b=document.getElementById('aiBadge');if(!b)return;
   b.className='ai-badge '+state;b.textContent=text;b.style.display='inline-flex';
+  const h=document.getElementById('aiHelp');h.textContent='';if(state==='fail')addHelp(h,text);
 }
 /* 분석 시작 직후 1건짜리 요청으로 AI 연결을 바로 확인 (비용 약 $0.00002) */
 async function aiPing(){
@@ -5289,7 +5304,7 @@ async function aiSolution(vInfo,data){
       ${A(x.avoid).length?`<div class="sol-label">피해야 할 대응</div><div class="sol-avoid">${A(x.avoid).map(v=>`<div class="sol-av"><span class="sol-x">✕</span><div><b>${esc(v.what||'')}</b><span>${esc(v.why||'')}</span></div></div>`).join('')}</div>`:''}
       <div class="sol-foot">표본 ${(window._solSampleInfo?.n||0).toLocaleString()}개 / 전체 ${(window._solSampleInfo?.N||0).toLocaleString()}개 댓글 (신뢰수준 95%, 허용오차 ±5%, 감정 비율 층화 추출)${emos.length?' · 감정 비율은 전체 댓글에서 AI가 고른 감정을 센 값':''} · AI가 연구 원칙을 이번 댓글에 적용한 제안입니다. 실제 대응 전 사실관계를 꼭 확인하세요.</div>`;
     patchHistory(window._curVid,{solHTML:b.innerHTML});enhanceSol(b);
-  }catch(e){b.innerHTML='<div class="sol-foot">솔루션을 불러오지 못했어요. 잠시 후 다시 분석해 주세요.</div>';}
+  }catch(e){b.innerHTML='<div class="sol-foot">솔루션을 불러오지 못했어요. 잠시 후 다시 분석해 주세요.</div>';addHelp(b,'AI 솔루션 실패');}
 }
 
 async function run(){
@@ -5355,7 +5370,7 @@ async function run(){
     renderAll(allData);
     window._curVid=window._fdVid=vid;aiInsight(vInfo,allData);aiSolution(vInfo,allData);
     setProg(100,'완료');
-    if(window._fetchNote)document.getElementById('barErr').textContent=window._fetchNote;
+    if(window._fetchNote){document.getElementById('barErr').textContent=window._fetchNote;const h=document.getElementById('aiHelp');h.textContent='';addHelp(h,window._fetchNote);}
     await new Promise(r=>setTimeout(r,350));
     document.getElementById('progSec').style.display='none';
     window.Crowd&&Crowd.timeline(allData,{pool:sharedSample(allData),uploadedAt:vInfo.publishedAt});
