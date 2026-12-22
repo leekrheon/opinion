@@ -33,6 +33,9 @@ export default async function handler(req, res) {
   if (!s) {
     return res.status(401).json({ error: { code: 401, message: '세션이 만료되었습니다. 다시 로그인해주세요.' } });
   }
+  if (s.guest && !s.run) { // 하루 횟수를 쓰지 않은 게스트(/api/guest-use를 거치지 않음)
+    return res.status(401).json({ error: { code: 401, message: '세션이 만료되었습니다. 다시 로그인해주세요.' } });
+  }
   if (typeof vid !== 'string' || !/^[\w-]{11}$/.test(vid)) {
     return res.status(400).json({ error: { code: 400, message: '영상 주소가 올바르지 않습니다.' } });
   }

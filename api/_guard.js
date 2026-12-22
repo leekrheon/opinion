@@ -11,10 +11,10 @@ import crypto from 'crypto';
 import { openSession, TTL_MS } from './_crypto.js';
 
 const COOKIE = '__Host-opinion'; // __Host- : HTTPS 전용, 이 도메인 전용으로 브라우저가 강제
-const ATTR = 'Path=/; HttpOnly; Secure; SameSite=Strict';
+export const ATTR = 'Path=/; HttpOnly; Secure; SameSite=Strict';
 
 export function setSession(res, token) {
-  res.setHeader('Set-Cookie', `${COOKIE}=${token}; Max-Age=${Math.floor(TTL_MS / 1000)}; ${ATTR}`);
+  addCookie(res, `${COOKIE}=${token}; Max-Age=${Math.floor(TTL_MS / 1000)}; ${ATTR}`);
 }
 export function clearSession(res) {
   res.setHeader('Set-Cookie', `${COOKIE}=; Max-Age=0; ${ATTR}`);
@@ -42,7 +42,7 @@ export function blocked(req, res) {
 }
 
 const hits = new Map();
-const ipOf = req => String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || 'local').split(',')[0].trim();
+export const ipOf = req => String(req.headers['x-real-ip'] || req.headers['x-forwarded-for'] || 'local').split(',')[0].trim();
 
 function bucket(req, name, windowMs) {
   const now = Date.now(), id = `${name}|${ipOf(req)}`;
@@ -67,7 +67,7 @@ export function limited(req, res, name, max, windowMs = 10 * 60 * 1000) {
    서버 메모리(IP 기준)와 서명된 쿠키(브라우저 기준)에 함께 남겨, 서버가 재시작돼도 같은 브라우저는 풀리지 않는다 */
 const PIN_COOKIE = '__Host-opinion-pin', LOCK_MS = 60 * 60 * 1000;
 const sign = v => crypto.createHmac('sha256', `pin|${process.env.SESSION_SECRET}`).update(v).digest('hex');
-function addCookie(res, c) {
+export function addCookie(res, c) {
   res.setHeader('Set-Cookie', [].concat(res.getHeader('Set-Cookie') || [], c));
 }
 /** 지금까지 연속으로 틀린 횟수와 기록이 끝나는 시각 */

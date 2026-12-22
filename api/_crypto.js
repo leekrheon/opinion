@@ -25,6 +25,7 @@ function getSecret() {
 /**
  * API 키를 암호화해 세션 토큰(hex string) 반환
  * extra: BYOK 세션이면 { own: true, ai: 사용자의 OpenRouter 키 }
+ *        게스트면 { guest: true }, 횟수를 쓰고 분석을 시작했으면 run: true도 함께
  */
 export function encrypt(apiKey, extra = {}) {
   const secret = getSecret();
@@ -40,7 +41,7 @@ export function encrypt(apiKey, extra = {}) {
 }
 
 /**
- * 세션 토큰을 복호화해 { key, own, ai } 반환
+ * 세션 토큰을 복호화해 { key, own, ai, guest, run } 반환
  * 만료되었거나 위조된 경우 null 반환
  */
 export function openSession(token) {
@@ -55,9 +56,9 @@ export function openSession(token) {
     decipher.setAuthTag(tag);
     const plain = decipher.update(enc) + decipher.final('utf8');
 
-    const { key, exp, own, ai } = JSON.parse(plain);
+    const { key, exp, own, ai, guest, run } = JSON.parse(plain);
     if (Date.now() > exp) return null; // 만료
-    return { key, own: !!own, ai: ai || null };
+    return { key, own: !!own, ai: ai || null, guest: !!guest, run: !!run };
   } catch {
     return null; // 위조 또는 손상된 토큰
   }

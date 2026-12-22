@@ -127,7 +127,8 @@ async function start(){
   if(!vb){err.textContent='비교할 영상의 YouTube 주소를 확인해 주세요.';$('#fdB').focus();return;}
   if(va===vb){err.textContent='서로 다른 영상 두 개를 넣어 주세요.';return;}
   if(document.getElementById('progSec').style.display==='block'){err.textContent='대시보드에서 분석이 진행 중이에요. 끝난 뒤 다시 눌러 주세요.';return;}
-  if(_lsCurrentMode==='guest'){if(guestRemain()<=0){showGuestQuotaPopup();return;}incGuestUses();updateGuestUsageBadge();}
+  if(_lsCurrentMode==='guest'&&!await useGuest(m=>{err.textContent=m;}))return;
+  if(busy)return;
   busy=true;$('.fd-go').disabled=true;$('#fdOut').innerHTML='';
   try{
     prog(3,'영상 정보를 가져오는 중');

@@ -2520,10 +2520,10 @@ button{white-space:nowrap}
 #mobileHistBtn{width:40px !important;height:40px !important;padding:0 !important;display:flex !important;align-items:center;justify-content:center;border:none !important;border-radius:10px;background:transparent !important;color:var(--t1)}
 #mobileHistBtn:active{background:var(--fill-h) !important}
 </style>
-<script src="i18n.js?v=20261223c"></script>
+<script src="i18n.js?v=20261223d"></script>
 <script src="crowd.js?v=20261222j" defer></script>
 <script defer src="login-bg.js?v=20261222b"></script>
-<script defer src="fandom.js?v=20261223e"></script>
+<script defer src="fandom.js?v=20261223f"></script>
 </head>
 <body>
 
@@ -3427,9 +3427,10 @@ const GUEST_MAX=5;
 /* ── 날짜 기반 게스트 사용 횟수 관리 ─────────────────────────
    하루 5회 제한: 오늘 날짜(YYYY-MM-DD)와 함께 카운트 저장
    날짜가 바뀌면 카운트 자동 초기화
+   실제 제한은 서버(/api/guest-use)가 하고, 여기 값은 화면 표시용이다
 ──────────────────────────────────────────────────────────── */
 function _todayStr(){
-  return new Date().toLocaleDateString('ko-KR',{year:'numeric',month:'2-digit',day:'2-digit'}).replace(/\.\s?/g,'-').slice(0,-1);
+  return new Date().toLocaleDateString('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).replace(/\.\s?/g,'-').slice(0,-1);
 }
 function _loadGuestRecord(){
   try{
@@ -3444,10 +3445,29 @@ function _saveGuestRecord(rec){
   try{localStorage.setItem(GUEST_KEY,JSON.stringify(rec));}catch(e){}
 }
 function getGuestUses(){return Math.min(_loadGuestRecord().count,GUEST_MAX);}
-function incGuestUses(){
-  const rec=_loadGuestRecord();
-  rec.count=Math.min(rec.count+1, GUEST_MAX);
-  _saveGuestRecord(rec);
+/* 서버가 센 횟수를 화면에 맞춘다 */
+function syncGuestUses(n){
+  if(!Number.isFinite(n))return;
+  const rec=_loadGuestRecord();rec.count=Math.min(Math.max(rec.count,n),GUEST_MAX);_saveGuestRecord(rec);
+  updateGuestUsageBadge();
+}
+/* 분석을 시작할 때 서버에서 한 번 쓴다. 시작해도 되면 true, 아니면 안내 팝업을 띄우거나 onErr로 알린다 */
+let _guestUsing=false;
+async function useGuest(onErr){
+  if(_guestUsing)return false;
+  if(guestRemain()<=0){showGuestQuotaPopup();return false;}
+  _guestUsing=true;
+  try{
+    const use=()=>fetch('/api/guest-use',{method:'POST'});
+    let r=await use();
+    if(r.status===401){await fetch('/api/guest-session',{method:'POST'});r=await use();} // 로그인 시간이 지났으면 새로 받아 한 번 더
+    const d=await r.json();
+    if(r.ok){syncGuestUses(d.used);return true;}
+    if(d.quota){syncGuestUses(d.used);showGuestQuotaPopup();return false;}
+    onErr(r.status===429&&typeof d.error==='string'?d.error:'잠시 후 다시 시도해주세요.');
+  }catch(e){onErr('⚠️ 네트워크 오류가 발생했습니다.');}
+  finally{_guestUsing=false;}
+  return false;
 }
 function guestRemain(){return Math.max(0, GUEST_MAX - getGuestUses());}
 
@@ -3676,6 +3696,8 @@ async function tryGuestQuick(btn){
       btn.innerHTML=_guestQuickOriginal;
       return;
     }
+    syncGuestUses(data.used);
+    if(guestRemain()<=0){btn.innerHTML=_guestQuickOriginal;updateGuestUI();dropSession();return;}
     _SESSION_TOKEN=data.session;
     doUnlock();
   }catch(e){
@@ -3705,6 +3727,8 @@ async function tryGuestUnlock(){
       if(btn){btn.disabled=false;btn.innerHTML=_guestDirectOriginal;}
       return;
     }
+    syncGuestUses(data.used);
+    if(guestRemain()<=0){if(btn){btn.disabled=false;btn.innerHTML=_guestDirectOriginal;}dropSession();return tryGuestUnlock();}
     _SESSION_TOKEN=data.session;
     doUnlock();
   }catch(e){
@@ -3766,7 +3790,7 @@ async function resumeLogin(){
   let v=null;try{v=JSON.parse(localStorage.getItem(LOGIN_KEY));}catch(e){}
   let ok=!!(v&&v.s&&v.exp>Date.now()&&v.k===3); /* 토큰을 localStorage에 두던 시절의 로그인은 다시 받는다 */
   if(!ok&&v&&v.m==='guest'){
-    try{const r=await fetch('/api/guest-session',{method:'POST'}),d=await r.json();if(r.ok&&d.session){ok=true;_lsCurrentMode='guest';_SESSION_TOKEN=true;saveLogin();}}catch(e){}
+    try{const r=await fetch('/api/guest-session',{method:'POST'}),d=await r.json();if(r.ok&&d.session){ok=true;_lsCurrentMode='guest';_SESSION_TOKEN=true;saveLogin();syncGuestUses(d.used);}}catch(e){}
   }
   if(!ok){clearLogin();root.classList.remove('resume');return;}
   _lsCurrentMode=v.m;_SESSION_TOKEN=true;applyMode();
@@ -5279,12 +5303,7 @@ async function run(){
   if(!vid){showErr('올바른 YouTube URL 또는 11자리 영상 ID를 입력해주세요.');return}
   /* 게스트 모드: 분석 시작 시 즉시 횟수 차감 및 상한 체크 */
   if(_lsCurrentMode==='guest'){
-    if(guestRemain()<=0){
-      showGuestQuotaPopup();
-      return;
-    }
-    incGuestUses();
-    updateGuestUsageBadge();
+    if(!await useGuest(showErr))return;
   }
   // 사용 안내 숨기기
   const guide=document.getElementById('usageGuide');
@@ -6890,12 +6909,13 @@ function showDashboard(){
         <ul class="terms-ul">
           <li><strong>로그인 쿠키</strong> — 암호화된 세션 토큰 (4시간 뒤 만료, 로그아웃 시 삭제)</li>
           <li><strong>멤버스 코드 보호 쿠키</strong> — 코드를 잘못 입력한 횟수 (1시간 뒤 만료)</li>
+          <li><strong>게스트 횟수 쿠키</strong> — 오늘 쓴 무료 분석 횟수 (자정 만료)</li>
         </ul>
 
         <div class="terms-h2">⑥ 서버 접속 로그 (자동 수집)</div>
         <div class="terms-p">서비스 서버는 모든 HTTP 요청에 대해 아래 항목을 <strong>자동으로 기록</strong>합니다. 이는 별도의 코드 없이 서버 인프라(Vercel) 수준에서 수집되는 표준 접속 로그입니다.</div>
         <ul class="terms-ul">
-          <li><strong>IP 주소</strong> — 비정상 접근·DDoS 공격 탐지 및 차단, 과도한 API 호출 방지 목적으로만 사용됩니다. 요청 횟수를 제한하기 위해 서버 메모리에도 잠시 보관됩니다. 사용자를 개인으로 식별하거나 추적하는 데 활용하지 않습니다.</li>
+          <li><strong>IP 주소</strong> — 비정상 접근·DDoS 공격 탐지 및 차단, 과도한 API 호출 방지 목적으로만 사용됩니다. 요청 횟수를 제한하기 위해 서버 메모리에도 잠시 보관됩니다. 게스트의 하루 횟수를 세기 위해 IP 주소와 브라우저 종류를 되돌릴 수 없는 값으로 바꿔 서버에 두며, 자정(KST)에 만료됩니다. 사용자를 개인으로 식별하거나 추적하는 데 활용하지 않습니다.</li>
           <li><strong>요청 시각</strong> — 서비스 장애 원인 분석 및 디버깅 목적</li>
           <li><strong>HTTP 상태코드 및 엔드포인트</strong> — 오류 모니터링 및 서비스 안정성 유지 목적</li>
         </ul>

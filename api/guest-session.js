@@ -12,6 +12,7 @@
 
 import { encrypt } from './_crypto.js';
 import { blocked, limited, setSession } from './_guard.js';
+import { GUEST_MAX, guestUsed } from './_guest.js';
 
 async function pickValidKey() {
   const candidates = [
@@ -38,11 +39,11 @@ async function pickValidKey() {
 export default async function handler(req, res) {
   if (blocked(req, res) || limited(req, res, 'guest', 30)) return;
 
-  const key = await pickValidKey();
+  const [key, used] = await Promise.all([pickValidKey(), guestUsed(req)]);
   if (!key) {
     return res.status(503).json({ error: '일시적인 오류입니다. 잠시 후 시도해주세요.' });
   }
 
-  setSession(res, encrypt(key));
-  return res.status(200).json({ session: true });
+  setSession(res, encrypt(key, { guest: true }));
+  return res.status(200).json({ session: true, used, max: GUEST_MAX });
 }
