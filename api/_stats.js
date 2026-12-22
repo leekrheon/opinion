@@ -1,35 +1,31 @@
 /**
- * _stats.js  —  이용 통계 저장소(Upstash Redis REST)
+ * _stats.js  —  이용 통계 저장소 (IMBY Supabase의 opinion_* 표)
  *
- * Vercel Storage에서 Upstash Redis를 연결하면 아래 환경변수가 저절로 들어온다. 없으면 기록하지 않고 조용히 넘어간다.
- *   KV_REST_API_URL / KV_REST_API_TOKEN  (또는 UPSTASH_REDIS_REST_URL / UPSTASH_REDIS_REST_TOKEN)
+ * 표는 바깥에서 직접 읽거나 쓸 수 없고 opinion_write / opinion_read 함수로만 다룬다.
+ * 함수는 SESSION_SECRET에서 만든 값이 등록된 값과 같을 때만 일한다. 아래 주소와 publishable 키는 공개해도 되는 값이다.
+ * SESSION_SECRET을 바꾸면 다시 등록해야 한다: update opinion_auth set hash = null, open = true; 한 뒤 사이트를 한 번 연다.
  *
- * 개인정보: IP·쿠키·영상 주소·댓글·키는 저장하지 않는다. 하루 방문자 수는 HyperLogLog로만 세는데,
- * 날짜를 섞은 일회용 값을 넣어 "몇 명"만 남고 누구인지는 꺼낼 수 없다. 모든 기록은 KEEP_DAYS일 뒤 지워진다.
- *
- * 무료 한도(월 50만 요청)를 아끼려고, 여러 값을 스크립트 한 번으로 묶어 쓰고 읽는다.
+ * 개인정보: IP·쿠키·영상 주소·댓글·키는 저장하지 않는다. 방문자 수를 셀 때만 날짜를 섞은 되돌릴 수 없는 값을 쓰고,
+ * 그 값은 날이 바뀌면 지운다. 나머지 기록은 KEEP_DAYS일 뒤 지운다(지우는 일은 opinion_write가 한다).
  */
 import crypto from 'crypto';
 
 export const KEEP_DAYS = 90;
-const LOG_MAX = 1000; // 목록은 하루에, 그리고 한 번 읽을 때 이만큼까지
+const URL_ = process.env.STATS_SUPABASE_URL || 'https://hvscpwbzarweufskeupt.supabase.co';
+const KEY = process.env.STATS_SUPABASE_KEY || 'sb_publishable_PxVBw6gzMBrLVhimS3_5MQ_eTWGsIoB';
 const KST = 9 * 36e5, DAY = 864e5;
-const conf = () => ({
-  url: process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL,
-  token: process.env.KV_REST_API_TOKEN || process.env.UPSTASH_REDIS_REST_TOKEN,
-});
-export const statsReady = () => { const c = conf(); return !!(c.url && c.token); };
 
-async function redis(cmd) {
-  const { url, token } = conf();
-  const r = await fetch(url, {
-    method: 'POST', signal: AbortSignal.timeout(5000),
-    headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' },
-    body: JSON.stringify(cmd),
+export const statsReady = () => !!process.env.SESSION_SECRET;
+const secret = () => crypto.createHmac('sha256', process.env.SESSION_SECRET).update('opinion-stats-v1').digest('hex');
+
+async function rpc(name, args) {
+  const r = await fetch(`${URL_}/rest/v1/rpc/${name}`, {
+    method: 'POST', signal: AbortSignal.timeout(6000),
+    headers: { apikey: KEY, 'Content-Type': 'application/json' },
+    body: JSON.stringify({ p_secret: secret(), ...args }),
   });
-  const d = await r.json();
-  if (!r.ok || d.error) throw new Error(`redis ${r.status}`);
-  return d.result;
+  if (!r.ok) throw new Error(`${name} ${r.status}`);
+  return r.json();
 }
 
 /** 한국 시간 기준 며칠 전의 날짜(YYYYMMDD) */
@@ -40,48 +36,15 @@ export const hourKST = () => new Date(Date.now() + KST).getUTCHours();
 export const visitorOf = (ip, ua) =>
   crypto.createHmac('sha256', `visit|${process.env.SESSION_SECRET}`).update(`${dayKey()}|${ip}|${ua}`).digest('hex').slice(0, 24);
 
-const WRITE = `
-local ttl=tonumber(ARGV[1])
-if ARGV[2]~='' then redis.call('PFADD',KEYS[2],ARGV[2]) redis.call('EXPIRE',KEYS[2],ttl) end
-local n=tonumber(ARGV[3]) local i=4
-for _=1,n do redis.call('HINCRBY',KEYS[1],ARGV[i],ARGV[i+1]) i=i+2 end
-if n>0 then redis.call('EXPIRE',KEYS[1],ttl) end
-for k=3,4 do
-  local m=tonumber(ARGV[i]) i=i+1
-  for _=1,m do redis.call('LPUSH',KEYS[k],ARGV[i]) i=i+1 end
-  if m>0 then redis.call('LTRIM',KEYS[k],0,${LOG_MAX - 1}) redis.call('EXPIRE',KEYS[k],ttl) end
-end
-return 1`;
-
 /** inc: {항목: 더할 값}, runs·errs: 목록에 쌓을 기록 */
-export function writeStats({ uid = '', inc = {}, runs = [], errs = [] }) {
-  const d = dayKey(), f = Object.entries(inc), s = a => [a.length, ...a.map(x => JSON.stringify(x))];
-  return redis(['EVAL', WRITE, 4, `op:d:${d}`, `op:u:${d}`, `op:r:${d}`, `op:e:${d}`,
-    KEEP_DAYS * 86400, uid, f.length, ...f.flat(), ...s(runs), ...s(errs)]);
-}
-
-const READ = `
-local n=#KEYS/4 local o={} local l={{},{}}
-for i=1,n do
-  o[i]={redis.call('HGETALL',KEYS[i]),redis.call('PFCOUNT',KEYS[n+i])}
-  for j=1,2 do
-    local left=${LOG_MAX}-#l[j]
-    if left>0 then for _,x in ipairs(redis.call('LRANGE',KEYS[(j+1)*n+i],0,left-1)) do l[j][#l[j]+1]=x end end
-  end
-end
-return {o,l[1],l[2]}`;
+export const writeStats = ({ uid = '', inc = {}, runs = [], errs = [] }) =>
+  rpc('opinion_write', { p_uid: uid, p_inc: inc, p_runs: runs, p_errs: errs });
 
 /** 최근 n일. 최신 날짜가 앞에 온다 */
 export async function readStats(n) {
-  const ds = Array.from({ length: n }, (_, i) => dayKey(i));
-  const [days, runs, errs] = await redis(['EVAL', READ, n * 4, ...['d', 'u', 'r', 'e'].flatMap(k => ds.map(d => `op:${k}:${d}`))]);
-  const logs = l => l.map(x => { try { return JSON.parse(x); } catch { return null; } }).filter(Boolean);
+  const { days, runs, errs } = await rpc('opinion_read', { p_days: n });
   return {
-    days: days.map(([h, u], i) => {
-      const c = {};
-      for (let k = 0; k < h.length; k += 2) c[h[k]] = +h[k + 1];
-      return { d: ds[i], u, c };
-    }),
-    runs: logs(runs), errs: logs(errs),
+    days: Array.from({ length: n }, (_, i) => { const d = dayKey(i), { uv = 0, ...c } = days[d] || {}; return { d, u: uv, c }; }),
+    runs, errs,
   };
 }

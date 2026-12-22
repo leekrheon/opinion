@@ -37,7 +37,7 @@ body.admin-on #videoInfoSec,body.admin-on #errBox,body.admin-on #floatingSearchB
 .ad-bars i{display:block;height:6px;border-radius:0 3px 3px 0;background:#d4d5d9;min-width:2px}.ad-bars i.r{background:var(--red)}
 .ad-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}.ad-tb{width:100%;border-collapse:collapse;font-size:13.5px}.ad-tb th{padding:0 14px 10px 0;text-align:left;font-size:12px;font-weight:500;color:var(--t2);white-space:nowrap}.ad-tb td{padding:11px 14px 11px 0;border-top:1px solid var(--line);white-space:nowrap}.ad-tb .n{text-align:right}.ad-tb td .ad-dot{display:inline-block;margin-right:8px}
 .ad-more{margin-top:14px;height:40px;padding:0 16px;border:0;border-radius:10px;background:var(--fill);color:var(--t1);font:500 13px/1 inherit;font-family:inherit;cursor:pointer}
-.ad-none{font-size:13.5px !important}.ad-steps{margin:10px 0 0;padding-left:20px;font-size:14px;line-height:1.9;color:var(--t2)}
+.ad-none{font-size:13.5px !important}
 @media(max-width:900px){.ad-kpi,.ad-st{grid-template-columns:1fr 1fr}.ad-3{grid-template-columns:1fr 1fr}}
 @media(max-width:640px){.ad-2,.ad-3{grid-template-columns:1fr}.ad-kpi{gap:10px}.ad-kpi .card{padding:16px}.ad-kpi b{font-size:24px}.ad-plot,.ad-x,.ad-leg{margin-left:32px}}
 </style>`);
@@ -87,7 +87,7 @@ function head(){
 function draw(){
   if(!D)return;
   if(!D.ready||D.failed){
-    page.innerHTML=`<div class="ad">${head()}${health(D.health)}<section class="card">${T3('li',D.failed?'기록을 불러오지 못했어요':'기록 저장소를 연결해 주세요')}${D.failed?'<p>저장소가 응답하지 않아요. 잠시 후 새로고침해 주세요.</p>':'<p>이용 내역과 오류를 쌓아 둘 저장소가 아직 없어요. 연결한 뒤부터 기록이 쌓여요.</p><ol class="ad-steps"><li>Vercel에서 opinion 프로젝트의 Storage 메뉴를 열어요.</li><li>Upstash의 Redis를 골라 무료 요금제로 만들어요.</li><li>opinion 프로젝트에 연결하고 다시 배포해요.</li></ol>'}</section></div>`;return;
+    page.innerHTML=`<div class="ad">${head()}${health(D.health)}<section class="card">${T3('li','기록을 불러오지 못했어요')}<p>저장소가 응답하지 않아요. 잠시 후 새로고침해 주세요.</p></section></div>`;return;
   }
   const ds=D.days.slice(0,days),pv=D.days.slice(days,days*2),cmp=(days===7||days===30)&&pv.length===days;
   const u=a=>a.reduce((s,d)=>s+d.u,0),fin=a=>sum(a,'run|ok')+sum(a,'run|part'),rate=a=>sum(a,'run')?fin(a)/sum(a,'run')*100:0;
