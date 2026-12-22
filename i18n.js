@@ -124,7 +124,25 @@ API KEY 입력 => Enter API keys
 서비스를 고치고 오류를 찾기 위해 아래 내용을 횟수로 기록하며, 운영자만 볼 수 있습니다. => To improve the Service and find errors, we record counts of the following. Only the operator can see them.
 열어 본 화면과 머문 시간, 누른 버튼의 종류 => Pages opened, time spent on them, and the types of buttons clicked
 분석한 시각, 고른 댓글 수, 모은 댓글 수, 걸린 시간, 성공 여부와 오류 종류 => Time of each analysis, comment count selected and collected, duration, whether it succeeded, and the type of error
-로그인 방식, 기기와 브라우저 종류, 언어, 국가, 유입된 사이트 주소(도메인만) => Login type, device and browser type, language, country, and referring site (domain only)
+로그인 방식, 기기·운영체제·브라우저 종류, 언어, 국가, 유입된 사이트 주소(도메인만), 화면을 여는 데 걸린 시간 => Login type, device, operating system and browser type, language, country, referring site (domain only), and page load time
+처음 방문인지 다시 방문인지. 이를 위해 이용자의 브라우저에 마지막 방문 날짜만 저장하며, 날짜 자체는 서버로 보내지 않습니다. => Whether a visit is new or returning. For this, only the last visit date is stored in your browser; the date itself is not sent to our server.
+분석 완료 => Analysis finished
+방문당 이용 시간 => Time per visit
+방문당 분석 => Analyses per visit
+분석당 모은 댓글 => Comments per analysis
+화면 여는 시간 => Page load time
+방문 한 번에 어디까지 갔는지 => How far each visit goes
+로그인 횟수 => Logins
+분석 종류 => Analysis type
+댓글 정렬 => Comment sort
+처음·다시 방문 => New and returning
+처음 방문 => New
+같은 날 다시 방문 => Back the same day
+7일 안에 다시 방문 => Back within 7 days
+7일 지나 다시 방문 => Back after 7 days
+알 수 없음 => Unknown
+운영체제 => Operating system
+분석이 많은 시간대 => Busiest hours for analyses
 영상 주소와 제목, 댓글 내용, 찾아본 단어, API KEY, IP 주소는 이 기록에 남기지 않습니다. => Video addresses and titles, comment text, words you look up, API keys, and IP addresses are not kept in these records.
 하루 방문자 수는 매일 바뀌는 되돌릴 수 없는 값으로 인원만 세며, 누가 방문했는지는 알 수 없습니다. => Daily visitors are only counted, using an irreversible value that changes every day, so we cannot tell who visited.
 기록은 날짜별로 보관하며 90일 뒤 자동 삭제됩니다. => Records are kept by day and deleted automatically after 90 days.
@@ -689,7 +707,7 @@ R('(.*?)오(전|후) (\\d+:\\d+)(경?)',(p,a,t,g)=>`${g?'~':''}${p.replace(/^(\d
 R('(\\d+)시',h=>h.padStart(2,'0')+':00'),
 R('(.+)경',t=>'~'+t),
 R('#만',n=>(parseFloat(n)*10).toFixed(1).replace('.0','')+'K'),R('#천',n=>n+'K'),
-R('(\\d+)분 (\\d+)초',(m,s)=>`${m}m ${s}s`),R('(\\d+)초',s=>s+'s'),R('(\\d{1,2}시|[\\d.]+) (분석 횟수|방문|오류) #',(x,k,n)=>`${T(x)} ${T(k)} ${n}`),R('#시간 (\\d+)분',(h,m)=>`${h}h ${m}m`),R('#일 (\\d+)시간',(d,h)=>`${d}d ${h}h`),R('#분',n=>pl(n,'min').replace('mins','min')),
+R('(\\d+)분 (\\d+)초',(m,s)=>`${m}m ${s}s`),R('([\\d.]+)초',s=>s+'s'),R('(\\d{1,2}시|[\\d.]+) (분석 횟수|방문|오류) #',(x,k,n)=>`${T(x)} ${T(k)} ${n}`),R('#시간 (\\d+)분',(h,m)=>`${h}h ${m}m`),R('#일 (\\d+)시간',(d,h)=>`${d}d ${h}h`),R('#분',n=>pl(n,'min').replace('mins','min')),
 R('#시간',n=>pl(n,'hour')),R('#일',n=>pl(n,'day')),R('#개월',n=>pl(n,'month')),R('#년',n=>pl(n,'year')),
 R('#(분|시간|일) 전',(n,u)=>`${n}${U[u]} ago`.replace('min',' min')),R('#달 전',n=>pl(n,'month')+' ago'),
 R('/ 5회',()=>'/ 5'),R('#회 남음',n=>n+' left'),R('#회',n=>n+'×'),

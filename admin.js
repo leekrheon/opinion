@@ -6,6 +6,7 @@ const $=s=>page.querySelector(s),num=n=>Math.round(n||0).toLocaleString(),h=s=>S
 const MODE={guest:'게스트',byok:'BYOK',members:'멤버스',none:'로그인 전'},DEV={pc:'PC',mobile:'모바일',tablet:'태블릿'},LG={ko:'한국어',en:'영어'};
 const PG={dashboard:'대시보드',summary:'요약',wordcloud:'워드클라우드',timeseries:'시계열',sentiment:'감정 분석',fandom:'팬덤',export:'내보내기 및 데이터'};
 const BR={chrome:'Chrome',safari:'Safari',edge:'Edge',samsung:'삼성 인터넷',firefox:'Firefox',whale:'웨일',kakao:'카카오톡',instagram:'인스타그램',naver:'네이버 앱',other:'기타'};
+const OS={ios:'iOS',android:'Android',windows:'Windows',mac:'macOS',linux:'Linux',other:'기타'},BK={new:'처음 방문',day:'같은 날 다시 방문',week:'7일 안에 다시 방문',later:'7일 지나 다시 방문',none:'알 수 없음'};
 const CK={run:'분석 시작',count:'댓글 수 고르기',order:'인기순·최신순',history:'히스토리 열기',history_open:'지난 분석 열기',history_clear:'히스토리 지우기',terms:'이용약관',guide:'키 발급 안내',byok:'BYOK 로그인',guest:'게스트 로그인',members:'멤버스 로그인',logout:'로그아웃',lang:'언어 바꾸기',csv:'CSV 내려받기',json:'JSON 내려받기',pdf:'PDF 보고서',word:'단어 눌러 보기',wc_filter:'워드클라우드 필터',ts_filter:'시계열 필터',ts_chart:'시계열 그래프',crowd:'군중 화면',crowd_zoom:'군중 확대·축소',block:'차단어 추가',comment_filter:'댓글 필터',more:'댓글 더 보기',stream:'댓글 흐름 조작',reply_copy:'답글 예시 복사',video:'유튜브 영상 열기',fandom_run:'코어 팬 찾기',fandom_tab:'팬덤 탭',contact:'문의하기',contact_error:'오류에서 문의하기'};
 const ER={yt_quota:'YouTube 할당량 소진',yt_perm:'YouTube 권한 오류',yt_off:'댓글이 막힌 영상',yt_missing:'없는 영상',yt_conn:'YouTube 연결 불안정',yt_bad:'YouTube 요청 거절',ai_down:'AI 분석 실패',ai_key:'사용자 AI 키 문제',ai_solution:'AI 솔루션 실패',ai_summary:'AI 요약 실패',expired:'로그인 만료',network:'인터넷 끊김',busy:'요청이 너무 많음',guest_quota:'게스트 횟수 소진',guest_login:'게스트 로그인 실패',member_code:'멤버스 코드 틀림',member_login:'멤버스 로그인 실패',byok_login:'BYOK 키 확인 실패',url_bad:'잘못된 주소',js:'화면 코드 오류',other:'기타'};
 /* 사용자가 스스로 풀 수 있거나 정상적인 제한 */
@@ -94,16 +95,21 @@ function draw(){
   const K=(t,v,s='')=>`<div class="card"><span>${t}</span><b>${v}</b><em>${s}</em></div>`;
   const runs=sum(ds,'run'),sn=sum(ds,'secn'),er=group(ds,'err'),hard=Object.entries(er).reduce((a,[k,v])=>a+(SOFT.has(k)?0:v),0),ck=group(ds,'click'),pg=group(ds,'page'),sy=group(ds,'stay');
   const since=Date.parse(ds[ds.length-1].d.replace(/(....)(..)(..)/,'$1-$2-$3T00:00:00+09:00')),R=D.runs.filter(x=>x.t>=since),E=D.errs.filter(x=>x.t>=since);
+  const vs=sum(ds,'visit'),sp=group(ds,'step'),steps=[['방문',vs],['로그인',sp.in||0],['분석 시작',sp.run||0],['분석 완료',sp.done||0]];
   const mx=Math.max(1,...Object.values(pg));
   let geo={};try{const nm=new Intl.DisplayNames([LANG()==='en'?'en':'ko'],{type:'region'});Object.entries(group(ds,'geo')).forEach(([k,v])=>geo[nm.of(k)]=v);}catch(e){geo=group(ds,'geo');}
   page.innerHTML=`<div class="ad">${head()}
   <div class="ad-kpi">${K('방문자',num(u(ds)),days>1?'날마다 센 수의 합':'')}${K('방문',num(sum(ds,'visit')),df(sum(ds,'visit'),sum(pv,'visit')))}${K('분석 횟수',num(runs),df(runs,sum(pv,'run')))}${K('분석 완료율',runs?Math.round(rate(ds))+'%':'–')}
-  ${K('평균 분석 시간',sn?secs(sum(ds,'sec')/sn):'–')}${K('모은 댓글',num(sum(ds,'got')),df(sum(ds,'got'),sum(pv,'got')))}${K('확인이 필요한 오류',num(hard),`<span>전체 오류</span> <span>${num(sum(ds,'err'))}회</span>`)}${K('문의 버튼 클릭',num((ck.contact||0)+(ck.contact_error||0)),`<span>오류 화면에서</span> <span>${num(ck.contact_error)}회</span>`)}</div>
+  ${K('평균 분석 시간',sn?secs(sum(ds,'sec')/sn):'–')}${K('모은 댓글',num(sum(ds,'got')),df(sum(ds,'got'),sum(pv,'got')))}${K('확인이 필요한 오류',num(hard),`<span>전체 오류</span> <span>${num(sum(ds,'err'))}회</span>`)}${K('문의 버튼 클릭',num((ck.contact||0)+(ck.contact_error||0)),`<span>오류 화면에서</span> <span>${num(ck.contact_error)}회</span>`)}
+  ${K('방문당 이용 시간',vs?secs(Object.values(sy).reduce((a,b)=>a+b,0)/vs):'–')}${K('방문당 분석',vs?(runs/vs).toFixed(1):'–')}${K('분석당 모은 댓글',fin(ds)?num(sum(ds,'got')/fin(ds)):'–')}${K('화면 여는 시간',sum(ds,'msn')?(sum(ds,'ms')/sum(ds,'msn')/1000).toFixed(1)+'초':'–')}</div>
   ${health(D.health)}
   <section class="card"><div class="ad-hd">${T3('tr',days===1?'시간대별 추이':'날짜별 추이')}<div class="ad-seg" role="group">${[['run','분석 횟수'],['visit','방문'],['err','오류']].map(([k,t])=>`<button type="button" class="cnt-btn${k===metric?' active':''}" data-m="${k}" aria-pressed="${k===metric}">${t}</button>`).join('')}</div></div>${plot(ds,metric)}</section>
+  <section class="card">${T3('us','방문 한 번에 어디까지 갔는지')}${vs?`<div class="ad-bars">${steps.map(([t,v])=>`<div><span><b style="font-weight:500">${t}</b><em>${num(v)} · ${Math.round(v/vs*100)}%</em></span><i style="width:${Math.min(100,v/vs*100)}%"></i></div>`).join('')}</div>`:none()}</section>
   <div class="ad-2"><section class="card">${T3('pg','화면별 이용')}${Object.keys(pg).length?`<div class="ad-scroll"><table class="ad-tb"><thead><tr><th>화면</th><th style="width:38%"></th><th class="n">열어 본 횟수</th><th class="n">평균 머문 시간</th></tr></thead><tbody>${Object.entries(pg).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<tr><td>${PG[k]||h(k)}</td><td><div class="ad-bars"><i style="width:${v/mx*100}%"></i></div></td><td class="n">${num(v)}</td><td class="n">${sy[k]?secs(sy[k]/v):'–'}</td></tr>`).join('')}</tbody></table></div>`:none()}</section>
-  <section class="card">${T3('ck','많이 누른 버튼')}${bars(ck,CK,{max:10})}</section></div>
+  <section class="card">${T3('ck','많이 누른 버튼')}${bars(ck,CK,{max:20})}</section></div>
   <div class="ad-3"><section class="card">${T3('us','로그인 방식별 분석')}${bars(group(ds,'rm'),MODE)}</section><section class="card">${T3('li','고른 댓글 수')}${bars(group(ds,'cnt'))}</section><section class="card">${T3('st','분석 결과')}${bars(group(ds,'run'),RS,{red:k=>k==='fail'})}</section>
+  <section class="card">${T3('us','로그인 횟수')}${bars(group(ds,'login'),MODE)}</section><section class="card">${T3('li','분석 종류')}${bars(group(ds,'rp'),{video:'영상 분석',fandom:'팬덤'})}</section><section class="card">${T3('li','댓글 정렬')}${bars(group(ds,'order'),{top:'인기순',time:'최신순'})}</section>
+  <section class="card">${T3('us','처음·다시 방문')}${bars(group(ds,'back'),BK)}</section><section class="card">${T3('pg','운영체제')}${bars(group(ds,'os'),OS)}</section><section class="card">${T3('ck2','분석이 많은 시간대')}${bars(Object.fromEntries(Object.entries(group(ds,'rh')).map(([k,v])=>[`${+k}시`,v])),null,{max:6,others:false})}</section>
   <section class="card">${T3('pg','기기')}${bars(group(ds,'dev'),DEV)}</section><section class="card">${T3('pg','브라우저')}${bars(group(ds,'br'),BR,{max:5})}</section><section class="card">${T3('pg','언어')}${bars(group(ds,'lang'),LG)}</section>
   <section class="card">${T3('us','유입 경로')}${bars(group(ds,'ref'),{direct:'직접 방문·알 수 없음'},{max:6})}</section><section class="card">${T3('us','국가')}${bars(geo,null,{max:6})}</section><section class="card">${T3('ck2','많이 쓰는 시간대')}${bars(Object.fromEntries(Object.entries(group(ds,'vh')).map(([k,v])=>[`${+k}시`,v])),null,{max:6,others:false})}</section></div>
   <section class="card">${T3('er','오류 종류')}${bars(er,ER,{max:12,red:k=>!SOFT.has(k)})}${Object.keys(er).length?'<div class="ad-leg" style="margin-left:0"><span><i class="r"></i>확인이 필요한 오류</span><span><i></i>사용자가 해결할 수 있거나 정상적인 제한</span></div>':''}</section>
@@ -124,5 +130,7 @@ page.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)retur
   else if('r' in x)load();else if(x.m){metric=x.m;const y=scrollY;draw();scrollTo(0,y);}
   else if('e' in x){moreE+=30;const y=scrollY;draw();scrollTo(0,y);}else if('l' in x){moreR+=30;const y=scrollY;draw();scrollTo(0,y);}
 });
+/* 국가 이름은 브라우저가 언어별로 주므로, 언어를 바꾸면 다시 그린다 */
+const sl=window.setLang;if(sl)window.setLang=function(...x){const r=sl.apply(this,x);if(D&&document.body.classList.contains('admin-on'))draw();return r;};
 window.Admin={open(){scrollTo(0,0);load();}};
 })();

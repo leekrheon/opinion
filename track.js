@@ -5,6 +5,11 @@ const q=[];let sent=0,seen=new Map(),page='dashboard',from=0,cur=null;
 const ua=navigator.userAgent,w=innerWidth;
 const dev=/iPad|Tablet/i.test(ua)||(/Android/i.test(ua)&&!/Mobile/i.test(ua))||(/Macintosh/.test(ua)&&navigator.maxTouchPoints>1)?'tablet':/Mobi|Android|iPhone/i.test(ua)||w<=640?'mobile':'pc';
 const br=(([[/KAKAOTALK/i,'kakao'],[/Instagram/i,'instagram'],[/NAVER\(/i,'naver'],[/Whale\//,'whale'],[/SamsungBrowser/,'samsung'],[/Edg/,'edge'],[/Firefox|FxiOS/,'firefox'],[/Chrome|CriOS/,'chrome'],[/Safari/,'safari']]).find(x=>x[0].test(ua))||[0,'other'])[1];
+const os=(([[/iPhone|iPad/,'ios'],[/Android/,'android'],[/Windows/,'windows'],[/Macintosh/,navigator.maxTouchPoints>1?'ios':'mac'],[/Linux|CrOS/,'linux']]).find(x=>x[0].test(ua))||[0,'other'])[1];
+/* 처음 온 기기인지: 이 기기에 마지막 방문 날짜만 적어 두고, 서버에는 구간만 보낸다 */
+function back(){try{const K='opinion_seen',d=Math.floor((Date.now()+324e5)/864e5),o=+localStorage.getItem(K);localStorage.setItem(K,d);return !o?'new':d-o<1?'day':d-o<=7?'week':'later';}catch(e){return 'none';}}
+/* 방문 한 번에 어디까지 갔는지: 단계마다 한 번만 센다 */
+const steps=new Set(),step=s=>{if(!steps.has(s)){steps.add(s);put('step',s);}};
 let ref='';try{const h=new URL(document.referrer).hostname.replace(/^www\./,'');if(h!==location.hostname.replace(/^www\./,''))ref=h;}catch(e){}
 function flush(){
   if(!q.length||sent>60)return;sent++;
@@ -29,8 +34,8 @@ function err(m,at){const k=at?'js':kind(String(m||'')),id=k+(at||''),t=Date.now(
 addEventListener('error',e=>{if(!e.filename||!e.filename.startsWith(location.origin))return;err('',(new URL(e.filename).pathname.split('/').pop()||'index.html')+':'+(e.lineno||0));});
 
 /* 분석 한 번: 시작 → 끝(ok 완료 · part 일부만 수집 · fail 실패 · left 도중에 나감) */
-function begin(p,n,o){cur={p,n,o,t:Date.now()};}
-function end(r,g,m){if(!cur)return;const c=cur;cur=null;put('run',{p:c.p,r,n:c.n,o:c.o,g:g||0,s:Math.round((Date.now()-c.t)/1000),...(m?{e:kind(m)}:{})});flush();}
+function begin(p,n,o){step('run');cur={p,n,o,t:Date.now()};}
+function end(r,g,m){if(!cur)return;const c=cur;cur=null;if(r==='ok'||r==='part')step('done');put('run',{p:c.p,r,n:c.n,o:c.o,g:g||0,s:Math.round((Date.now()-c.t)/1000),...(m?{e:kind(m)}:{})});flush();}
 window.Track={err,begin,end};
 
 /* 버튼: onclick에 적힌 함수 이름으로 알아본다 */
@@ -46,8 +51,8 @@ document.addEventListener('click',e=>{
 const wrap=(n,f)=>{const o=window[n];if(typeof o==='function')window[n]=function(...a){try{f(...a);}catch(e){}return o.apply(this,a);};};
 wrap('openSubPage',n=>{const p=n==='admin'?'':n;if(p!==page||!from)go(p);});
 wrap('showDashboard',()=>{if(page!=='dashboard')go('dashboard');});
-wrap('doUnlock',()=>{put('login');go('dashboard');setTimeout(flush,300);});
+wrap('doUnlock',()=>{put('login');step('in');go('dashboard');setTimeout(flush,300);});
 wrap('showGuestQuotaPopup',()=>err('무료 횟수'));
-function start(){put('visit');if(inApp())go('dashboard');setTimeout(flush,1500);}
+function start(){const n=performance.getEntriesByType('navigation')[0];put('visit',{os,back:back(),ms:n?Math.round(n.domContentLoadedEventEnd):0});if(inApp()){step('in');go('dashboard');}setTimeout(flush,1500);}
 document.readyState==='complete'?start():addEventListener('load',start);
 })();
