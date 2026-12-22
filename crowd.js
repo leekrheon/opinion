@@ -689,8 +689,8 @@
       st.tmin=up&&up<=Math.min(...ts)?up:Math.min(...ts);st.tmax=Math.max(...ts);if(st.tmax<=st.tmin)st.tmax=st.tmin+60000;
       st.uploaded=!!(up&&up===st.tmin);
       /* 표본은 여론 대응 솔루션과 같은 것을 opt.pool로 받는다. 없으면 같은 방식으로 뽑는다. 모집단 N에서 Cochran 공식 + 유한모집단 보정.
-         3D 인원 한계를 고려해 신뢰수준 95%, 허용오차 ±6%(p=.5). 감정 비율대로 층화하고, 각 층 좋아요 상위 30%는 확정, 나머지는 무작위. */
-      const N=data.length,z=1.96,e=.06,n0=z*z*.25/(e*e);
+         3D 인원 한계를 고려해 신뢰수준 95%, 허용오차 ±5%(p=.5). 감정 비율대로 층화하고, 각 층 좋아요 상위 30%는 확정, 나머지는 무작위. */
+      const N=data.length,z=1.96,e=.05,n0=z*z*.25/(e*e);
       const n=Math.min(N,Math.ceil(n0/(1+(n0-1)/N)));
       const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
       const pool=Array.isArray(opt.pool)&&opt.pool.length?[...opt.pool]:[];
@@ -699,7 +699,7 @@
         const q=Math.round(n*S.length/N);const top=[...S].sort((a,b)=>(b.likes||0)-(a.likes||0));
         const fixed=top.slice(0,Math.ceil(q*.3));pool.push(...fixed,...shuffle(top.slice(fixed.length)).slice(0,q-fixed.length));
       });
-      st.sample={n:pool.length,N,e};st.cs=Math.max(.58,Math.min(1,Math.sqrt(72/pool.length)));
+      st.sample={n:pool.length,N,e};st.cs=Math.max(.5,Math.min(1,Math.sqrt(72/pool.length)));
       /* 답글이 많은 댓글 상위 MAX_THREAD개는 표본에 없어도 불러와 대화 무리로 세운다(감정 비율 계산에서는 제외) */
       const roots=data.filter(c=>c.replies&&c.replies.length>=2).sort((a,b)=>(b.replyCount||0)-(a.replyCount||0)).slice(0,st.W<600?4:MAX_THREAD);
       const inPool=new Set(pool);st.extra=new Set(roots.filter(c=>!inPool.has(c)));
@@ -710,7 +710,7 @@
         st.threads.set(c,{x:A.length>1?-9.2+i/(A.length-1)*17:0,z:i%2?2.9:-3.1,n:kids.length,kids});
         kids.forEach(r=>sched.push({c:r,parentC:c,t:Math.max(T0(r),T0(c)),done:false}));
       });
-      const sl=st.hud.querySelector('.ch-sample');if(sl)sl.textContent=`표본 ${pool.length.toLocaleString()}명 / 전체 ${N.toLocaleString()}개 댓글 · 신뢰수준 95%, 허용오차 ±6%, 감정 층화${rc?` · 답글 대화 ${st.threads.size}무리(답글 ${rc}명)`:''}`;
+      const sl=st.hud.querySelector('.ch-sample');if(sl)sl.textContent=`표본 ${pool.length.toLocaleString()}명 / 전체 ${N.toLocaleString()}개 댓글 · 신뢰수준 95%, 허용오차 ±5%, 감정 층화${rc?` · 답글 대화 ${st.threads.size}무리(답글 ${rc}명)`:''}`;
       st.sched=sched.sort((a,b)=>a.t-b.t);st.sortedT=pool.map(c=>Date.parse(c.publishedAt)||st.tmin).sort((a,b)=>a-b);
       [...st.people].forEach(p=>removePerson(p));st.queue=[];
       st.mode='play';st.prog=0;st.paused=false;st.ended=false;

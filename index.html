@@ -2519,7 +2519,7 @@ button{white-space:nowrap}
 #mobileHistBtn{width:40px !important;height:40px !important;padding:0 !important;display:flex !important;align-items:center;justify-content:center;border:none !important;border-radius:10px;background:transparent !important;color:var(--t1)}
 #mobileHistBtn:active{background:var(--fill-h) !important}
 </style>
-<script src="crowd.js?v=20261222g" defer></script>
+<script src="crowd.js?v=20261222h" defer></script>
 <script defer src="login-bg.js?v=20261222b"></script>
 <script defer src="fandom.js?v=20261222e"></script>
 </head>
@@ -5192,12 +5192,12 @@ async function aiInsight(vInfo,data){
 
 /* ─── 여론 대응 솔루션 (/api/solution) ─── */
 const EMO_NAME={A:'분노',D:'실망·서운함',W:'불안·걱정',M:'경멸·조롱',H:'혐오·비난',C:'동정·응원',L:'기대·호감',F:'유머·밈'};
-/* 솔루션과 군중이 함께 쓰는 표본: Cochran 공식+유한모집단 보정(신뢰수준 95%, 허용오차 ±6%, p=.5).
+/* 솔루션과 군중이 함께 쓰는 표본: Cochran 공식+유한모집단 보정(신뢰수준 95%, 허용오차 ±5%, p=.5).
    감정(긍/부/중) 비율대로 층화하고, 각 층에서 좋아요 상위 30%는 확정 포함, 나머지는 무작위. 같은 분석에서는 한 번만 뽑는다 */
 let _sample={data:null,pick:[]};
 function sharedSample(data){
   if(_sample.data===data)return _sample.pick;
-  const N=data.length,n0=1.96*1.96*.25/(.06*.06),n=Math.min(N,Math.ceil(n0/(1+(n0-1)/N))),pick=[];
+  const N=data.length,n0=1.96*1.96*.25/(.05*.05),n=Math.min(N,Math.ceil(n0/(1+(n0-1)/N))),pick=[];
   const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
   ['Negative','Positive','Neutral'].forEach(k=>{
     const S=data.filter(d=>d.sentiment===k);if(!S.length)return;
@@ -5237,7 +5237,7 @@ async function aiSolution(vInfo,data){
       <div class="sol-label">댓글 응답 예시</div>
       <div class="sol-replies">${A(x.replies).slice(0,2).map(r=>`<div class="sol-reply"><div class="sol-bubble"><span>${esc(r.text||'')}</span><button class="sol-copy" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent);this.textContent='복사됨';setTimeout(()=>this.textContent='복사',1200)">복사</button></div>${r.ref||r.why?`<div class="sol-why">근거 · ${esc(r.ref||r.why)}</div>`:''}</div>`).join('')}</div>
       ${A(x.avoid).length?`<div class="sol-label">피해야 할 대응</div><div class="sol-avoid">${A(x.avoid).map(v=>`<div class="sol-av"><span class="sol-x">✕</span><div><b>${esc(v.what||'')}</b><span>${esc(v.why||'')}</span></div></div>`).join('')}</div>`:''}
-      <div class="sol-foot">표본 ${(window._solSampleInfo?.n||0).toLocaleString()}개 / 전체 ${(window._solSampleInfo?.N||0).toLocaleString()}개 댓글 (신뢰수준 95%, 허용오차 ±6%, 감정 비율 층화 추출)${emos.length?' · 감정 비율은 전체 댓글에서 AI가 고른 감정을 센 값':''} · AI가 연구 원칙을 이번 댓글에 적용한 제안입니다. 실제 대응 전 사실관계를 꼭 확인하세요.</div>`;
+      <div class="sol-foot">표본 ${(window._solSampleInfo?.n||0).toLocaleString()}개 / 전체 ${(window._solSampleInfo?.N||0).toLocaleString()}개 댓글 (신뢰수준 95%, 허용오차 ±5%, 감정 비율 층화 추출)${emos.length?' · 감정 비율은 전체 댓글에서 AI가 고른 감정을 센 값':''} · AI가 연구 원칙을 이번 댓글에 적용한 제안입니다. 실제 대응 전 사실관계를 꼭 확인하세요.</div>`;
     patchHistory(window._curVid,{solHTML:b.innerHTML});enhanceSol(b);
   }catch(e){b.innerHTML='<div class="sol-foot">솔루션을 불러오지 못했어요. 잠시 후 다시 분석해 주세요.</div>';}
 }
@@ -6074,7 +6074,7 @@ function printReport(){
   <section><h2>4. 주요 키워드</h2><table class="rp-kw">${fqs.map(([w,c],i)=>`<tr><td>${i+1}</td><th>${E(w)}</th><td><div class="rp-kb"><i style="width:${c/fmax*100}%"></i></div></td><td>${c}</td></tr>`).join('')}</table></section>
   <section><h2>5. 좋아요 상위 댓글</h2><table class="rp-top">${top.map((d,i)=>`<tr><td>${i+1}</td><td>${E(d.text)}</td><td>${(d.likes||0).toLocaleString()}</td><td><span class="rp-s ${d.sentiment}">${SL[d.sentiment]||''}</span></td></tr>`).join('')}</table></section>
   ${sol?`<section class="rp-solsec"><h2>6. AI 여론 대응 솔루션</h2><div class="rp-sol">${sol}</div></section>`:''}
-  <section class="rp-method"><h2>분석 방법</h2><p>댓글은 YouTube Data API로 수집했고, 감정(긍정·부정·중립)과 강도는 AI 분류 결과입니다. 키워드는 조사·어미를 제거한 빈도 기준입니다.${si?` AI 솔루션은 전체 ${si.N.toLocaleString()}개 댓글 중 ${si.n.toLocaleString()}개 표본(신뢰수준 95%, 허용오차 ±6%, 감정 비율 층화 추출)을 근거로 생성했습니다.`:''}</p></section>`;
+  <section class="rp-method"><h2>분석 방법</h2><p>댓글은 YouTube Data API로 수집했고, 감정(긍정·부정·중립)과 강도는 AI 분류 결과입니다. 키워드는 조사·어미를 제거한 빈도 기준입니다.${si?` AI 솔루션은 전체 ${si.N.toLocaleString()}개 댓글 중 ${si.n.toLocaleString()}개 표본(신뢰수준 95%, 허용오차 ±5%, 감정 비율 층화 추출)을 근거로 생성했습니다.`:''}</p></section>`;
   let el=document.getElementById('printReport');if(!el){el=document.createElement('div');el.id='printReport';document.body.appendChild(el);}
   el.innerHTML=html;
   const old=document.title;document.title=`Opinion 보고서 - ${title}`.slice(0,90);
