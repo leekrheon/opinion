@@ -129,6 +129,7 @@ async function start(){
   if(document.getElementById('progSec').style.display==='block'){err.textContent='대시보드에서 분석이 진행 중이에요. 끝난 뒤 다시 눌러 주세요.';return;}
   if(_lsCurrentMode==='guest'&&!await useGuest(m=>{err.textContent=m;addHelp(err,m);}))return;
   if(busy)return;
+  window.Track&&Track.begin('fandom',max,'time');
   busy=true;$('.fd-go').disabled=true;$('#fdOut').innerHTML='';
   try{
     prog(3,'영상 정보를 가져오는 중');
@@ -158,7 +159,8 @@ async function start(){
     const E=[sa.map(k=>A.m.get(k)),rows.map(r=>r.ca),rows.map(r=>r.cb),sb.map(k=>B.m.get(k))].map(emo);
     const dist=v=>({P:v.filter(s=>s==='P').length,U:v.filter(s=>s==='U').length,N:v.filter(s=>s==='N').length,n:v.length});
     render({A,B,older,rows,E,onlyA:onlyA.length,onlyB:onlyB.length,dA:dist(sa.map(k=>vote(A.m.get(k)))),dB:dist(sb.map(k=>vote(B.m.get(k)))),fA:dist(rows.map(r=>r.x)),fB:dist(rows.map(r=>r.y)),aiOk:ai.size>0});
-  }catch(e){err.textContent=e.message||'비교하지 못했어요. 잠시 후 다시 시도해 주세요.';addHelp(err,err.textContent);}
+    window.Track&&Track.end(ca.note||cb.note?'part':'ok',ca.list.length+cb.list.length,ca.note||cb.note);
+  }catch(e){window.Track&&Track.end('fail',0,e.message);err.textContent=e.message||'비교하지 못했어요. 잠시 후 다시 시도해 주세요.';addHelp(err,err.textContent);}
   finally{busy=false;$('.fd-go').disabled=false;prog(null);}
 }
 

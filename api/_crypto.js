@@ -41,7 +41,7 @@ export function encrypt(apiKey, extra = {}) {
 }
 
 /**
- * 세션 토큰을 복호화해 { key, own, ai, guest, run } 반환
+ * 세션 토큰을 복호화해 { key, own, ai, guest, run, admin } 반환
  * 만료되었거나 위조된 경우 null 반환
  */
 export function openSession(token) {
@@ -56,9 +56,9 @@ export function openSession(token) {
     decipher.setAuthTag(tag);
     const plain = decipher.update(enc) + decipher.final('utf8');
 
-    const { key, exp, own, ai, guest, run } = JSON.parse(plain);
+    const { key, exp, own, ai, guest, run, admin } = JSON.parse(plain);
     if (Date.now() > exp) return null; // 만료
-    return { key, own: !!own, ai: ai || null, guest: !!guest, run: !!run };
+    return { key, own: !!own, ai: ai || null, guest: !!guest, run: !!run, admin: !!admin };
   } catch {
     return null; // 위조 또는 손상된 토큰
   }
