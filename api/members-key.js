@@ -9,12 +9,13 @@
 
 import crypto from 'crypto';
 import { encrypt } from './_crypto.js';
-import { blocked, limited, forgive, setSession } from './_guard.js';
+import { blocked, pinLocked, pinFail, pinReset, setSession } from './_guard.js';
+
+const MAX_FAIL = 3; // 연속으로 이만큼 틀리면 1시간 잠금
 
 export default async function handler(req, res) {
   if (blocked(req, res)) return;
-  // 코드 대입 공격 방지: 같은 IP에서 15분에 8번 틀리면 잠금
-  if (limited(req, res, 'pin', 8, 15 * 60 * 1000)) return;
+  if (pinLocked(req, res, MAX_FAIL)) return; // 잠긴 동안에는 맞는 코드도 받지 않는다
 
   const { code } = req.body ?? {};
 
@@ -36,11 +37,13 @@ export default async function handler(req, res) {
   const isValid   = crypto.timingSafeEqual(inputHash, validHash);
 
   if (!isValid) {
+    const left = pinFail(req, res, MAX_FAIL);
+    if (left === true) return;
     await new Promise(r => setTimeout(r, 700)); // 연속 대입을 느리게
-    return res.status(401).json({ error: '코드가 올바르지 않습니다.' });
+    return res.status(401).json({ error: `코드가 올바르지 않습니다. ${left}번 더 틀리면 1시간 동안 로그인할 수 없어요.` });
   }
 
-  forgive(req, 'pin');
   setSession(res, encrypt(membersKey));
+  pinReset(req, res);
   return res.status(200).json({ session: true });
 }

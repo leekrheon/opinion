@@ -2521,7 +2521,7 @@ button{white-space:nowrap}
 </style>
 <script src="crowd.js?v=20261222i" defer></script>
 <script defer src="login-bg.js?v=20261222b"></script>
-<script defer src="fandom.js?v=20261222g"></script>
+<script defer src="fandom.js?v=20261222i"></script>
 </head>
 <body>
 
@@ -3580,7 +3580,9 @@ function pinBack(e,idx){
 }
 
 /* IMBY MEMBERS 코드 인증 + Vercel API 키 연결 */
+let _pinBusy=false;
 async function tryMembersUnlock(){
+  if(_pinBusy)return; // 같은 코드가 두 번 보내져 오류가 두 번 세지지 않게
   const code=[0,1,2,3].map(i=>(document.getElementById('mPin'+i)||{}).value||'').join('');
   const hint=document.getElementById('lsMembersHint');
   const btn=document.getElementById('lsMembersBtn');
@@ -3589,6 +3591,7 @@ async function tryMembersUnlock(){
     return;
   }
   if(hint) hint.textContent='';
+  _pinBusy=true;
   if(btn){btn.disabled=true;btn.innerHTML=`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="animation:spinR .7s linear infinite"><path d="M8 2a6 6 0 1 0 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> 확인 중...`;}
   try{
     const res=await fetch('/api/members-key',{
@@ -3615,7 +3618,7 @@ async function tryMembersUnlock(){
   }catch(e){
     if(hint){hint.textContent='⚠️ 네트워크 오류가 발생했습니다.';}
     if(btn){btn.disabled=false;btn.innerHTML='시작하기';}
-  }
+  }finally{_pinBusy=false;}
 }
 
 /* 게스트 빠른 시작 — 모드 선택 화면에서 바로 실행 */
@@ -5043,7 +5046,8 @@ async function fetchVideoInfo(vid){
 async function fetchComments(vid,max){
   /* 유튜브는 인기순 댓글을 300개쯤까지만 주고, 그 뒤로는 같은 댓글을 되풀이해 보낸다.
      댓글 ID로 중복을 빼고, 새 댓글이 더 안 나오면 남은 수는 최신순으로 채운다 */
-  const list=[],seen=new Set();let token='',empty=0,order=_selectedOrder,popular=0;
+  const list=[],seen=new Set();let token='',empty=0,order=_selectedOrder,popular=0,all=false;
+  const who=[]; // 작성자 채널 ID: 팬덤 비교에 다시 쓰려고 메모리에만 두고, 기록·내보내기에는 넣지 않는다
   const toLatest=()=>{if(order!=='relevance')return false;order='time';token='';empty=0;popular=list.length;return true;};
   window._fetchNote='';window._mixNote='';
   while(list.length<max){
@@ -5073,6 +5077,7 @@ async function fetchComments(vid,max){
         likes:rc.snippet.likeCount||0,
         publishedAt:rc.snippet.publishedAt||'',
       }));
+      who.push(sn.authorChannelId?.value||'');
       list.push({
         text:sn.textDisplay||'',
         likes:sn.likeCount||0,
@@ -5085,10 +5090,11 @@ async function fetchComments(vid,max){
     try{window.Crowd&&Crowd.feed(list.length,max,list.slice(_before));}catch(e){console.warn('crowd feed',e);} // 연출 오류로 수집이 멈추지 않게
     if(list.length>=max)break;
     if(list.length===_before){if(order==='relevance'||++empty>=3){if(toLatest())continue;break;}}else empty=0;
-    token=d.nextPageToken||'';if(!token){if(toLatest())continue;break;}
+    token=d.nextPageToken||'';if(!token){if(toLatest())continue;all=true;break;}
   }
   if(popular&&list.length>popular)window._mixNote=`인기 댓글 ${popular.toLocaleString()}개 + 최신 댓글 ${(list.length-popular).toLocaleString()}개`; // 유튜브가 주는 인기순 한도
   if(!list.length)throw new Error('댓글을 찾을 수 없습니다. 댓글이 비활성화된 영상일 수 있습니다.');
+  window._dash={vid,all,pop:order==='relevance'?list.length:popular,list:list.map((c,i)=>({id:who[i],text:c.text,likes:c.likes,at:Date.parse(c.publishedAt)||0,rc:c.replyCount})).filter(c=>c.id)};
   return list;
 }
 
@@ -6184,6 +6190,9 @@ function loadHistory(idx){
   setVideoLink(h.vid);document.getElementById('videoInfoSec').style.display='block';
   if(h.data&&h.data.length){
     allData=h.data;
+    /* 기록에 남은 AI 판정을 되살려, 팬덤 비교 때 같은 댓글을 AI에 다시 보내지 않는다 */
+    const keep=(c,ai)=>{const k=normCmt(c.text||'');if(!ai||!k||_aiLabel.has(k))return;_aiLabel.set(k,c.sentiment);_aiStrength.set(k,c.strength||0);_aiEmotion.set(k,c.emotion||'');};
+    allData.forEach(c=>{if(!('emotion' in c))return;keep(c,c.strengthAI);(c.replies||[]).forEach(q=>keep(q,q.strength!=null));});
     filtered=allData;
     const guide=document.getElementById('usageGuide');
     if(guide)guide.style.display='none';
