@@ -5,7 +5,7 @@
  * 이번 영상의 통계와 대표 댓글을 진단해 콘텐츠 대응/댓글 대응 방안을 JSON으로 받습니다.
  *
  * POST body: { session, title, channel, stats, keywords, samples:[{t,s,l}] }
- * 응답: { solution: { situation, type, tone, actions:[{title,how,why,ref}], replies:[{target,text,why}], avoid:[{what,why}] } }
+ * 응답: { solution: { situation, type, tone, actions:[{title,how,why,ref}], replies:[{text,ref}], avoid:[{what,why}] } }
  */
 import { decrypt } from './_crypto.js';
 
@@ -54,7 +54,8 @@ ${KB}
 - 근거는 위 지식 베이스에서만 고르고 ref에는 "이론명 (저자 또는 학술지, 연도)"를 그대로 쓴다. 없는 연구를 만들지 않는다.
 - 댓글에 실제로 나온 쟁점과 표현을 구체적으로 짚는다. 댓글에 없는 사실은 지어내지 않는다.
 - 사실 근거 엄수: 원인·이유·일정·계획(예: 휴재 이유, 시즌 계획, 내부 사정)을 사실처럼 만들어 넣지 않는다. 운영자만 아는 정보가 필요하면 "[실제 사유]", "[복귀 일정]"처럼 대괄호 빈칸으로 남겨 운영자가 채우게 한다. 댓글 응답 예시에도 같은 규칙을 적용한다.
-- 일관성: actions와 replies의 for/target 감정은 반드시 emotions 목록에 있는 감정명만 쓴다.
+- 일관성: actions의 for 감정은 반드시 emotions 목록에 있는 감정명만 쓴다.
+- replies는 감정별로 나누지 않는다. 이번 여론 전체에 가장 효과적인 응답 2개만 쓰고, 근거(ref)를 하나씩 붙인다.
 - evidence에는 실제 댓글 문장을 짧게(40자 이내) 그대로 인용한다.
 - 여론이 우호적이면 위기 대응 대신 호의 확산(상호성·사회적 증거·연대) 방향으로 제안한다.
 - 존댓말, 짧고 실행 가능한 문장, 마크다운 금지.
@@ -62,7 +63,7 @@ ${KB}
 {"emotions":[{"name":"감정명","share":0~100 정수(좋아요 가중 비중, 합계 100 이하),"target":"향하는 대상","evidence":"대표 댓글 인용"}] 비중 큰 순 3~5개,
  "situation":"여론 진단 2문장(무엇에 대해 어떤 감정이 왜 생겼는지)","type":"위기 유형 또는 여론 상태","tone":"권장 대응 톤 한 구절",
  "actions":[{"title":"콘텐츠 대응 제목(15자 이내)","for":"어떤 감정에 대응하는지","how":"무엇을 어떻게(1~2문장)","why":"왜 효과적인지(1문장)","ref":"근거"}] 3~4개,
- "replies":[{"target":"어떤 감정·유형의 댓글에","text":"실제로 달 댓글(80자 이내, 대화체로 진정성 있게)","why":"근거 한 줄","ref":"근거"}] 2~3개,
+ "replies":[{"text":"실제로 달 댓글(80자 이내, 대화체로 진정성 있게)","ref":"근거"}] 정확히 2개,
  "avoid":[{"what":"하지 말 것","why":"이유와 근거"}] 2~3개}`;
 
 export default async function handler(req, res) {

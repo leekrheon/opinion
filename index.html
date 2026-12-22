@@ -618,6 +618,21 @@ html{
 .sbar-pct-item{background:var(--g2);border-radius:14px;padding:16px;text-align:center}
 .sbar-pct-num{font-size:30px;font-weight:900;letter-spacing:-2px;line-height:1}
 .sbar-pct-lbl{font-size:11px;color:var(--g5);margin-top:5px}
+.str-sum{font-size:13px;line-height:1.6;color:var(--g6);margin-bottom:18px}
+.str-row{display:grid;grid-template-columns:repeat(5,1fr);text-align:center}
+.str-val{font-size:15px;font-weight:600;color:var(--white);font-variant-numeric:tabular-nums}
+.str-cnt{font-size:11px;color:var(--g5);margin-top:2px;font-variant-numeric:tabular-nums}
+.str-plot{position:relative;grid-template-rows:100%;height:150px;margin-top:14px;align-items:end;justify-items:center;border-bottom:1px solid var(--line2)}
+.str-bar{width:calc(100% - 12px);max-width:56px;height:0;border-radius:4px 4px 0 0;transition:height .8s cubic-bezier(.16,1,.3,1)}
+.str-line{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.str-line polyline{fill:none;stroke:var(--white);stroke-width:1.2;stroke-linejoin:round;stroke-linecap:round;vector-effect:non-scaling-stroke}
+.str-dot{position:absolute;width:6px;height:6px;margin:0 0 -3px -3px;border-radius:50%;background:var(--white);box-shadow:0 0 0 2px var(--surface);pointer-events:none}
+.str-line,.str-dot{opacity:0;transition:opacity .4s .7s}
+.str-on .str-line,.str-on .str-dot{opacity:1}
+.str-lbl{font-size:12px;color:var(--g6);margin-top:8px;word-break:keep-all}
+.str-note{font-size:11px;color:var(--g5);margin-top:14px}
+@media(max-width:600px){.str-plot{height:120px}.str-lbl{font-size:11px}.str-val{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.str-bar,.str-line,.str-dot{transition:none}}
 
 /* TABS */
 #tabsSec{display:none}
@@ -649,6 +664,14 @@ html{
 .eng-item:last-child{border-bottom:none}
 .eng-k{color:var(--g5)}
 .eng-v{font-weight:700}
+/* 눈여겨볼 지표: 타임라인 인기 시점 막대와 같은 주기(약 2.4초)로 깜빡임 */
+.eng-item.eng-hot{position:relative;border-bottom-color:transparent}
+.eng-item.eng-hot::before{content:"";position:absolute;inset:2px -10px;border:1.5px solid rgba(255,255,255,.8);border-radius:8px;background:rgba(255,255,255,.06);box-shadow:0 0 8px rgba(255,255,255,.35);pointer-events:none;animation:engHot 2.4s ease-in-out infinite}
+.eng-hot .eng-k,.eng-hot .eng-v{color:var(--white)}
+.eng-why{font-size:11px;color:var(--g6);margin-top:3px;line-height:1.4}
+@keyframes engHot{0%,100%{opacity:.25}50%{opacity:1}}
+@media(max-width:768px){.eng-item.eng-hot::before{inset:2px}}
+@media(prefers-reduced-motion:reduce){.eng-item.eng-hot::before{animation:none;opacity:.8}}
 
 .len-bars{display:flex;gap:8px;align-items:flex-end;height:70px}
 .len-col{display:flex;flex-direction:column;align-items:center;flex:1;gap:4px}
@@ -1336,7 +1359,7 @@ html{
   #urlInp{height:50px !important;font-size:15px;padding:0 8px 0 0 !important}
   .cnt-btn{font-size:11px;padding:4px 9px}
   /* ── 영상 정보: 가로 배치 유지 ── */
-  #videoInfoSec > div{flex-direction:row !important;gap:12px !important;align-items:center !important;padding:12px 14px !important;}
+  #videoInfoSec > .vinfo-card{flex-direction:row !important;gap:12px !important;align-items:center !important;padding:12px 14px !important;}
   #videoThumb{width:80px !important;height:45px !important;flex-shrink:0 !important;}
   #videoInfoSec #videoTitle{font-size:13px !important;-webkit-line-clamp:2 !important;}
   #videoInfoSec #videoChannel{font-size:11px !important;margin-top:3px !important;}
@@ -1375,7 +1398,7 @@ html{
   .bubble-overlap-card{padding:14px}
   .overlap-bubbles{height:90px}
 
-  /* ── 감성 바 ── */
+  /* ── 감정 바 ── */
   #sbarSec{margin-bottom:20px}
   .sbar-wrap{padding:14px}
   .sbar-pcts{grid-template-columns:1fr 1fr 1fr;gap:6px}
@@ -1396,7 +1419,7 @@ html{
   .eng-k{font-size:10px;color:var(--g5)}
   .eng-v{font-size:13px;font-weight:700}
 
-  /* ── 감성 키워드 ── */
+  /* ── 감정 키워드 ── */
   .emo-item{padding:8px 0;gap:8px;font-size:12px}
   .emo-w{width:76px;font-size:11px}
   .emo-n{font-size:10px}
@@ -1481,7 +1504,7 @@ html{
   .ip-url-row{width:100%;}
   .ip-brand{letter-spacing:2px;}
 
-  /* 감성 버블 4열 → 2×2 */
+  /* 감정 버블 4열 → 2×2 */
   div[style*="grid-template-columns:repeat(4,1fr)"]{
     display:grid !important;
     grid-template-columns:1fr 1fr !important;
@@ -2111,7 +2134,7 @@ canvas{display:block}
 /* 테두리 블럭은 상단 '분석 중인 영상' 카드에만 */
 .vinfo-card{background:var(--black) !important;border:1px solid var(--line2) !important}
 /* 회색 카드 안의 채움 요소는 한 단계 더 밝게 */
-.card .stream-ctrl-btn,.sum-main .kchip,.ts-section .ts-fb,.wc-wrap .wc-fb,#blockSec .block-inp{background:rgba(255,255,255,.08) !important}
+.card .stream-ctrl-btn:not(.active),.sum-main .kchip,.ts-section .ts-fb:not(.active),.wc-wrap .wc-fb:not(.active),#blockSec .block-inp{background:rgba(255,255,255,.08) !important}
 .page-nav-card:hover,.exp-card:hover{background:#202124 !important;border:none !important}
 #tsBucketPanel,#tsKwPanel.on{border:none !important;background:rgba(255,255,255,.04) !important}
 .app-sidebar,#appSidebar{border-right:1px solid var(--line) !important}
@@ -2125,7 +2148,12 @@ button:active:not(:disabled),.sidebar-item:active{transform:scale(.97)}
 .sec-zone-header{display:flex;flex-wrap:wrap;gap:10px 12px;align-items:center;justify-content:space-between}
 .sec-zone-title{white-space:nowrap}
 .stream-controls{display:flex;flex-wrap:wrap;gap:6px}
-.vinfo-card{min-width:0}
+.vinfo-card{min-width:0;text-decoration:none;color:inherit;transition:border-color .15s,background .15s}
+.vinfo-card[href]{cursor:pointer}
+.vinfo-card[href]:hover{border-color:rgba(255,255,255,.28) !important;background:var(--g1) !important}
+.vinfo-card:focus-visible{outline:2px solid var(--white);outline-offset:2px}
+.vinfo-ext{flex-shrink:0;color:var(--g5);transition:color .15s}
+.vinfo-card[href]:hover .vinfo-ext{color:var(--white)}
 /* 패드(769~1100): 사이드바를 아이콘 레일로 접어 본문 폭 확보 */
 @media(min-width:769px) and (max-width:1100px){
   .app-sidebar,#appSidebar{width:64px !important}
@@ -2277,19 +2305,6 @@ body *{letter-spacing:-.01em !important}
 .se-tag::after{display:none}
 .se-tag{display:block}
 .sc-x{background:rgba(229,72,77,.16) !important;color:#f08a8e !important}.sol-card-x .sc-for{color:#f08a8e;background:rgba(229,72,77,.1)}
-.int-bar{display:flex;height:30px;border-radius:8px;overflow:hidden;gap:2px;margin-bottom:14px}
-.int-bar i{display:flex;align-items:center;justify-content:center;font-style:normal;min-width:0}
-.int-bar i span{font-size:11.5px;font-weight:600;color:#fff}
-.int-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
-.int-cell{background:#202124;border-radius:10px;padding:12px}
-.int-h{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--t2)}
-.int-dot{width:8px;height:8px;border-radius:2px}
-.int-v{font-size:20px;font-weight:600;color:var(--t1);margin:6px 0 4px;font-variant-numeric:tabular-nums}
-.int-v small{font-size:11.5px;font-weight:500;color:var(--t3);margin-left:3px}
-.int-m{font-size:11.5px;color:var(--t3)}
-.int-ins{display:flex;flex-direction:column;gap:6px;font-size:13.5px;line-height:1.6;color:var(--t2)}
-.int-ins b{color:var(--t1);font-weight:600}
-@media(max-width:900px){.int-grid{grid-template-columns:repeat(2,1fr)}}
 /* 감성 추이 인사이트 */
 .ts-ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-top:14px}
 .tsi{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border:none;border-radius:10px;background:#202124;color:var(--t1);text-align:left;cursor:pointer;font-family:inherit}
@@ -2305,7 +2320,6 @@ body *{letter-spacing:-.01em !important}
 /* 요약 앞 초록 태그 제거 (예전 히스토리에 저장된 것도 숨김) */
 .ai-ins-tag:not(.loading){display:none !important}
 .ai-ins-tag.loading{background:none !important;color:var(--t3) !important;padding:0 !important}
-.ts-fb.active{background:#fafafa !important;color:#121314 !important}
 /* 상황 진단: 여론 유형 / 권장 대응 톤 / 설명 */
 .sol-diag2{margin-bottom:22px;display:flex;flex-direction:column;gap:8px}
 .sd-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
@@ -2323,13 +2337,36 @@ body *{letter-spacing:-.01em !important}
 }
 /* 댓글 응답 예시: 답글 블록을 위에 나란히, 근거는 아래 같은 줄에 */
 .sol-replies{display:grid !important;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 12px !important}
-.sol-reply{display:grid;grid-row:span 3;grid-template-rows:subgrid;margin-bottom:14px}
+.sol-reply{display:grid;grid-row:span 2;grid-template-rows:subgrid;margin-bottom:14px}
 .sol-reply .sol-bubble{background:#202124;font-size:13.5px;padding:14px 16px}
 .sol-reply .sol-why{margin-top:10px;padding:0 2px;color:var(--t3)}
 @media print{
   #printReport .se-bar i,#printReport .se-dot{background:var(--c) !important}
   #printReport .se-bar i:nth-child(n+3) span{color:#fff !important}
 }
+
+/* ══ 하단 입력창: 글래스모피즘 ══
+   블러는 #searchBarWrap 한 곳에만 준다. 부모에도 backdrop-filter가 있으면 뒤 화면이 비치지 않음 */
+#floatingSearchBar{background:linear-gradient(to bottom,transparent,rgba(18,19,20,.55)) !important;backdrop-filter:none !important;-webkit-backdrop-filter:none !important;pointer-events:none}
+#floatingSearchBar::before{display:none !important}
+#floatingSearchBar>*{pointer-events:auto}
+#floatingSearchBar #searchBarWrap{
+  position:relative;border-radius:20px !important;overflow:hidden;
+  background:linear-gradient(135deg,rgba(255,255,255,.13),rgba(255,255,255,.04) 45%,rgba(255,255,255,.08)),rgba(24,25,28,.5) !important;
+  backdrop-filter:blur(22px) saturate(180%) !important;-webkit-backdrop-filter:blur(22px) saturate(180%) !important;
+  border:1px solid rgba(255,255,255,.18) !important;
+  box-shadow:0 16px 48px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.04) !important;
+  transition:border-color .2s,box-shadow .2s}
+#floatingSearchBar #searchBarWrap:focus-within{border-color:rgba(255,255,255,.36) !important;box-shadow:0 16px 48px rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.28),0 0 0 3px rgba(255,255,255,.08) !important}
+#floatingSearchBar #sbUrlRow,#floatingSearchBar #sbOptRow{background:transparent !important}
+#floatingSearchBar #sbOptRow{border-top:1px solid rgba(255,255,255,.1) !important}
+#floatingSearchBar #urlInp::placeholder{color:rgba(255,255,255,.6)}
+#floatingSearchBar #sbRunBtn{border-radius:12px !important}
+#floatingSearchBar #barErr:empty{display:none}
+#floatingSearchBar #barErr:not(:empty){margin:-14px 0 14px !important;padding:8px 14px;border-radius:12px;background:rgba(24,25,28,.92);color:#ff8a8e !important}
+@media(max-width:640px){#floatingSearchBar #searchBarWrap{border-radius:20px 20px 0 0 !important;border-width:1px 0 0 !important}#floatingSearchBar #barErr:not(:empty){margin:0 !important;border-radius:0}}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#floatingSearchBar #searchBarWrap{background:#1a1b1d !important}}
+@media(prefers-reduced-transparency:reduce){#floatingSearchBar #searchBarWrap{background:#1a1b1d !important}}
 </style>
 <script src="crowd.js?v=20261221j" defer></script>
 </head>
@@ -2857,7 +2894,7 @@ body *{letter-spacing:-.01em !important}
 
   <!-- 영상 정보 (썸네일 + 제목) -->
   <div id="videoInfoSec" style="display:none;margin-bottom:32px">
-    <div class="vinfo-card" style="display:flex;align-items:center;gap:20px;background:#18191b;border-radius:16px;padding:18px 22px">
+    <a class="vinfo-card" id="videoLink" target="_blank" rel="noopener" title="유튜브에서 영상 보기" style="display:flex;align-items:center;gap:20px;background:#18191b;border-radius:16px;padding:18px 22px">
       <div style="flex-shrink:0;border-radius:10px;overflow:hidden;width:140px;height:79px;background:var(--g2)">
         <img id="videoThumb" src="" alt="" style="width:100%;height:100%;object-fit:cover;display:block">
       </div>
@@ -2867,7 +2904,8 @@ body *{letter-spacing:-.01em !important}
         <div id="videoChannel" style="font-size:12px;color:var(--g5);margin-top:5px">—</div>
         <div id="aiBadge" class="ai-badge" style="display:none"></div>
       </div>
-    </div>
+      <svg class="vinfo-ext" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.5 2.5h4v4M13.2 2.8L7.5 8.5M11.5 9v3.5a1 1 0 0 1-1 1h-7a1 1 0 0 1-1-1v-7a1 1 0 0 1 1-1H7" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </a>
   </div>
 
   <input type="hidden" id="cntSel" value="100">
@@ -2941,20 +2979,9 @@ body *{letter-spacing:-.01em !important}
     <div style="padding:28px">
     <!-- ─── 감정 분석 서브 페이지 ─── -->
     <div id="subpage-sentiment" class="sub-page" style="display:none">
-      <div class="sum-main fu sol-wrap" id="solWrap" style="display:none;margin-bottom:24px">
-        <div class="sol-head">
-          <div class="sec-zone-title"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1.5l5.5 2v4.2c0 3.3-2.3 5.6-5.5 6.8-3.2-1.2-5.5-3.5-5.5-6.8V3.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M5.6 8.1l1.7 1.7 3.2-3.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>여론 대응 솔루션</div>
-          
-        </div>
-        <div id="solBody"></div>
-      </div>
-      <div class="sum-main fu" id="intSec" style="margin-bottom:24px;display:none">
-        <div class="sec-zone-title" style="margin-bottom:16px"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 13V9M6 13V6M10 13V3M14 13V7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>감정 강도</div>
-        <div id="intBody"></div>
-      </div>
-      <!-- 전체 감성 분포 바 -->
+      <!-- 전체 감정 분포 바 -->
       <div class="sbar-wrap fu" style="margin-bottom:24px">
-        <div class="sbar-header"><div class="sec-zone-title" style="font-size:15px;font-weight:800;letter-spacing:1.5px;color:var(--white)">긍/부정 감성 분포</div></div>
+        <div class="sbar-header"><div class="sec-zone-title" style="font-size:15px;font-weight:800;letter-spacing:1.5px;color:var(--white)">긍/부정 감정 분포</div></div>
         <div class="sbar-track" id="sbarTrack">
           <div class="sbar-seg" id="bP" style="background:var(--green);opacity:.8;width:0%"></div>
           <div class="sbar-seg" id="bG" style="background:var(--red);opacity:.8;width:0%"></div>
@@ -2966,7 +2993,13 @@ body *{letter-spacing:-.01em !important}
           <div class="sbar-pct-item"><div class="sbar-pct-num" id="lU" style="color:var(--g5)">0%</div><div class="sbar-pct-lbl">중립</div></div>
         </div>
       </div>
-      <!-- 수집 통계 버블 (숨김: 감성 분포 막대 호버로 대체, JS 호환 위해 요소는 유지) -->
+      <div class="sum-main fu sol-wrap" id="solWrap" style="display:none;margin-bottom:24px">
+        <div class="sol-head">
+          <div class="sec-zone-title"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M8 1.5l5.5 2v4.2c0 3.3-2.3 5.6-5.5 6.8-3.2-1.2-5.5-3.5-5.5-6.8V3.5z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M5.6 8.1l1.7 1.7 3.2-3.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>여론 대응 솔루션</div>
+        </div>
+        <div id="solBody"></div>
+      </div>
+      <!-- 수집 통계 버블 (숨김: 감정 분포 막대 호버로 대체, JS 호환 위해 요소는 유지) -->
       <div id="statBubbles" style="display:none">
         <div class="bubble-card fu" style="animation-delay:.04s">
           <div class="stat-lbl">수집 댓글</div>
@@ -2989,11 +3022,19 @@ body *{letter-spacing:-.01em !important}
           <div class="stat-desc" id="sUpct">—</div>
         </div>
       </div>
+      <!-- 감정 강도 -->
+      <div style="margin-bottom:24px">
+        <div class="card fu" style="animation-delay:.05s"><div class="sec-zone-title" style="margin-bottom:14px"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M3 13v-3M6.4 13V8M9.8 13V5.5M13.2 13V3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>감정 강도</div><div id="strengthChart"></div></div>
+      </div>
+      <!-- 감정 키워드 (전체 너비) -->
+      <div style="margin-bottom:24px">
+        <div class="card fu" style="animation-delay:.07s"><div class="sec-zone-title" style="margin-bottom:14px"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 5h12M2 8h8M2 11h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>감정 키워드</div><div id="emoBreakdown"></div></div>
+      </div>
       <!-- 도트 그리드 -->
       <div style="margin-bottom:24px">
         <div class="dot-grid-card fu" style="width:100%">
           <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px">
-            <div class="stat-lbl" style="margin-bottom:0;font-size:15px;font-weight:800;letter-spacing:1.5px;color:var(--white)">감성분포도</div>
+            <div class="stat-lbl" style="margin-bottom:0;font-size:15px;font-weight:800;letter-spacing:1.5px;color:var(--white)">감정분포도</div>
             <div style="display:flex;align-items:center;gap:14px">
               <span style="font-size:10px;color:var(--g4)">동그라미를 클릭해보세요!</span>
               <div class="dot-legend" style="margin:0">
@@ -3006,10 +3047,6 @@ body *{letter-spacing:-.01em !important}
           <div class="dot-grid-title" style="display:none">총 <strong id="dotTotal">0</strong>개 댓글</div>
           <div class="dot-grid" id="dotGrid" style="gap:3px;margin-bottom:6px"></div><div class="dot-axis"><span>← 첫 댓글</span><span>최근 댓글 →</span></div>
         </div>
-      </div>
-      <!-- 감성 키워드 (전체 너비) -->
-      <div style="margin-bottom:24px">
-        <div class="card fu" style="animation-delay:.07s"><div class="sec-zone-title" style="margin-bottom:14px"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 5h12M2 8h8M2 11h10" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>감성 키워드</div><div id="emoBreakdown"></div></div>
       </div>
     </div>
 
@@ -3072,8 +3109,8 @@ body *{letter-spacing:-.01em !important}
     <div id="subpage-timeseries" class="sub-page" style="display:none">
       <div class="ts-section fu" style="animation-delay:.08s">
         <div class="sec-zone-title" style="margin-bottom:8px">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M1 12L5 7l3 3 3-4 4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          감성 추이
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M1.5 11.5l4.2-4.2 2.8 2.8 5.8-5.8M10.3 4.3h4v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          시간별 감정 흐름
         </div>
         <div class="ts-sent-filters" style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
           <button class="ts-fb active" onclick="tsSentFilter('all',this)">전체 비율</button>
@@ -3088,7 +3125,7 @@ body *{letter-spacing:-.01em !important}
       </div>
       <div class="ts-section fu" style="margin-top:24px">
         <div class="sec-zone-title" style="margin-bottom:18px">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><rect x="1" y="8" width="3" height="7" rx="1" stroke="currentColor" stroke-width="1.4"/><rect x="6" y="5" width="3" height="10" rx="1" stroke="currentColor" stroke-width="1.4"/><rect x="11" y="2" width="3" height="13" rx="1" stroke="currentColor" stroke-width="1.4"/></svg>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.3" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.4V8l2.4 1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
           타임라인
         </div>
         <div id="tsInfo" style="font-size:13px;font-weight:700;color:var(--white);background:rgba(255,255,255,.04);border-radius:10px;padding:12px 18px;margin-bottom:18px;letter-spacing:.1px;line-height:1.6"></div>
@@ -3124,7 +3161,7 @@ body *{letter-spacing:-.01em !important}
         <button class="cfb" onclick="filterCmt('Neutral',this)">중립</button>
       </div>
       <div class="cmt-outer">
-        <div class="cmt-hd"><span>댓글</span><span>좋아요</span><span>감성</span></div>
+        <div class="cmt-hd"><span>댓글</span><span>좋아요</span><span>감정</span></div>
         <div class="cmt-body" id="cList"></div>
         <button class="show-more" id="showMoreBtn" onclick="showMore()" style="display:none">더 보기</button>
       </div>
@@ -3595,7 +3632,7 @@ function doUnlock(){
 }
 
 /* ═══════════════════════════════════════════
-   SENTIMENT — v3  정밀 감성 분석 엔진
+   SENTIMENT — v3  정밀 감정 분석 엔진
    ① 어절 단위 슬라이딩 윈도우 + 부정 접두어
    ② 문장 분리 → 문장별 점수 합산 (혼합 감정 대응)
    ③ 가중 어휘 사전 (강도 3단계)
@@ -3700,7 +3737,7 @@ const SD={
     'ㅠㅠ','ㅜㅜ','ㅠ','ㅜ','ㅡㅡ','😢','😭','😠','😡','👎','💔','🤢','🤮',
   ]),
 
-  /* 부정 접두어 (바로 뒤 어절의 감성을 반전) */
+  /* 부정 접두어 (바로 뒤 어절의 감정을 반전) */
   neg_pfx:new Set([
     '안','못','않','절대','전혀','결코','별로','그다지','절대로','전혀안','절대안','하나도',
     '아무리','아무도','아무것도','어디서도','그렇지않','그렇지못',
@@ -3851,7 +3888,7 @@ function scoreSentence(sent){
   return computeScore(sent);
 }
 
-/* ─── 메인 감성 분류기 ─── */
+/* ─── 메인 감정 분류기 ─── */
 function getSentiment(text){
   if(!text || !text.trim()) return 'Neutral';
 
@@ -3905,7 +3942,7 @@ function getSentiment(text){
   if(finalScore >= threshold)  return 'Positive';
   if(finalScore <= -threshold) return 'Negative';
 
-  /* 8. 애매한 구간 추가 판별 — 임계값의 70% 이상이면서 감성어 있으면 분류 */
+  /* 8. 애매한 구간 추가 판별 — 임계값의 70% 이상이면서 감정어 있으면 분류 */
   const softThreshold = threshold * 0.7;
   if(finalScore >= softThreshold && posScore > 0)  return 'Positive';
   if(finalScore <= -softThreshold && negScore > 0) return 'Negative';
@@ -4016,6 +4053,8 @@ function extractId(r){
   for(const p of ps){const m=r.match(p);if(m)return m[1]}
   return /^[a-zA-Z0-9_-]{11}$/.test(r)?r:null;
 }
+/* '분석 중인 영상' 블록 → 유튜브 영상 (새 탭) */
+function setVideoLink(vid){const a=document.getElementById('videoLink');if(!a)return;if(vid)a.href='https://www.youtube.com/watch?v='+encodeURIComponent(vid);else a.removeAttribute('href');}
 function pct(n,t){return t?((n/t)*100).toFixed(1):'0.0'}
 function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
 function animNum(el,target,dur=700){
@@ -4558,6 +4597,28 @@ function renderSummary(data,pos,neg,neu,n){
   if(sumChipsEl) sumChipsEl.innerHTML=tw.map(w=>`<span class="kchip">${esc(w)}</span>`).join('');
 }
 
+/* 감정 강도: AI가 매긴 강도(1=약함, 2=강함)를 5단계로 집계. AI가 판정하지 못한 댓글(strengthAI=false)은 제외 */
+function renderStrength(data){
+  const el=document.getElementById('strengthChart');if(!el)return;
+  const rated=data.filter(d=>d.strengthAI);
+  if(!rated.length){el.innerHTML='<div style="font-size:13px;color:var(--g4);padding:12px 0">AI 강도 데이터가 없어요. 영상을 다시 분석하면 표시됩니다.</div>';return;}
+  const cnt=(s,strong)=>rated.filter(d=>d.sentiment===s&&(d.strength>=2)===strong).length;
+  const nS=cnt('Negative',true),nW=cnt('Negative',false),pW=cnt('Positive',false),pS=cnt('Positive',true);
+  const n=rated.length,neu=n-nS-nW-pW-pS;
+  const rows=[['강한 부정',nS,'var(--red)',1],['약한 부정',nW,'var(--red)',.5],['중립',neu,'var(--g4)',1],['약한 긍정',pW,'var(--green)',.5],['강한 긍정',pS,'var(--green)',1]];
+  const mx=Math.max(...rows.map(r=>r[1]));
+  const part=(k,strong,all)=>all?`${k} 댓글의 <strong>${Math.round(strong/all*100)}%</strong>가 강한 ${k}`:`${k} 댓글 없음`;
+  el.innerHTML=`<div class="str-sum">${part('긍정',pS,pS+pW)} · ${part('부정',nS,nS+nW)}</div>
+    <div class="str-row">${rows.map(([,c])=>`<div><div class="str-val">${pct(c,n)}%</div><div class="str-cnt">${c.toLocaleString()}개</div></div>`).join('')}</div>
+    <div class="str-row str-plot">${rows.map(([,c,col,op])=>`<div class="str-bar" data-h="${(c/mx*100).toFixed(1)}" style="background:${col};opacity:${op}"></div>`).join('')}
+      <svg class="str-line" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><polyline points="${rows.map(([,c],i)=>`${10+i*20},${(100-c/mx*100).toFixed(1)}`).join(' ')}"/></svg>
+      ${rows.map(([,c],i)=>`<i class="str-dot" style="left:${10+i*20}%;bottom:${(c/mx*100).toFixed(1)}%"></i>`).join('')}</div>
+    <div class="str-row">${rows.map(([l])=>`<div class="str-lbl">${l}</div>`).join('')}</div>
+    <div class="str-note">AI가 강도를 판정한 댓글 ${n.toLocaleString()}개 기준${n<data.length?` (전체 ${data.length.toLocaleString()}개 중)`:''}</div>`;
+  setTimeout(()=>el.querySelectorAll('.str-bar').forEach(b=>b.style.height=b.dataset.h+'%'),200);
+  setTimeout(()=>el.querySelector('.str-plot')?.classList.add('str-on'),200);
+}
+
 function renderEmo(data){
   const pw={},nw={};
   data.forEach(({text,sentiment:s})=>{
@@ -4572,7 +4633,7 @@ function renderEmo(data){
   if(emoBreakdownEl) emoBreakdownEl.innerHTML=[
     ...tp.map(([w,c])=>`<div class="emo-item"><div class="emo-w">${esc(w)}</div><div class="emo-bg"><div class="emo-fill" data-w="${(c/mx*100).toFixed(1)}" style="width:0%;background:var(--green);opacity:.7"></div></div><div class="emo-n">${c}</div></div>`),
     ...tn.map(([w,c])=>`<div class="emo-item"><div class="emo-w">${esc(w)}</div><div class="emo-bg"><div class="emo-fill" data-w="${(c/mx*100).toFixed(1)}" style="width:0%;background:var(--red);opacity:.7"></div></div><div class="emo-n">${c}</div></div>`)
-  ].join('')||'<div style="font-size:13px;color:var(--g4);padding:12px 0">감성 키워드 없음</div>';
+  ].join('')||'<div style="font-size:13px;color:var(--g4);padding:12px 0">감정 키워드 없음</div>';
   setTimeout(()=>document.querySelectorAll('.emo-fill').forEach(el=>el.style.width=el.dataset.w+'%'),200);
 }
 
@@ -4605,7 +4666,7 @@ function renderEngage(data){
 
   // 시간대 분석 (publishedAt 있을 때)
   const withTime=data.filter(d=>d.publishedAt);
-  let peakHour='—';
+  let peakHour='—',peakShare=0;
   if(withTime.length>0){
     const hourCount={};
     withTime.forEach(d=>{
@@ -4613,7 +4674,7 @@ function renderEngage(data){
       hourCount[h]=(hourCount[h]||0)+1;
     });
     const ph=Object.entries(hourCount).sort((a,b)=>b[1]-a[1])[0];
-    if(ph) peakHour=ph[0]+'시';
+    if(ph){peakHour=ph[0]+'시';peakShare=ph[1]/withTime.length;}
   }
 
   // 긍정 댓글 좋아요 비율
@@ -4622,6 +4683,7 @@ function renderEngage(data){
   // 시간 기반 지표 계산
   const timed=data.filter(d=>d.publishedAt).sort((a,b)=>new Date(a.publishedAt)-new Date(b.publishedAt));
   let spanLabel='—', cmtPerHour='—', hotLabel='—', firstCmtLabel='—', firstHourPct='—';
+  let spanHours=0,firstShare=0,hotShare=0,hotIdx=0;
   if(timed.length>=2){
     const tStart=new Date(timed[0].publishedAt).getTime();
     const tEnd=new Date(timed[timed.length-1].publishedAt).getTime();
@@ -4640,12 +4702,14 @@ function renderEngage(data){
       if(cnt>maxB.count) maxB={count:cnt,idx:i};
     }
     const hotMs=tStart+maxB.idx*bucketMs;
+    spanHours=spanMs/3600000;hotShare=maxB.count/timed.length;hotIdx=maxB.idx;
     const hotD=new Date(hotMs);
     hotLabel=hotD.toLocaleString('ko-KR',{timeZone:'Asia/Seoul',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(/\.\s*/g,'/').replace(/\/$/,'')+' 경';
     const firstD=new Date(timed[0].publishedAt);
     firstCmtLabel=firstD.toLocaleString('ko-KR',{timeZone:'Asia/Seoul',year:'numeric',month:'2-digit',day:'2-digit'}).replace(/\.\s*/g,'.').replace(/\.$/,'');
     const firstHourCnt=timed.filter(d=>new Date(d.publishedAt).getTime()<=tStart+3600000).length;
-    firstHourPct=Math.round(firstHourCnt/timed.length*100)+'%';
+    firstShare=firstHourCnt/timed.length;
+    firstHourPct=Math.round(firstShare*100)+'%';
   }
 
   const rows=[
@@ -4661,9 +4725,22 @@ function renderEngage(data){
     ['초기 집중도(1시간)', firstHourPct],
   ];
 
+  /* 눈여겨볼 지표 하나 고르기: [지표명, 값, 기준값, 이유]. 기준을 가장 크게 넘은 것만 강조하고, 없으면 강조하지 않음 */
+  const p100=v=>Math.round(v*100);
+  const topShare=total>0?max/total:0;
+  const cands=n<30?[]:[
+    ['최다 좋아요',max>=50?topShare:0,.3,`댓글 하나가 전체 좋아요의 ${p100(topShare)}%를 받았어요`],
+    ['초기 집중도(1시간)',spanHours>=6?firstShare:0,.3,`첫 1시간에 댓글의 ${p100(firstShare)}%가 몰렸어요`],
+    ['가장 활발한 시점',hotIdx>0?hotShare:0,.25,`초반이 아닌 이 무렵에 댓글의 ${p100(hotShare)}%가 몰렸어요`],
+    ['가장 활발한 시간대',spanHours>=72?peakShare:0,.2,`하루 중 이 시간대에 댓글의 ${p100(peakShare)}%가 달렸어요`],
+  ];
+  /* 한 번에 몰린 댓글은 시간대 비율도 함께 높이므로, 시간대는 다른 후보가 없을 때만 쓴다 */
+  const pass=cands.filter(c=>c[1]>=c[2]),strong=pass.filter(c=>c[0]!=='가장 활발한 시간대');
+  const hot=(strong.length?strong:pass).sort((a,b)=>b[1]/b[2]-a[1]/a[2])[0];
+
   const engageEl=document.getElementById('engageStats');
   if(engageEl) engageEl.innerHTML=rows
-    .map(([k,v])=>`<div class="eng-item"><div class="eng-k">${k}</div><div class="eng-v">${v}</div></div>`)
+    .map(([k,v])=>{const h=hot&&hot[0]===k;return `<div class="eng-item${h?' eng-hot':''}"><div><div class="eng-k">${k}</div>${h?`<div class="eng-why">${hot[3]}</div>`:''}</div><div class="eng-v">${v}</div></div>`;})
     .join('');
 }
 
@@ -4699,7 +4776,6 @@ function filterCmt(type,btn){
 function showMore(){dispCount+=50;renderCmts()}
 
 function renderAll(data){
-  try{renderIntensity(data);}catch(e){}
   // 사이드바 아이템 locked 해제 (데이터 로드 완료)
   document.querySelectorAll('.sidebar-item.locked').forEach(b=>b.classList.remove('locked'));
   const n=data.length;
@@ -4728,7 +4804,7 @@ function renderAll(data){
   },300);
 
   renderSummary(data,pos,neg,neu,n);
-  renderEmo(data);renderEngage(data);renderTopLiked(data);
+  renderStrength(data);renderEmo(data);renderEngage(data);renderTopLiked(data);
   document.getElementById('csvMeta').textContent=`${n.toLocaleString()}행 · UTF-8 CSV`;
   document.getElementById('jsonMeta').textContent=`${n.toLocaleString()}개 객체 · JSON`;
   dispCount=50;curFilter='all';
@@ -4748,50 +4824,80 @@ function renderAll(data){
 ═══════════════════════════════════════════ */
 let _SESSION_TOKEN=''; // YouTube API 키 대신 서버 세션 토큰만 보관
 
-/* 서버 프록시 호출 헬퍼 — URL에 키가 절대 노출되지 않음 */
-async function _proxyFetch(action, params={}){
-  const res=await fetch('/api/yt',{
-    method:'POST',
-    headers:{'Content-Type':'application/json'},
-    body:JSON.stringify({session:_SESSION_TOKEN, action, ...params})
-  });
-  return res.json();
+/* 일시적 오류(네트워크 끊김, 시간 초과, 5xx, 요청 과다, 유튜브 처리 실패)는 간격을 늘려 가며 다시 시도.
+   끝내 실패하면 {error} 형태로 돌려준다 (throw 하지 않음) */
+const _YT_WAIT=[800,2000,4000];
+async function _ytFetch(action,params,onRetry){
+  for(let i=0;;i++){
+    let d;
+    const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),15000);
+    try{
+      const res=await fetch('/api/yt',{method:'POST',headers:{'Content-Type':'application/json'},signal:ac.signal,
+        body:JSON.stringify({session:_SESSION_TOKEN,action,...params})});
+      d=await res.json();
+      if(!res.ok&&!d.error)d={error:{code:res.status}};
+    }catch(e){d={error:{code:0}};}
+    finally{clearTimeout(tm);}
+    if(!d.error)return d;
+    const code=d.error.code||0,reason=d.error.errors?.[0]?.reason||'';
+    const temp=code===0||code>=500||code===429||/^(rateLimitExceeded|userRateLimitExceeded|processingFailure|backendError)$/.test(reason);
+    if(!temp||i>=_YT_WAIT.length)return d;
+    onRetry&&onRetry(i+1);
+    await new Promise(r=>setTimeout(r,_YT_WAIT[i]));
+  }
+}
+function ytErrMsg(err){
+  const code=err.code||0,reason=err.errors?.[0]?.reason||'';
+  if(code===401)return '세션이 만료되었습니다. 다시 로그인해주세요.';
+  if(reason==='commentsDisabled')return '댓글이 비활성화된 영상입니다.';
+  if(reason==='videoNotFound')return '영상을 찾을 수 없습니다. 주소를 확인해주세요.';
+  if(/quotaExceeded|dailyLimitExceeded/.test(reason))return '오늘 사용할 수 있는 YouTube API 할당량을 모두 썼습니다. 한국 시간 오후 4~5시쯤 초기화됩니다.';
+  if(code===403)return 'YouTube API 권한 오류입니다: '+(err.message||reason);
+  if(code===400)return '유튜브가 요청을 처리하지 못했습니다: '+(err.message||reason);
+  return '유튜브 연결이 불안정합니다. 잠시 후 다시 시도해주세요.';
 }
 
 async function fetchVideoInfo(vid){
   try{
-    const d=await _proxyFetch('videoInfo',{vid});
+    const d=await _ytFetch('videoInfo',{vid});
     if(d.error) return{title:'—',channel:'—'};
     return d;
   }catch(_){return{title:'—',channel:'—'};}
 }
 
 async function fetchComments(vid,max){
-  const list=[];let token='';
+  const list=[];let token='',empty=0;
+  window._fetchNote='';
   while(list.length<max){
     const left=max-list.length;
     setProg(Math.round(12+(list.length/max)*58),`댓글 수집 중... ${list.length}/${max}개`);
-    const d=await _proxyFetch('comments',{
+    const d=await _ytFetch('comments',{
       vid, maxResults:Math.min(100,left),
       order:_selectedOrder, pageToken:token||undefined
-    });
+    },n=>setProg(Math.round(12+(list.length/max)*58),`유튜브 응답 지연 · 다시 시도 중 (${n}/${_YT_WAIT.length}) · ${list.length}/${max}개`));
     if(d.error){
-      const msg=d.error.message||'오류';
-      if(d.error.code===403)throw new Error('API 권한 오류 또는 할당량 초과: '+msg);
-      if(d.error.code===400)throw new Error('잘못된 요청: '+msg);
-      throw new Error(msg);
+      const msg=ytErrMsg(d.error);
+      /* 이미 모은 댓글이 있으면 버리지 않고 그만큼만 분석한다. 세션 만료는 AI 분석도 안 되므로 예외 */
+      if(!list.length||d.error.code===401)throw new Error(msg);
+      window._fetchNote=`댓글 ${max.toLocaleString()}개 중 ${list.length.toLocaleString()}개까지만 수집해 분석했습니다. ${msg}`;
+      break;
     }
-    if(!d.items?.length)break;
+    /* 유튜브가 빈 페이지와 다음 페이지 토큰을 함께 주는 경우가 있어, 연속 3번까지는 넘어간다 */
+    if(!d.items?.length){
+      if(!d.nextPageToken||++empty>=3)break;
+      token=d.nextPageToken;continue;
+    }
+    empty=0;
     const _before=list.length;
     for(const item of d.items){
-      const sn=item.snippet.topLevelComment.snippet;
+      const sn=item.snippet?.topLevelComment?.snippet;if(!sn)continue;
       const replies=(item.replies?.comments||[]).map(rc=>({
-        text:rc.snippet.textDisplay,
+        text:rc.snippet.textDisplay||'',
         likes:rc.snippet.likeCount||0,
         publishedAt:rc.snippet.publishedAt||'',
       }));
       list.push({
-        text:sn.textDisplay,
+        text:sn.textDisplay||'',
         likes:sn.likeCount||0,
         publishedAt:sn.publishedAt||'',
         replyCount:item.snippet.totalReplyCount||0,
@@ -4799,20 +4905,20 @@ async function fetchComments(vid,max){
       });
       if(list.length>=max)break;
     }
-    window.Crowd&&Crowd.feed(list.length,max,list.slice(_before));
+    try{window.Crowd&&Crowd.feed(list.length,max,list.slice(_before));}catch(e){console.warn('crowd feed',e);} // 연출 오류로 수집이 멈추지 않게
     token=d.nextPageToken||'';if(!token)break;
   }
   if(!list.length)throw new Error('댓글을 찾을 수 없습니다. 댓글이 비활성화된 영상일 수 있습니다.');
   return list;
 }
 
-/* ─── AI 배치 감성 분석 (OpenRouter, /api/sentiment) ───
+/* ─── AI 배치 감정 분석 (OpenRouter, /api/sentiment) ───
    가성비 전략:
    1) 중복 댓글 제거 (같은 문장은 1번만 판정)
    2) 의미 없는 초단문(이모지/ㅋㅋ 1~2자)은 AI에 안 보내고 로컬 분석
    3) 200개씩 묶어 한 요청으로 → 모델은 "1P 2N" 형식으로만 답해 출력 토큰 최소화
    4) 3개 요청 병렬, 실패한 묶음/누락 항목은 기존 로컬 분석으로 자동 대체 */
-/* 감성 분포 막대 호버 → 개수 툴팁 */
+/* 감정 분포 막대 호버 → 개수 툴팁 */
 document.addEventListener('mousemove',e=>{
   const seg=e.target.closest&&e.target.closest('#sbarTrack .sbar-seg');
   const track=document.getElementById('sbarTrack');
@@ -4858,7 +4964,7 @@ async function aiSentimentBatch(texts){
         if(r.ok){const d=await r.json();(d.labels||[]).forEach((l,i)=>{if(L[l]){map.set(chunk[i],L[l]);if(d.strength)_aiStrength.set(chunk[i],d.strength[i]||0);}});}
       }catch(e){/* 로컬 분석으로 대체 */}
       done++;
-      setProg(74+Math.round(done/chunks.length*14),`AI 감성 분석 중... (${done}/${chunks.length})`);
+      setProg(74+Math.round(done/chunks.length*14),`AI 감정 분석 중... (${done}/${chunks.length})`);
     }
   }
   await Promise.all(Array.from({length:Math.min(PAR,chunks.length)},worker));
@@ -4893,7 +4999,7 @@ async function aiSolution(vInfo,data){
   const code={Positive:'P',Negative:'N',Neutral:'U'};
   const byLike=[...data].sort((a,b)=>(b.likes||0)-(a.likes||0));
   /* 표본 설계: 모집단 N에서 Cochran 공식+유한모집단 보정(신뢰수준 95%, 허용오차 ±3%, p=.5), 최대 1000개.
-     감성(긍/부/중) 비율대로 층화 추출하고, 각 층에서 좋아요 상위 30%는 확정 포함(여론 주도 댓글), 나머지는 무작위. */
+     감정(긍/부/중) 비율대로 층화 추출하고, 각 층에서 좋아요 상위 30%는 확정 포함(여론 주도 댓글), 나머지는 무작위. */
   const N=data.length,n0=1.96*1.96*.25/(.03*.03);
   const nT=Math.min(1000,N,Math.ceil(n0/(1+(n0-1)/N)));
   const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
@@ -4918,11 +5024,11 @@ async function aiSolution(vInfo,data){
       ${A(x.emotions).length?`<div class="sol-label">감정 진단</div><div class="sol-emos">${A(x.emotions).map(m=>{const v=Math.max(0,Math.min(100,parseInt(m.share)||0));return `<div class="sol-emo"><div class="sol-emo-top"><span class="sol-emo-n">${esc(m.name||'')}</span><span class="sol-emo-t">→ ${esc(m.target||'')}</span><span class="sol-emo-v">${v}%</span></div><div class="sol-emo-bar"><i style="width:${v}%"></i></div>${m.evidence?`<div class="sol-emo-q">“${esc(m.evidence)}”</div>`:''}</div>`}).join('')}</div>`:''}
       <div class="sol-diag"><div class="sol-pills"><span class="sol-pill">${esc(x.type||'')}</span>${x.tone?`<span class="sol-pill ghost">톤 · ${esc(x.tone)}</span>`:''}</div><p>${esc(x.situation||'')}</p></div>
       <div class="sol-label">콘텐츠 대응</div>
-      <div class="sol-grid">${A(x.actions).map((a,i)=>`<div class="sol-card"><div class="sol-n">${String(i+1).padStart(2,'0')}${a.for?` · ${esc(a.for)}`:''}</div><div class="sol-t">${esc(a.title||'')}</div><div class="sol-how">${esc(a.how||'')}</div><div class="sol-why">${esc(a.why||'')}</div>${a.ref?`<div class="sol-ref">${esc(a.ref)}</div>`:''}</div>`).join('')}</div>
+      <div class="sol-grid">${A(x.actions).map((a,i)=>`<div class="sol-card"><div class="sol-n">${String(i+1).padStart(2,'0')}${a.for?` · ${esc(a.for)}`:''}</div><div class="sol-t">${esc(a.title||'')}</div><div class="sol-how">${esc(a.how||'')}</div>${a.ref?`<div class="sol-ref">${esc(a.ref)}</div>`:''}</div>`).join('')}</div>
       <div class="sol-label">댓글 응답 예시</div>
-      <div class="sol-replies">${A(x.replies).map(r=>`<div class="sol-reply"><div class="sol-target">${esc(r.target||'')}</div><div class="sol-bubble"><span>${esc(r.text||'')}</span><button class="sol-copy" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent);this.textContent='복사됨';setTimeout(()=>this.textContent='복사',1200)">복사</button></div><div class="sol-why">${esc(r.why||'')}${r.ref?` · <span class="sol-ref-in">${esc(r.ref)}</span>`:''}</div></div>`).join('')}</div>
+      <div class="sol-replies">${A(x.replies).slice(0,2).map(r=>`<div class="sol-reply"><div class="sol-bubble"><span>${esc(r.text||'')}</span><button class="sol-copy" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent);this.textContent='복사됨';setTimeout(()=>this.textContent='복사',1200)">복사</button></div>${r.ref||r.why?`<div class="sol-why">근거 · ${esc(r.ref||r.why)}</div>`:''}</div>`).join('')}</div>
       ${A(x.avoid).length?`<div class="sol-label">피해야 할 대응</div><div class="sol-avoid">${A(x.avoid).map(v=>`<div class="sol-av"><span class="sol-x">✕</span><div><b>${esc(v.what||'')}</b><span>${esc(v.why||'')}</span></div></div>`).join('')}</div>`:''}
-      <div class="sol-foot">표본 ${(window._solSampleInfo?.n||0).toLocaleString()}개 / 전체 ${(window._solSampleInfo?.N||0).toLocaleString()}개 댓글 (신뢰수준 95%, 허용오차 ±3%, 감성 비율 층화 추출) · AI가 연구 원칙을 이번 댓글에 적용한 제안입니다. 실제 대응 전 사실관계를 꼭 확인하세요.</div>`;
+      <div class="sol-foot">표본 ${(window._solSampleInfo?.n||0).toLocaleString()}개 / 전체 ${(window._solSampleInfo?.N||0).toLocaleString()}개 댓글 (신뢰수준 95%, 허용오차 ±3%, 감정 비율 층화 추출) · AI가 연구 원칙을 이번 댓글에 적용한 제안입니다. 실제 대응 전 사실관계를 꼭 확인하세요.</div>`;
     patchHistory(window._curVid,{solHTML:b.innerHTML});enhanceSol(b);
   }catch(e){b.innerHTML='<div class="sol-foot">솔루션을 불러오지 못했어요. 잠시 후 다시 분석해 주세요.</div>';}
 }
@@ -4966,7 +5072,7 @@ async function run(){
     if(titleEl)titleEl.textContent=vInfo.title||'—';
     window._curUploadedAt=vInfo.publishedAt||'';
     if(channelEl)channelEl.textContent=vInfo.channel||'—';
-    document.getElementById('videoInfoSec').style.display='block';
+    setVideoLink(vid);document.getElementById('videoInfoSec').style.display='block';
     const aiPingP=aiPing();
     const raw=await fetchComments(vid,max);
     await aiPingP;
@@ -4983,6 +5089,7 @@ async function run(){
       ...c,
       sentiment:sentOf(c.text),
       strength:_aiStrength.get(normCmt(c.text))??(sentOf(c.text)==='Neutral'?0:1),
+      strengthAI:aiMap.has(normCmt(c.text)),
       replies:(c.replies||[]).map(r=>({...r,sentiment:sentOf(r.text)})),
     }));
     filtered=allData;
@@ -4991,6 +5098,7 @@ async function run(){
     renderAll(allData);
     window._curVid=vid;aiInsight(vInfo,allData);aiSolution(vInfo,allData);
     setProg(100,'완료');
+    if(window._fetchNote)document.getElementById('barErr').textContent=window._fetchNote;
     await new Promise(r=>setTimeout(r,350));
     document.getElementById('progSec').style.display='none';
     window.Crowd&&Crowd.timeline(allData,{uploadedAt:vInfo.publishedAt});
@@ -5275,7 +5383,7 @@ function buildTimeSeries(data){
   _tsBucketSlices=bucketSlices;
 
   drawHourChart(bucketLabels,bucketCounts,bucketSent);
-  drawSentChart(bucketLabels,bucketSent,'all');
+  drawSentChart(bucketLabels,bucketSent,'all'); document.querySelectorAll('.ts-fb').forEach((b,i)=>b.classList.toggle('active',i===0)); // 그래프가 전체로 돌아가면 버튼도 함께
   tsCurSentFilter='all';
   renderHotBuckets(bucketCounts,bucketLabels,bucketSlices);
 
@@ -5756,7 +5864,7 @@ function printReport(){
   <section><h2>4. 주요 키워드</h2><table class="rp-kw">${fqs.map(([w,c],i)=>`<tr><td>${i+1}</td><th>${E(w)}</th><td><div class="rp-kb"><i style="width:${c/fmax*100}%"></i></div></td><td>${c}</td></tr>`).join('')}</table></section>
   <section><h2>5. 좋아요 상위 댓글</h2><table class="rp-top">${top.map((d,i)=>`<tr><td>${i+1}</td><td>${E(d.text)}</td><td>${(d.likes||0).toLocaleString()}</td><td><span class="rp-s ${d.sentiment}">${SL[d.sentiment]||''}</span></td></tr>`).join('')}</table></section>
   ${sol?`<section class="rp-solsec"><h2>6. AI 여론 대응 솔루션</h2><div class="rp-sol">${sol}</div></section>`:''}
-  <section class="rp-method"><h2>분석 방법</h2><p>댓글은 YouTube Data API로 수집했고, 감성(긍정·부정·중립)과 강도는 AI 분류 결과입니다. 키워드는 조사·어미를 제거한 빈도 기준입니다.${si?` AI 솔루션은 전체 ${si.N.toLocaleString()}개 댓글 중 ${si.n.toLocaleString()}개 표본(신뢰수준 95%, 허용오차 ±3%, 감성 비율 층화 추출)을 근거로 생성했습니다.`:''}</p></section>`;
+  <section class="rp-method"><h2>분석 방법</h2><p>댓글은 YouTube Data API로 수집했고, 감정(긍정·부정·중립)과 강도는 AI 분류 결과입니다. 키워드는 조사·어미를 제거한 빈도 기준입니다.${si?` AI 솔루션은 전체 ${si.N.toLocaleString()}개 댓글 중 ${si.n.toLocaleString()}개 표본(신뢰수준 95%, 허용오차 ±3%, 감정 비율 층화 추출)을 근거로 생성했습니다.`:''}</p></section>`;
   let el=document.getElementById('printReport');if(!el){el=document.createElement('div');el.id='printReport';document.body.appendChild(el);}
   el.innerHTML=html;
   const old=document.title;document.title=`Opinion 보고서 - ${title}`.slice(0,90);
@@ -5777,7 +5885,6 @@ function enhanceSol(root){
     const tags=items.map((m,i)=>`<i style="flex:${m.v/sum}">${m.t?`<span class="se-tag"><b>${m.n}</b>→ ${m.t}</span>`:''}</i>`).join('');
     box.className='sol-emos2';box.innerHTML=`<div class="se-tags">${tags}</div><div class="se-bar">${seg}</div><div class="se-rows">${rows}</div>`;
   }
-  root.querySelectorAll('.sol-reply .sol-why').forEach(w=>{if(!w.dataset.k&&w.textContent.trim()){w.dataset.k=1;w.insertAdjacentHTML('afterbegin','<span class="sc-k">근거</span>');}});
   root.querySelectorAll('.sol-diag').forEach(d=>{ // 알약 두 개 → 이름표가 붙은 칸
     const pills=d.querySelector('.sol-pills');if(!pills)return;
     const type=pills.querySelector('.sol-pill:not(.ghost)')?.textContent.trim()||'',tone=(pills.querySelector('.sol-pill.ghost')?.textContent||'').replace(/^\s*톤\s*·\s*/,'').trim(),sit=d.querySelector('p')?.textContent.trim()||'';
@@ -5787,43 +5894,26 @@ function enhanceSol(root){
   { // 피해야 할 대응 → 콘텐츠 대응 카드 묶음에 합치기
     const av=root.querySelector('.sol-avoid'),grid=root.querySelector('.sol-grid');
     if(av&&grid){
-      av.querySelectorAll('.sol-av').forEach(v=>{const w=v.querySelector('b')?.textContent||'',y=v.querySelector('span:not(.sol-x)')?.textContent||'';
-        grid.insertAdjacentHTML('beforeend',`<div class="sol-card sol-card-x" data-done="1"><div class="sol-n"><span class="sc-num sc-x">✕</span><span class="sc-for">피해야 할 대응</span></div><div class="sol-t">${w}</div>${y?`<div class="sol-why"><span class="sc-k">왜</span>${y}</div>`:''}</div>`);});
+      av.querySelectorAll('.sol-av').forEach(v=>{const w=v.querySelector('b')?.textContent||'';
+        grid.insertAdjacentHTML('beforeend',`<div class="sol-card sol-card-x" data-done="1"><div class="sol-n"><span class="sc-num sc-x">✕</span><span class="sc-for">피해야 할 대응</span></div><div class="sol-t">${w}</div></div>`);});
       const lb=av.previousElementSibling;if(lb&&lb.classList.contains('sol-label'))lb.remove();av.remove();
     }
   }
+  // 예전 기록의 댓글 응답 예시도 같은 형식으로: 2개만, 감정 구분 없이, 근거 하나씩
+  root.querySelectorAll('.sol-reply').forEach((r,i)=>{
+    if(i>1){r.remove();return;}
+    r.querySelector('.sol-target')?.remove();
+    const ref=r.querySelector('.sol-ref-in');if(ref)r.querySelector('.sol-why').textContent='근거 · '+ref.textContent;
+  });
   root.querySelectorAll('.sol-card').forEach(c=>{
     if(c.dataset.done)return;c.dataset.done=1;
     const n=c.querySelector('.sol-n');if(!n)return;
     const [num,...rest]=n.textContent.split(' · ');
     n.innerHTML=`<span class="sc-num">${num}</span>${rest.length?`<span class="sc-for">${rest.join(' · ')}</span>`:''}`;
-    const why=c.querySelector('.sol-why');if(why&&why.textContent.trim())why.innerHTML=`<span class="sc-k">왜</span>${why.innerHTML}`;
+    c.querySelector('.sol-why')?.remove(); // 예전 기록에 저장된 '왜' 블록도 표시하지 않음
   });
 }
 
-/* 감정 강도: 강한/약한 긍정·부정 분포와 그룹별 반응 */
-function renderIntensity(data){
-  const sec=document.getElementById('intSec'),b=document.getElementById('intBody');if(!sec||!b)return;
-  const G=[{k:'p2',n:'강한 긍정',c:'#0f9a5c',f:d=>d.sentiment==='Positive'&&d.strength>=2},{k:'p1',n:'약한 긍정',c:'#3fb27f',f:d=>d.sentiment==='Positive'&&!(d.strength>=2)},{k:'u',n:'중립',c:'#5b5f66',f:d=>d.sentiment!=='Positive'&&d.sentiment!=='Negative'},{k:'n1',n:'약한 부정',c:'#e2666b',f:d=>d.sentiment==='Negative'&&!(d.strength>=2)},{k:'n2',n:'강한 부정',c:'#d32f36',f:d=>d.sentiment==='Negative'&&d.strength>=2}];
-  const N=data.length;if(!N){sec.style.display='none';return;}
-  const S=G.map(g=>{const a=data.filter(g.f);const likes=a.reduce((x,d)=>x+(+d.likes||0),0);const len=a.reduce((x,d)=>x+(d.text||'').length,0);return {...g,cnt:a.length,pct:a.length/N*100,avgL:a.length?likes/a.length:0,avgLen:a.length?len/a.length:0};});
-  const pos=S[0].cnt+S[1].cnt,neg=S[3].cnt+S[4].cnt,strong=S[0].cnt+S[4].cnt;
-  const hasStr=data.some(d=>d.strength>=2);
-  const fmt=v=>v>=1000?(v/1000).toFixed(1)+'k':Math.round(v).toLocaleString();
-  const bar=S.filter(g=>g.cnt).map(g=>`<i style="flex:${g.cnt};background:${g.c}" title="${g.n} ${g.cnt}개">${g.pct>=6?`<span>${Math.round(g.pct)}%</span>`:''}</i>`).join('');
-  const top=[...S].filter(g=>g.cnt>=3).sort((a,b)=>b.avgL-a.avgL)[0];
-  const pS=pos?S[0].cnt/pos*100:0,nS=neg?S[4].cnt/neg*100:0;
-  let ins=[];
-  if(hasStr){
-    ins.push(`전체 댓글의 <b>${Math.round(strong/N*100)}%</b>가 강한 감정을 드러냈어요.`);
-    if(neg&&pos)ins.push(nS>pS+10?`부정 댓글이 긍정보다 감정이 더 격해요 (강한 비율 ${Math.round(nS)}% vs ${Math.round(pS)}%).`:pS>nS+10?`긍정 댓글이 부정보다 더 열정적이에요 (강한 비율 ${Math.round(pS)}% vs ${Math.round(nS)}%).`:`긍정·부정의 감정 세기는 비슷해요.`);
-    if(top)ins.push(`좋아요를 가장 많이 받는 건 <b>${top.n}</b> 댓글이에요 (평균 ${fmt(top.avgL)}개).`);
-  }else ins.push('이 기록은 강도 정보가 없어 강·약을 나누지 못했어요. 새로 분석하면 표시됩니다.');
-  b.innerHTML=`<div class="int-bar">${bar}</div>
-  <div class="int-grid">${S.map(g=>`<div class="int-cell"><div class="int-h"><span class="int-dot" style="background:${g.c}"></span>${g.n}</div><div class="int-v">${g.cnt.toLocaleString()}<small>개 · ${Math.round(g.pct)}%</small></div><div class="int-m">평균 좋아요 ${fmt(g.avgL)} · 평균 ${Math.round(g.avgLen)}자</div></div>`).join('')}</div>
-  <div class="int-ins">${ins.map(x=>`<div>${x}</div>`).join('')}</div>`;
-  sec.style.display='';
-}
 function patchHistory(vid,patch){
   if(!vid)return;const tryPatch=(n)=>{const list=loadHistoryList();const h=list.find(x=>x.vid===vid);
     if(!h){if(n>0)setTimeout(()=>tryPatch(n-1),1500);return;}
@@ -5906,7 +5996,7 @@ function loadHistory(idx){
   if(thumbEl)thumbEl.src=h.thumbUrl||'';
   if(titleEl)titleEl.textContent=h.title||'—';
   if(channelEl)channelEl.textContent=h.channel||'—';
-  document.getElementById('videoInfoSec').style.display='block';
+  setVideoLink(h.vid);document.getElementById('videoInfoSec').style.display='block';
   if(h.data&&h.data.length){
     allData=h.data;
     filtered=allData;
@@ -6626,7 +6716,7 @@ function showDashboard(){
 
         <div class="terms-h1">제1조 서비스의 한계</div>
         <ul class="terms-ul">
-          <li>감성 분석 결과는 알고리즘에 기반한 추정이며, 100% 정확도를 보장하지 않습니다.</li>
+          <li>감정 분석 결과는 알고리즘에 기반한 추정이며, 100% 정확도를 보장하지 않습니다.</li>
           <li>YouTube의 API 정책 변경·서버 장애 등 외부 요인으로 서비스가 중단될 수 있으며, 이에 대한 보상을 제공하지 않습니다.</li>
           <li>수집 가능한 댓글은 YouTube API의 기술적 한계(정렬 방식, 댓글 필터링 등)에 따라 제한될 수 있습니다.</li>
         </ul>

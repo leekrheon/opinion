@@ -635,7 +635,7 @@
       st.tmin=up&&up<=Math.min(...ts)?up:Math.min(...ts);st.tmax=Math.max(...ts);if(st.tmax<=st.tmin)st.tmax=st.tmin+60000;
       st.uploaded=!!(up&&up===st.tmin);
       /* 표본 설계(여론 대응 솔루션과 같은 방식): 모집단 N에서 Cochran 공식 + 유한모집단 보정.
-         3D 인원 한계를 고려해 신뢰수준 95%, 허용오차 ±6%(p=.5). 감성 비율대로 층화하고, 각 층 좋아요 상위 30%는 확정, 나머지는 무작위. */
+         3D 인원 한계를 고려해 신뢰수준 95%, 허용오차 ±6%(p=.5). 감정 비율대로 층화하고, 각 층 좋아요 상위 30%는 확정, 나머지는 무작위. */
       const N=data.length,z=1.96,e=.06,n0=z*z*.25/(e*e);
       const n=Math.min(N,Math.ceil(n0/(1+(n0-1)/N)));
       const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
@@ -652,7 +652,7 @@
       pool.filter(c=>c.replies&&c.replies.length).sort((a,b)=>(b.replyCount||0)-(a.replyCount||0)).forEach(c=>{
         c.replies.slice(0,MAX_REPLY).forEach(r=>{if(rc>=pool.length*.15)return;rc++;sched.push({c:r,parentC:c,t:Math.max(Date.parse(r.publishedAt)||0,Date.parse(c.publishedAt)||0),done:false});});
       });
-      const sl=st.hud.querySelector('.ch-sample');if(sl)sl.textContent=`표본 ${pool.length.toLocaleString()}명 / 전체 ${N.toLocaleString()}개 댓글 · 신뢰수준 95%, 허용오차 ±6%, 감성 층화${rc?` · 답글 ${rc}명`:''}`;
+      const sl=st.hud.querySelector('.ch-sample');if(sl)sl.textContent=`표본 ${pool.length.toLocaleString()}명 / 전체 ${N.toLocaleString()}개 댓글 · 신뢰수준 95%, 허용오차 ±6%, 감정 층화${rc?` · 답글 ${rc}명`:''}`;
       st.sched=sched.sort((a,b)=>a.t-b.t);st.sortedT=pool.map(c=>Date.parse(c.publishedAt)||st.tmin).sort((a,b)=>a-b);
       [...st.people].forEach(p=>removePerson(p));st.queue=[];
       st.mode='play';st.prog=0;st.paused=false;st.ended=false;
