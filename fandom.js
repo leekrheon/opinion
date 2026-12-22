@@ -95,10 +95,10 @@ page.innerHTML=`<div class="fd">
 
 let max=1500,busy=false,cur='',NEED='대시보드에서 영상을 먼저 분석해 주세요.'; // cur: 대시보드에서 분석한 영상
 function counts(){
-  const o=[500,1000,1500];if(_lsCurrentMode!=='guest')o.push(3500);if(_lsCurrentMode==='members')o.push(5000);if(!o.includes(max))max=1500; // 대시보드와 같은 기준
+  const o=cntOptions();if(!o.includes(max))max=1500; // 대시보드와 같은 목록
   $('.fd-cnt').innerHTML='<span>영상별 댓글 수</span>'+o.map(n=>`<button type="button" class="cnt-btn${n===max?' active':''}" data-n="${n}" aria-pressed="${n===max}">${n}</button>`).join('');
 }
-$('.fd-cnt').onclick=e=>{const b=e.target.closest('[data-n]');if(b&&!busy){max=+b.dataset.n;counts();}};
+$('.fd-cnt').onclick=e=>{const b=e.target.closest('[data-n]');if(b&&!busy){max=+b.dataset.n;counts();warnCnt(max);}};
 function prog(v,m){$('.fd-prog').hidden=v==null;if(v!=null){$('.fd-prog i').style.width=v+'%';$('.fd-prog p').textContent=m;}}
 
 /* 최신순으로 원댓글을 모은다. 도중에 실패하면 모은 만큼만 쓴다 */

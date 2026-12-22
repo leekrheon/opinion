@@ -2521,7 +2521,7 @@ button{white-space:nowrap}
 </style>
 <script src="crowd.js?v=20261222i" defer></script>
 <script defer src="login-bg.js?v=20261222b"></script>
-<script defer src="fandom.js?v=20261222f"></script>
+<script defer src="fandom.js?v=20261222g"></script>
 </head>
 <body>
 
@@ -3327,11 +3327,6 @@ button{white-space:nowrap}
       </div>
       <div id="sbOptRow">
         <div id="sbCntGroup">
-          <button class="cnt-btn active" data-val="500" onclick="setCnt(this)">500</button>
-          <button class="cnt-btn" data-val="1000" onclick="setCnt(this)">1000</button>
-          <button class="cnt-btn" data-val="1500" onclick="setCnt(this)">1500</button>
-          <button class="cnt-btn cnt-btn-danger" id="btn3500" data-val="3500" onclick="setCnt(this)" style="color:#f87171">3500</button>
-          <button class="cnt-btn cnt-btn-danger" id="btn5000" data-val="5000" onclick="setCnt(this)" style="color:#f87171;display:none">5000</button>
         </div>
         <div id="sbDivider1"></div>
         <div id="sbOrderGroup">
@@ -3750,35 +3745,25 @@ async function resumeLogin(){
   setTimeout(()=>{app.classList.add('on');document.getElementById('appSidebar').classList.add('sidebar-visible');},30);
 }
 document.addEventListener('DOMContentLoaded',resumeLogin);
+/* 모드별 댓글 수. 대시보드와 팬덤이 함께 쓴다 */
+const CNT_WARN=3500; // 이 수부터 API 과다 소모 경고를 띄운다
+function cntOptions(){return _lsCurrentMode==='guest'?[500,1000,1500]:[500,1000,1500,3000,4500,6000];}
+function warnCnt(n){
+  const t=document.getElementById('warnToast');clearTimeout(window._warnTimer);
+  t.classList.toggle('show',n>=CNT_WARN);
+  const r=document.getElementById('floatingSearchBar').getBoundingClientRect(); // 주소칸을 가리지 않게 검색창 바로 위 가운데에 띄운다
+  if(r.height){t.style.setProperty('bottom',innerHeight-r.top+12+'px','important');t.style.setProperty('left',r.left+r.width/2+'px','important');t.style.setProperty('right','auto','important');t.style.setProperty('width','max-content','important');t.style.setProperty('max-width','calc(100vw - 28px)','important');}
+  if(n>=CNT_WARN)window._warnTimer=setTimeout(()=>t.classList.remove('show'),3800);
+}
 function applyMode(){
   /* 모드별 댓글 수 버튼 제어 */
-  const btn3500=document.getElementById('btn3500');
-  const btn5000=document.getElementById('btn5000');
-  if(_lsCurrentMode==='guest'){
-    // 게스트: 3500 숨김, 5000 숨김, 기본 500
-    if(btn3500) btn3500.style.display='none';
-    if(btn5000) btn5000.style.display='none';
-    document.querySelectorAll('#sbCntGroup .cnt-btn').forEach(b=>b.classList.remove('active'));
-    const btn500=document.querySelector('#sbCntGroup [data-val="500"]');
-    if(btn500) btn500.classList.add('active');
-    const cntSel=document.getElementById('cntSel');
-    if(cntSel) cntSel.value='500';
-  } else if(_lsCurrentMode==='members'){
-    // 멤버: 3500 보임, 5000 보임 (둘 다 빨간색)
-    if(btn3500){btn3500.style.display='';btn3500.style.color='';btn3500.classList.remove('cnt-btn-danger');}
-    if(btn5000){btn5000.style.display='';btn5000.style.color='';btn5000.classList.remove('cnt-btn-danger');}
-  } else {
-    // 일반 API KEY: 3500 보임, 5000 숨김
-    if(btn3500) btn3500.style.display='';
-    if(btn5000) btn5000.style.display='none';
-  }
+  _selectedCnt=500;
+  document.getElementById('sbCntGroup').innerHTML=cntOptions().map(n=>`<button class="cnt-btn${n===500?' active':''}" data-val="${n}" onclick="setCnt(this)">${n}</button>`).join('');
   updateGuestUsageBadge();
   /* 사용 안내 카드 댓글 수 옵션 텍스트를 모드에 맞게 업데이트 */
   const guideCountEl=document.getElementById('guideCountOptions');
   if(guideCountEl){
-    if(_lsCurrentMode==='guest')        guideCountEl.textContent='500 / 1000 / 1500';
-    else if(_lsCurrentMode==='members') guideCountEl.textContent='500 / 1000 / 1500 / 3500 / 5000';
-    else                                guideCountEl.textContent='500 / 1000 / 1500 / 3500';
+    guideCountEl.textContent=cntOptions().join(' / ');
   }
 }
 function doUnlock(){
@@ -5381,22 +5366,8 @@ function setOrder(order,btn){
 }
 
 function setCnt(btn){
-  document.querySelectorAll('.cnt-btn').forEach(b=>{
-    if(b.id==='orderBtnRel'||b.id==='orderBtnTime')return;
-    b.classList.remove('active');
-    // 3500·5000 버튼은 active 여부와 무관하게 빨간색 유지
-    if(_lsCurrentMode!=='members'&&(parseInt(b.dataset.val)===3500||parseInt(b.dataset.val)===5000)) b.style.color='#f87171';
-    else b.style.color='';
-  });
-  btn.classList.add('active');
-  _selectedCnt=parseInt(btn.dataset.val);
-  if(_lsCurrentMode!=='members'&&(_selectedCnt===3500||_selectedCnt===5000)){
-    btn.style.color='#f87171';
-    const t=document.getElementById('warnToast');
-    t.classList.add('show');
-    clearTimeout(window._warnTimer);
-    window._warnTimer=setTimeout(()=>t.classList.remove('show'),3800);
-  }
+  document.querySelectorAll('#sbCntGroup .cnt-btn').forEach(b=>b.classList.toggle('active',b===btn));
+  _selectedCnt=parseInt(btn.dataset.val);warnCnt(_selectedCnt);
 }
 
 function runFromBar(){
