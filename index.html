@@ -2520,7 +2520,7 @@ button{white-space:nowrap}
 #mobileHistBtn{width:40px !important;height:40px !important;padding:0 !important;display:flex !important;align-items:center;justify-content:center;border:none !important;border-radius:10px;background:transparent !important;color:var(--t1)}
 #mobileHistBtn:active{background:var(--fill-h) !important}
 </style>
-<script src="i18n.js?v=20261223a"></script>
+<script src="i18n.js?v=20261223b"></script>
 <script src="crowd.js?v=20261222j" defer></script>
 <script defer src="login-bg.js?v=20261222b"></script>
 <script defer src="fandom.js?v=20261223e"></script>
@@ -2705,11 +2705,16 @@ button{white-space:nowrap}
 .lang-sw button:focus-visible{outline:2px solid #cfd3db;outline-offset:1px}
 .lang-sw.lang-lock{position:absolute;top:18px;right:18px;left:auto;width:auto !important;max-width:none;margin:0;z-index:5;background:rgba(18,18,20,.82)}
 .lang-lock button{padding:7px 12px}
-@media(min-width:641px) and (max-width:1100px){
-  .sidebar-footer .lang-sw{flex-direction:column}
-  .sidebar-footer .lang-sw button{font-size:0;padding:6px 0}
-  .sidebar-footer .lang-sw button::before{content:attr(data-s);font-size:11px}
-}
+/* 오른쪽 위 도구: 왼쪽 로고 줄과 같은 높이 */
+.top-tools{position:fixed;top:0;left:220px;right:0;height:65px;z-index:90;display:flex;align-items:center;justify-content:flex-end;gap:4px;padding:0 20px;background:linear-gradient(#121314 72%,transparent);pointer-events:none}
+.tool-btn{pointer-events:auto;flex:none;width:40px;height:40px;padding:0;display:flex;align-items:center;justify-content:center;border:0;border-radius:10px;background:none;color:var(--t2);cursor:pointer;transition:background .15s,color .15s}
+.tool-btn:hover,.tool-btn.active{background:var(--fill-h);color:var(--t1)}
+.tool-btn:focus-visible{outline:2px solid #cfd3db;outline-offset:1px}
+#mobileTopBar .tool-btn{color:var(--t1)}
+@media(min-width:641px){.app-content{padding-top:44px !important}}
+@media(min-width:641px) and (max-width:1100px){.top-tools{left:64px}.app-content{padding-top:72px !important}}
+@media(max-width:640px){.top-tools{display:none}}
+@media print{.top-tools{display:none}}
 </style>
 <!-- LOCK -->
 <div id="lockScreen">
@@ -2894,9 +2899,18 @@ button{white-space:nowrap}
     </svg>
   </button>
   <div style="flex:1"></div>
+  <button type="button" class="tool-btn" data-noi18n title="한국어 / English" aria-label="한국어 / English" onclick="setLang(LANG()==='en'?'ko':'en')"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><ellipse cx="8" cy="8" rx="2.6" ry="6"/><path d="M2 8h12"/></svg></button>
   <button class="menu-btn" id="mobileHistBtn" onclick="toggleHistoryPanel()" aria-label="분석 히스토리">
     <svg width="18" height="18" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3.5l2 2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
   </button>
+  <button type="button" class="tool-btn" onclick="logout()" title="로그아웃" aria-label="로그아웃"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6.5 2.5H3.5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h3M10.5 11l3-3-3-3M13 8H6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+</div>
+
+<!-- ══ 오른쪽 위 도구 (PC·태블릿): 언어, 분석 히스토리 ══ -->
+<div class="top-tools">
+  <button type="button" class="tool-btn" data-noi18n title="한국어 / English" aria-label="한국어 / English" onclick="setLang(LANG()==='en'?'ko':'en')"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" aria-hidden="true"><circle cx="8" cy="8" r="6"/><ellipse cx="8" cy="8" rx="2.6" ry="6"/><path d="M2 8h12"/></svg></button>
+  <button type="button" class="tool-btn" id="menuBtn" onclick="toggleHistoryPanel()" title="분석 히스토리" aria-label="분석 히스토리"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.4"/><path d="M8 5v3.5l2 2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg></button>
+  <button type="button" class="tool-btn" id="logoutBtn" onclick="logout()" title="로그아웃" aria-label="로그아웃"><svg width="18" height="18" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6.5 2.5H3.5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h3M10.5 11l3-3-3-3M13 8H6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
 </div>
 
 <!-- ══ MOBILE SIDEBAR OVERLAY ══ -->
@@ -2961,16 +2975,10 @@ button{white-space:nowrap}
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><rect x="2" y="1" width="10" height="14" rx="1.5" stroke="currentColor" stroke-width="1.4"/><path d="M5 5h5M5 8h5M5 11h3" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M12 10l2 2-2 2" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
         이용약관 및 개인정보
       </button>
-      <!-- 분석 히스토리 버튼 (맨 아래) -->
-      <button class="sidebar-item" id="menuBtn" onclick="toggleHistoryPanel()" style="margin-top:2px;width:100%">
-        <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3.5l2 2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
-        분석 히스토리
-      </button>
-      <div class="lang-sw" role="group" aria-label="Language" data-noi18n><button type="button" data-lang="ko" data-s="한" onclick="setLang('ko')">한국어</button><button type="button" data-lang="en" data-s="EN" onclick="setLang('en')">English</button></div>
-      <button class="sidebar-item" id="logoutBtn" onclick="logout()" style="margin-top:2px;width:100%">
-        <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M6.5 2.5H3.5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h3M10.5 11l3-3-3-3M13 8H6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        로그아웃
-      </button>
+      <a class="sidebar-item" id="contactBtn" href="https://ig.me/m/imbykorea" target="_blank" rel="noopener noreferrer" title="인스타그램 DM으로 문의하기" style="margin-top:2px;width:100%;text-decoration:none">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M14 2L7.2 8.8M14 2L9.7 14l-2.5-5.2L2 6.3 14 2z" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        문의하기
+      </a>
     </div>
   </aside>
 
