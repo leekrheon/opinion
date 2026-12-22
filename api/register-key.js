@@ -1,8 +1,8 @@
 /**
  * /api/register-key  —  개인 키 2개(YouTube + OpenRouter) 등록 & 세션 토큰 발급
  *
- * 두 키를 서버에서 확인한 뒤, 둘을 함께 암호화한 세션 토큰만 반환합니다.
- * 키는 어디에도 저장하지 않으며(DB 없음), 토큰은 클라이언트에서 읽을 수 없습니다.
+ * 두 키를 서버에서 확인한 뒤, 둘을 함께 암호화한 세션 토큰을 HttpOnly 쿠키로 보냅니다.
+ * 키는 어디에도 저장하지 않으며(DB 없음), 토큰은 페이지의 코드가 읽을 수 없습니다.
  *
  * POST body: { key, aiKey }
  * 오류 응답: { errors: { key?: string, aiKey?: string } } — 어느 칸이 문제인지 구분
@@ -13,6 +13,7 @@
  */
 
 import { encrypt } from './_crypto.js';
+import { blocked, limited, setSession } from './_guard.js';
 import { AI_URL, AI_MODEL, ownKeyError } from './_ai.js';
 
 const TIMEOUT = 12000;
@@ -60,9 +61,7 @@ async function checkAi(aiKey) {
 }
 
 export default async function handler(req, res) {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method Not Allowed' });
-  }
+  if (blocked(req, res) || limited(req, res, 'register', 20)) return;
 
   const body = req.body ?? {};
   const key   = typeof body.key   === 'string' ? body.key.trim()   : '';
@@ -82,7 +81,8 @@ export default async function handler(req, res) {
   }
 
   try {
-    return res.status(200).json({ session: encrypt(key, { own: true, ai: aiKey }) });
+    setSession(res, encrypt(key, { own: true, ai: aiKey }));
+    return res.status(200).json({ session: true });
   } catch (e) {
     console.error('[/api/register-key] error:', e.message);
     return res.status(500).json({ error: '서버 오류가 발생했습니다.' });

@@ -4,8 +4,7 @@
  * 댓글을 1건씩 보내지 않고, 한 요청에 최대 MAX_ITEMS개를 번호 매겨 묶어 보냅니다.
  * 모델은 "1P 2N 3U ..." 처럼 번호+한 글자만 답하므로 출력 토큰이 극도로 적습니다.
  *
- * POST body: { session, items: string[] }
- *   - session: 기존 세션 토큰 (로그인한 사용자만 호출 가능 → 크레딧 도용 방지)
+ * (세션 쿠키 필요) POST body: { items: string[] }
  * 응답: { labels: ('P'|'N'|'U'|null)[] }   null = 모델이 판정 못함 → 클라이언트가 로컬 분석으로 대체
  *
  * Vercel 환경변수:
@@ -14,7 +13,7 @@
  *   SESSION_SECRET      — 기존과 동일
  */
 
-import { openSession } from './_crypto.js';
+import { blocked, limited, readSession } from './_guard.js';
 import { AI_URL, AI_MODEL, aiKeyOf, ownKeyError } from './_ai.js';
 
 const MAX_ITEMS = 200;     // 요청당 댓글 수
@@ -36,23 +35,18 @@ P=긍정(칭찬,응원,공감,감사,호감) N=부정(비판,비난,조롱,분�
 설명·다른 글자 금지.`;
 
 export default async function handler(req, res) {
-  const origin = req.headers['origin'] || '';
-  const host = (req.headers['host'] || '').split(':')[0];
-  if (origin) {
-    let oh = '';
-    try { oh = new URL(origin).hostname; } catch {}
-    if (oh !== host) return res.status(403).json({ error: 'Forbidden' });
-  }
-  if (req.method !== 'POST') return res.status(405).json({ error: 'Method Not Allowed' });
+  if (blocked(req, res)) return;
 
-  const { session, items } = req.body ?? {};
-  const s = session && openSession(session);
+  const { items } = req.body ?? {};
+  const s = readSession(req);
   if (!s) {
     return res.status(401).json({ error: '세션이 만료되었습니다. 다시 로그인해주세요.' });
   }
   if (!Array.isArray(items) || !items.length || items.length > MAX_ITEMS) {
     return res.status(400).json({ error: `items는 1~${MAX_ITEMS}개 배열이어야 합니다.` });
   }
+
+  if (!s.own && limited(req, res, 'sentiment', 400)) return; // 운영자 키의 비용 보호
 
   const apiKey = aiKeyOf(s);
   if (!apiKey) return res.status(503).json({ error: 'AI 분석이 설정되지 않았습니다.' });
@@ -82,7 +76,7 @@ export default async function handler(req, res) {
     });
     const d = await r.json();
     if (!r.ok || d.error) {
-      console.error('[/api/sentiment] upstream:', d.error?.message || r.status);
+      console.error('[/api/sentiment] upstream:', r.status, d.error?.code || '');
       const own = s.own && ownKeyError(r.ok ? d.error?.code : r.status);
       if (own) return res.status(402).json(own);
       return res.status(502).json({ error: 'AI 분석 요청 실패' });

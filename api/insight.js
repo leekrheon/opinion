@@ -4,14 +4,14 @@
  * 전체 댓글을 다시 보내지 않고, 이미 계산된 통계 + 좋아요 상위 대표 댓글만 보내 비용을 최소화합니다.
  * (요청 1회, 입력 약 3~6천 토큰 → 1회당 약 $0.001~0.002)
  *
- * POST body: { session, title, channel, stats:{total,pos,neg,neu}, keywords:string[], samples:[{t,s,l}] }
+ * (세션 쿠키 필요) POST body: { title, channel, stats:{total,pos,neg,neu}, keywords:string[], samples:[{t,s,l}] }
  *   samples: t=댓글, s=P/N/U, l=좋아요 수 (최대 60개)
  * 응답: { insight: string }
  *
  * Vercel 환경변수: OPENROUTER_API_KEY, OPENROUTER_INSIGHT_MODEL(선택), SESSION_SECRET
  */
 
-import { openSession } from './_crypto.js';
+import { blocked, limited, readSession } from './_guard.js';
 import { AI_URL, AI_MODEL, aiKeyOf, ownKeyError } from './_ai.js';
 
 const SYSTEM = `너는 유튜브 여론 분석가다. 주어진 통계와 대표 댓글을 읽고 "분석 요약"을 한국어로 쓴다.
@@ -24,19 +24,14 @@ const SYSTEM = `너는 유튜브 여론 분석가다. 주어진 통계와 대표
 - 마크다운, 따옴표, 머리말 없이 본문만 출력.`;
 
 export default async function handler(req, res) {
-  const origin = req.headers['origin'] || '';
-  const host = (req.headers['host'] || '').split(':')[0];
-  if (origin) {
-    let oh = '';
-    try { oh = new URL(origin).hostname; } catch {}
-    if (oh !== host) return res.status(403).json({ error: 'Forbidden' });
-  }
-  if (req.method !== 'POST') return res.status(405).json({ error: 'Method Not Allowed' });
+  if (blocked(req, res)) return;
 
-  const { session, title, channel, stats, keywords, samples } = req.body ?? {};
-  const s = session && openSession(session);
+  const { title, channel, stats, keywords, samples } = req.body ?? {};
+  const s = readSession(req);
   if (!s) return res.status(401).json({ error: '세션이 만료되었습니다.' });
   if (!stats || !Array.isArray(samples)) return res.status(400).json({ error: 'stats, samples 필요' });
+
+  if (!s.own && limited(req, res, 'insight', 60)) return; // 운영자 키의 비용 보호
 
   const apiKey = aiKeyOf(s);
   if (!apiKey) return res.status(503).json({ error: 'AI 분석이 설정되지 않았습니다.' });
@@ -50,7 +45,7 @@ export default async function handler(req, res) {
   const user = `영상 제목: ${String(title || '').slice(0, 150)}
 채널: ${String(channel || '').slice(0, 80)}
 분석 댓글 ${n(stats.total)}개 · 긍정 ${n(stats.pos)} · 부정 ${n(stats.neg)} · 중립 ${n(stats.neu)}
-자주 나온 키워드: ${(Array.isArray(keywords) ? keywords : []).slice(0, 10).join(', ')}
+자주 나온 키워드: ${(Array.isArray(keywords) ? keywords : []).slice(0, 10).map(k => String(k).slice(0, 30)).join(', ')}
 
 좋아요 상위 대표 댓글:
 ${lines}`;
@@ -69,7 +64,7 @@ ${lines}`;
     });
     const d = await r.json();
     if (!r.ok || d.error) {
-      console.error('[/api/insight] upstream:', d.error?.message || r.status);
+      console.error('[/api/insight] upstream:', r.status, d.error?.code || '');
       const own = s.own && ownKeyError(r.ok ? d.error?.code : r.status);
       if (own) return res.status(402).json(own);
       return res.status(502).json({ error: 'AI 요약 요청 실패' });

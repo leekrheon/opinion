@@ -4,10 +4,10 @@
  * 위기커뮤니케이션·설득·사회심리 연구의 검증된 원칙을 지식 베이스로 넣고,
  * 이번 영상의 통계와 대표 댓글을 진단해 콘텐츠 대응/댓글 대응 방안을 JSON으로 받습니다.
  *
- * POST body: { session, title, channel, stats, keywords, samples:[{t,s,l}] }
+ * (세션 쿠키 필요) POST body: { title, channel, stats, keywords, samples:[{t,s,l}] }
  * 응답: { solution: { situation, type, tone, actions:[{title,how,why,ref}], replies:[{text,ref}], avoid:[{what,why}] } }
  */
-import { openSession } from './_crypto.js';
+import { blocked, limited, readSession } from './_guard.js';
 import { AI_URL, AI_MODEL, aiKeyOf, ownKeyError } from './_ai.js';
 
 const KB = `[근거 지식 베이스 — 웹 검색으로 확인한 연구. 이 목록의 이론만 근거로 인용한다]
@@ -68,14 +68,13 @@ ${KB}
  "avoid":[{"what":"하지 말 것","why":"이유와 근거"}] 2~3개}`;
 
 export default async function handler(req, res) {
-  const origin = req.headers['origin'] || '';
-  const host = (req.headers['host'] || '').split(':')[0];
-  if (origin) { let oh = ''; try { oh = new URL(origin).hostname; } catch {} if (oh !== host) return res.status(403).json({ error: 'Forbidden' }); }
-  if (req.method !== 'POST') return res.status(405).json({ error: 'Method Not Allowed' });
-  const { session, title, channel, stats, keywords, samples } = req.body ?? {};
-  const s = session && openSession(session);
+  if (blocked(req, res)) return;
+  const { title, channel, stats, keywords, samples } = req.body ?? {};
+  const s = readSession(req);
   if (!s) return res.status(401).json({ error: '세션이 만료되었습니다.' });
   if (!stats || !Array.isArray(samples)) return res.status(400).json({ error: 'stats, samples 필요' });
+  if (!s.own && limited(req, res, 'solution', 60)) return; // 운영자 키의 비용 보호
+
   const apiKey = aiKeyOf(s);
   if (!apiKey) return res.status(503).json({ error: 'AI 분석이 설정되지 않았습니다.' });
 
@@ -86,7 +85,7 @@ export default async function handler(req, res) {
   const user = `영상 제목: ${String(title || '').slice(0, 150)}
 채널: ${String(channel || '').slice(0, 80)}
 분석 댓글 ${n(stats.total)}개 · 긍정 ${n(stats.pos)} · 부정 ${n(stats.neg)} · 중립 ${n(stats.neu)}
-자주 나온 키워드: ${(Array.isArray(keywords) ? keywords : []).slice(0, 10).join(', ')}
+자주 나온 키워드: ${(Array.isArray(keywords) ? keywords : []).slice(0, 10).map(k => String(k).slice(0, 30)).join(', ')}
 
 층화 표본 댓글(좋아요순, 감성 비율은 전체와 같음):
 ${lines}`;

@@ -2,7 +2,7 @@
  * /api/guest-session  —  게스트 세션 토큰 발급
  *
  * API 키를 AES-256-GCM으로 암호화한 토큰을 반환합니다.
- * 클라이언트는 토큰만 보관하며, 키 자체는 복호화 불가합니다.
+ * 토큰은 HttpOnly 쿠키로만 전달되어 페이지의 코드가 읽을 수 없습니다.
  *
  * Vercel 환경변수:
  *   API_KEY1  — 게스트 키
@@ -11,6 +11,7 @@
  */
 
 import { encrypt } from './_crypto.js';
+import { blocked, limited, setSession } from './_guard.js';
 
 async function pickValidKey() {
   const candidates = [
@@ -35,15 +36,13 @@ async function pickValidKey() {
 }
 
 export default async function handler(req, res) {
-  if (req.method !== 'POST') {
-    return res.status(405).json({ error: 'Method Not Allowed' });
-  }
+  if (blocked(req, res) || limited(req, res, 'guest', 30)) return;
 
   const key = await pickValidKey();
   if (!key) {
     return res.status(503).json({ error: '일시적인 오류입니다. 잠시 후 시도해주세요.' });
   }
 
-  const session = encrypt(key);
-  return res.status(200).json({ session });
+  setSession(res, encrypt(key));
+  return res.status(200).json({ session: true });
 }

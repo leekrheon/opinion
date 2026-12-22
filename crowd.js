@@ -12,7 +12,7 @@
 (function(){
   const THREE_URL='https://unpkg.com/three@0.149.0/build/three.min.js';
   let loading=null;
-  const loadThree=()=>window.THREE?Promise.resolve():(loading||(loading=new Promise((res,rej)=>{const s=document.createElement('script');s.src=THREE_URL;s.onload=res;s.onerror=rej;document.head.appendChild(s);})));
+  const loadThree=()=>window.THREE?Promise.resolve():(loading||(loading=new Promise((res,rej)=>{const s=document.createElement('script');s.src=THREE_URL;s.crossOrigin='anonymous';s.integrity='sha384-RRHfJ6w1mTlKUBMYT/hvnRiOzEB/vyRV3DrQOseb6oYfvaZSfdd0byS4bHps0k2R';s.onload=res;s.onerror=rej;document.head.appendChild(s);})));
 
   const CAP=120,PLAY_SEC=45,MAX_BIG=12,MAX_REPLY=3;
   const COL={base:0x4b4e55,neu:0x8c9098,pos2:0x0f9a5c,pos1:0x3fb27f,neg2:0xd32f36,neg1:0xe2666b}; // 사이트 차트 색(DS_C)과 동일, 약한 감정은 옅게
@@ -23,7 +23,7 @@
   let st=null;
 
   /* ── 텍스트 분석 ── */
-  function clean(t){const d=document.createElement('div');d.innerHTML=String(t||'').replace(/<br\s*\/?>/gi,' ');return (d.textContent||'').replace(/#[0-9]+\b/g,'').replace(/\s+/g,' ').trim();}
+  function clean(t){return String(t||'').replace(/<br\s*\/?>/gi,' ').replace(/#[0-9]+\b/g,'').replace(/\s+/g,' ').trim();}
   const STOP=new Set('진짜 너무 정말 그냥 이거 저거 그거 이건 근데 그리고 하지만 우리 저는 제가 나는 내가 이제 지금 오늘 영상 사람 생각 아니 이런 저런 그런 다들 뭔가 완전 약간 많이 계속 하는 있는 없는 같은 같아요 같다 해서 하고 해요 합니다 입니다 있어요 없어요 그래서 때문 정도 진심 ㅋㅋ ㅎㅎ'.split(' '));
   const JOSA=/(은|는|이|가|을|를|에|의|도|로|으로|과|와|요|에서|한테|까지|부터|만|이랑|랑|이다|다|네|죠|지|해|어|아|게|고)$/;
   function tokens(t){return (t.match(/[가-힣]{2,}/g)||[]).map(w=>{for(let i=0;i<2&&w.length>2;i++)w=w.replace(JOSA,'');return w;}).filter(w=>w.length>=2&&!STOP.has(w));}

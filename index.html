@@ -52,7 +52,8 @@
 <meta name="twitter:description" content="유튜브 영상 여론을 가장 심도 있게 보는 방법"> <!-- SITE_SUBTITLE -->
 <meta name="twitter:image" content="https://opinion.ai.kr/og-image.jpg"> <!-- OG_IMAGE -->
 <link rel="stylesheet" as="style" onload="this.rel='stylesheet'"
-  href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css">
+  href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"
+  integrity="sha384-ei/b2Mz3F5J8nqTvpKS89CkzDCuD7Cc+/F+OsaPUKItzHgLNKnGq3rjtYq/B7RnO" crossorigin="anonymous">
 <style>
 *,*::before,*::after{box-sizing:border-box;margin:0;padding:0;min-width:0}
 :root{
@@ -2517,7 +2518,7 @@ button{white-space:nowrap}
 #mobileHistBtn{width:40px !important;height:40px !important;padding:0 !important;display:flex !important;align-items:center;justify-content:center;border:none !important;border-radius:10px;background:transparent !important;color:var(--t1)}
 #mobileHistBtn:active{background:var(--fill-h) !important}
 </style>
-<script src="crowd.js?v=20261222a" defer></script>
+<script src="crowd.js?v=20261222b" defer></script>
 <script defer src="login-bg.js?v=20261222a"></script>
 </head>
 <body>
@@ -2690,7 +2691,7 @@ button{white-space:nowrap}
 </div>
 
 <!-- 저장된 로그인이 있으면 로그인 화면을 그리기 전에 숨긴다 -->
-<script>try{var _sv=JSON.parse(localStorage.getItem('opinion_login_v1'));if(_sv&&(_sv.m==='guest'||(_sv.s&&_sv.exp>Date.now()&&!(_sv.m==='apikey'&&_sv.k!==2))))document.documentElement.classList.add('resume');}catch(e){}</script>
+<script>try{var _sv=JSON.parse(localStorage.getItem('opinion_login_v1'));if(_sv&&(_sv.m==='guest'||(_sv.s&&_sv.exp>Date.now()&&_sv.k===3)))document.documentElement.classList.add('resume');}catch(e){}</script>
 <!-- LOCK -->
 <div id="lockScreen">
   <!-- 왼쪽: 이미지 슬라이더 (56%) -->
@@ -3420,7 +3421,7 @@ function incGuestUses(){
 function guestRemain(){return Math.max(0, GUEST_MAX - getGuestUses());}
 
 // 게스트/멤버스 키는 서버 세션으로 관리됩니다 (/api/guest-session, /api/members-key)
-// 클라이언트에는 세션 토큰만 보관됩니다.
+// 세션 토큰은 HttpOnly 쿠키에만 있어 이 코드에서도 읽을 수 없습니다.
 
 let _lsCurrentMode=''; // 'apikey' | 'guest' | 'members'
 function updateGuestUI(){
@@ -3698,7 +3699,7 @@ async function tryUnlock(){
     btn.innerHTML=on?'<svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="animation:spinR .7s linear infinite"><path d="M8 2a6 6 0 1 0 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> 두 키를 확인하는 중...':'시작하기';};
   busy(true);hint.textContent='';
   try{
-    /* 키는 주소에 넣지 않고 본문으로 보낸다. 서버는 둘을 암호화한 세션 토큰만 돌려준다 */
+    /* 키는 주소에 넣지 않고 본문으로 보낸다. 서버는 둘을 암호화한 토큰을 HttpOnly 쿠키로만 돌려준다 */
     const res=await fetch('/api/register-key',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key,aiKey})});
     const data=await res.json();
     if(!res.ok||!data.session){
@@ -3719,21 +3720,22 @@ async function tryUnlock(){
   }
 }
 /* ─── 로그인 유지 ───
-   서버가 준 암호화 토큰만 이 브라우저에 저장한다(API 키·멤버 코드는 저장하지 않음).
+   로그인 방식과 만료 시각만 이 브라우저에 저장한다. 암호화 토큰은 HttpOnly 쿠키에만 있다(API 키·멤버 코드는 저장하지 않음).
    유효 시간은 서버 토큰(4시간)보다 5분 짧게 잡고, 게스트는 만료돼도 새 토큰을 자동으로 받는다 */
 const LOGIN_KEY='opinion_login_v1',LOGIN_MS=(4*60-5)*60*1000;
-function saveLogin(){try{localStorage.setItem(LOGIN_KEY,JSON.stringify({m:_lsCurrentMode,k:2,s:_SESSION_TOKEN,exp:Date.now()+LOGIN_MS}));}catch(e){}}
+function saveLogin(){try{localStorage.setItem(LOGIN_KEY,JSON.stringify({m:_lsCurrentMode,k:3,s:1,exp:Date.now()+LOGIN_MS}));}catch(e){}}
 function clearLogin(){try{localStorage.removeItem(LOGIN_KEY);}catch(e){}}
-function logout(){clearLogin();location.reload();}
+function dropSession(){clearLogin();return fetch('/api/logout',{method:'POST'}).catch(()=>{});}
+async function logout(){await dropSession();location.reload();}
 async function resumeLogin(){
-  const root=document.documentElement;if(!root.classList.contains('resume'))return;
+  const root=document.documentElement;if(!root.classList.contains('resume')){clearLogin();return;}
   let v=null;try{v=JSON.parse(localStorage.getItem(LOGIN_KEY));}catch(e){}
-  let ok=!!(v&&v.s&&v.exp>Date.now()&&!(v.m==='apikey'&&v.k!==2)); /* 키 1개 시절의 BYOK 로그인은 다시 받는다 */
+  let ok=!!(v&&v.s&&v.exp>Date.now()&&v.k===3); /* 토큰을 localStorage에 두던 시절의 로그인은 다시 받는다 */
   if(!ok&&v&&v.m==='guest'){
-    try{const r=await fetch('/api/guest-session',{method:'POST'}),d=await r.json();if(r.ok&&d.session){v.s=d.session;ok=true;_lsCurrentMode='guest';_SESSION_TOKEN=v.s;saveLogin();}}catch(e){}
+    try{const r=await fetch('/api/guest-session',{method:'POST'}),d=await r.json();if(r.ok&&d.session){ok=true;_lsCurrentMode='guest';_SESSION_TOKEN=true;saveLogin();}}catch(e){}
   }
   if(!ok){clearLogin();root.classList.remove('resume');return;}
-  _lsCurrentMode=v.m;_SESSION_TOKEN=v.s;applyMode();
+  _lsCurrentMode=v.m;_SESSION_TOKEN=true;applyMode();
   document.getElementById('lockScreen').style.display='none';
   const app=document.getElementById('mainApp');app.style.display='block';
   setTimeout(()=>{app.classList.add('on');document.getElementById('appSidebar').classList.add('sidebar-visible');},30);
@@ -4184,7 +4186,7 @@ function renderBlockTags(){
   container.innerHTML=[...userBlockSet].map(w=>`
     <div class="block-tag">
       <span>${esc(w)}</span>
-      <button class="block-tag-x" onclick="removeBlockWord('${esc(w)}')" title="삭제">✕</button>
+      <button class="block-tag-x" data-w="${esc(w)}" onclick="removeBlockWord(this.dataset.w)" title="삭제">✕</button>
     </div>`).join('');
 }
 
@@ -4220,7 +4222,7 @@ function extractId(r){
 /* '분석 중인 영상' 블록 → 유튜브 영상 (새 탭) */
 function setVideoLink(vid){const a=document.getElementById('videoLink');if(!a)return;if(vid)a.href='https://www.youtube.com/watch?v='+encodeURIComponent(vid);else a.removeAttribute('href');}
 function pct(n,t){return t?((n/t)*100).toFixed(1):'0.0'}
-function esc(s){return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function esc(s){return String(s??'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;')}
 function animNum(el,target,dur=700){
   const s=performance.now();
   const up=t=>{const p=Math.min((t-s)/dur,1),e=1-Math.pow(1-p,3);el.textContent=Math.round(e*target).toLocaleString();p<1&&requestAnimationFrame(up)};
@@ -4631,7 +4633,7 @@ function renderFreqList(freq){
   container.innerHTML=freq.slice(0,30).map(([w,c],i)=>{
     // 실제 포함 댓글 수 = filteredForWc 중 해당 단어를 포함한 것 (freq 빌드 기준과 동일하게)
     const realCount=filteredForWc.filter(d=>d.text.includes(w)).length;
-    return`<div class="fi" data-word="${esc(w)}" onclick="toggleWordComments(this,'${esc(w)}')" style="cursor:pointer;user-select:none">
+    return`<div class="fi" data-word="${esc(w)}" onclick="toggleWordComments(this,this.dataset.word)" style="cursor:pointer;user-select:none">
       <div class="fi-rank ${i<3?'top':''}">${i+1}</div>
       <div class="fi-word">${esc(w)}</div>
       <div class="fi-bg"><div class="fi-fill" data-w="${(c/max*100).toFixed(1)}" style="width:0%"></div></div>
@@ -4666,7 +4668,7 @@ function toggleWordComments(rowEl,word){
       matched.slice(0,30).map(c=>{
         const cls=c.sentiment==='Positive'?'pos':c.sentiment==='Negative'?'neg':'neu';
         const lbl=c.sentiment==='Positive'?'긍정':c.sentiment==='Negative'?'부정':'중립';
-        const hi=c.text.replace(/\n/g,' ').replace(new RegExp(word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'),`<mark style="background:rgba(255,255,255,.25);color:var(--yellow);border-radius:2px;padding:0 2px">${esc(word)}</mark>`);
+        const hi=esc(c.text.replace(/\n/g,' ')).replace(new RegExp(word.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),'g'),`<mark style="background:rgba(255,255,255,.25);color:var(--yellow);border-radius:2px;padding:0 2px">${esc(word)}</mark>`);
         return`<div class="fi-cmt-item">
           <div class="vs-bar ${cls}" style="width:3px;min-height:14px;border-radius:2px;flex-shrink:0;align-self:stretch;background:${cls==='pos'?'var(--green)':cls==='neg'?'var(--red)':'var(--g4)'}"></div>
           <div style="flex:1;min-width:0">
@@ -4998,9 +5000,9 @@ function renderAll(data){
 }
 
 /* ═══════════════════════════════════════════
-   API  — 키는 서버에만 보관, 클라이언트는 세션 토큰만 사용
+   API  — 키는 서버에만 보관, 세션 토큰은 HttpOnly 쿠키로 자동 전송
 ═══════════════════════════════════════════ */
-let _SESSION_TOKEN=''; // YouTube API 키 대신 서버 세션 토큰만 보관
+let _SESSION_TOKEN=false; // 로그인 여부만. 실제 토큰은 HttpOnly 쿠키라 이 페이지의 코드도 읽을 수 없다
 
 /* 일시적 오류(네트워크 끊김, 시간 초과, 5xx, 요청 과다, 유튜브 처리 실패)는 간격을 늘려 가며 다시 시도.
    끝내 실패하면 {error} 형태로 돌려준다 (throw 하지 않음) */
@@ -5011,7 +5013,7 @@ async function _ytFetch(action,params,onRetry){
     const ac=new AbortController(),tm=setTimeout(()=>ac.abort(),15000);
     try{
       const res=await fetch('/api/yt',{method:'POST',headers:{'Content-Type':'application/json'},signal:ac.signal,
-        body:JSON.stringify({session:_SESSION_TOKEN,action,...params})});
+        body:JSON.stringify({action,...params})});
       d=await res.json();
       if(!res.ok&&!d.error)d={error:{code:res.status}};
     }catch(e){d={error:{code:0}};}
@@ -5116,7 +5118,7 @@ async function aiPing(){
   setAiBadge('checking','AI API 연결 확인 중...');
   try{
     const r=await fetch('/api/sentiment',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({session:_SESSION_TOKEN,items:['좋아요']})});
+      body:JSON.stringify({items:['좋아요']})});
     const d=await r.json();
     if(r.status===402&&d.error){setAiBadge('fail',d.error+' 지금은 기본 분석으로 보여드려요.');return false;}
     if(r.ok&&Array.isArray(d.labels)&&d.labels[0]){setAiBadge('ok','AI API 정상 연결 · AI 감정 분석 사용 중');return true;}
@@ -5139,7 +5141,7 @@ async function aiSentimentBatch(texts){
       const chunk=chunks[next++];
       try{
         const r=await fetch('/api/sentiment',{method:'POST',headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({session:_SESSION_TOKEN,items:chunk})});
+          body:JSON.stringify({items:chunk})});
         if(r.ok){const d=await r.json();(d.labels||[]).forEach((l,i)=>{if(L[l]){map.set(chunk[i],L[l]);if(d.strength)_aiStrength.set(chunk[i],d.strength[i]||0);}});}
       }catch(e){/* 로컬 분석으로 대체 */}
       done++;
@@ -5164,7 +5166,7 @@ async function aiInsight(vInfo,data){
   const stats={total:data.length,pos:data.filter(d=>d.sentiment==='Positive').length,neg:data.filter(d=>d.sentiment==='Negative').length,neu:data.filter(d=>d.sentiment==='Neutral').length};
   try{
     const r=await fetch('/api/insight',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({session:_SESSION_TOKEN,title:vInfo.title,channel:vInfo.channel,stats,keywords,samples})});
+      body:JSON.stringify({title:vInfo.title,channel:vInfo.channel,stats,keywords,samples})});
     const d=r.ok?await r.json():null;
     if(d&&d.insight){el.innerHTML=esc(d.insight);patchHistory(window._curVid,{insightHTML:el.innerHTML});return;}
   }catch(e){}
@@ -5195,7 +5197,7 @@ async function aiSolution(vInfo,data){
   const keywords=[...document.querySelectorAll('#sumChips .kchip')].map(e=>e.textContent);
   const stats={total:data.length,pos:data.filter(d=>d.sentiment==='Positive').length,neg:data.filter(d=>d.sentiment==='Negative').length,neu:data.filter(d=>d.sentiment==='Neutral').length};
   try{
-    const r=await fetch('/api/solution',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({session:_SESSION_TOKEN,title:vInfo.title,channel:vInfo.channel,stats,keywords,samples})});
+    const r=await fetch('/api/solution',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:vInfo.title,channel:vInfo.channel,stats,keywords,samples})});
     const d=await r.json().catch(()=>null);const x=r.ok&&d&&d.solution;
     if(!x){if(r.status===402&&d&&d.error){b.innerHTML=`<div class="sol-foot">${esc(d.error)}</div>`;return;}throw 0;}
     const A=a=>Array.isArray(a)?a:[];
@@ -5323,7 +5325,7 @@ async function run(){
 /* ═══════════════════════════════════════════
    DOWNLOAD
 ═══════════════════════════════════════════ */
-function dlCSV(){const rows=allData.map(c=>`"${c.text.replace(/"/g,'""').replace(/\n/g,' ')}",${c.likes},${c.sentiment}`);dl('opinion_comments.csv','Comment,Likes,Sentiment\n'+rows.join('\n'),'text/csv;charset=utf-8;')}
+function dlCSV(){const rows=allData.map(c=>`"${c.text.replace(/^(?=\s*[=+\-@])/,"'").replace(/"/g,'""').replace(/\n/g,' ')}",${c.likes},${c.sentiment}`);dl('opinion_comments.csv','Comment,Likes,Sentiment\n'+rows.join('\n'),'text/csv;charset=utf-8;')}
 function dlJSON(){dl('opinion_comments.json',JSON.stringify(allData,null,2),'application/json')}
 function dl(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+content],{type}));a.download=name;a.click()}
 
@@ -5427,7 +5429,7 @@ function goBack(){
     userBlockSet=new Set();
     renderBlockTags();
     document.getElementById('urlInp').value='';
-    _SESSION_TOKEN='';
+    _SESSION_TOKEN=false;dropSession();
     // 락 스크린 다시 표시
     const ls=document.getElementById('lockScreen');
     ls.classList.remove('exit');
@@ -6059,9 +6061,9 @@ function enhanceSol(root){
     box.dataset.done=1;
     const items=[...box.querySelectorAll('.sol-emo')].map(e=>({n:e.querySelector('.sol-emo-n')?.textContent||'',t:(e.querySelector('.sol-emo-t')?.textContent||'').replace(/^→\s*/,''),v:parseInt(e.querySelector('.sol-emo-v')?.textContent)||0,q:e.querySelector('.sol-emo-q')?.textContent||''}));
     const sum=items.reduce((a,b)=>a+b.v,0)||1;
-    const seg=items.map((m,i)=>`<i style="flex:${m.v/sum};--c:${SOL_EMO_C[i%SOL_EMO_C.length]};background:var(--c)" title="${m.n} ${m.v}%"><span>${Math.round(m.v/sum*100)}%</span></i>`).join('');
-    const rows=items.map((m,i)=>`<div class="se-row"><span class="se-dot" style="--c:${SOL_EMO_C[i%SOL_EMO_C.length]};background:var(--c)"></span><div class="se-main"><div class="se-top"><b>${m.n}</b>${m.t?`<span class="se-t">${m.t}</span>`:''}<span class="se-v">${Math.round(m.v/sum*100)}%</span></div>${m.q?`<div class="se-q">${m.q}</div>`:''}</div></div>`).join('');
-    const tags=items.map((m,i)=>`<i style="flex:${m.v/sum}">${m.t?`<span class="se-tag"><b>${m.n}</b><u>→ ${m.t}</u></span>`:''}</i>`).join('');
+    const seg=items.map((m,i)=>`<i style="flex:${m.v/sum};--c:${SOL_EMO_C[i%SOL_EMO_C.length]};background:var(--c)" title="${esc(m.n)} ${m.v}%"><span>${Math.round(m.v/sum*100)}%</span></i>`).join('');
+    const rows=items.map((m,i)=>`<div class="se-row"><span class="se-dot" style="--c:${SOL_EMO_C[i%SOL_EMO_C.length]};background:var(--c)"></span><div class="se-main"><div class="se-top"><b>${esc(m.n)}</b>${m.t?`<span class="se-t">${esc(m.t)}</span>`:''}<span class="se-v">${Math.round(m.v/sum*100)}%</span></div>${m.q?`<div class="se-q">${esc(m.q)}</div>`:''}</div></div>`).join('');
+    const tags=items.map((m,i)=>`<i style="flex:${m.v/sum}">${m.t?`<span class="se-tag"><b>${esc(m.n)}</b><u>→ ${esc(m.t)}</u></span>`:''}</i>`).join('');
     box.className='sol-emos2';box.innerHTML=`<div class="se-tags">${tags}</div><div class="se-bar">${seg}</div><div class="se-rows">${rows}</div>`;
     const fit=()=>{if(!box.clientWidth)return;box.querySelectorAll('.se-tags i').forEach(i=>{const t=i.querySelector('.se-tag');if(!t)return;i.className='';if(t.scrollWidth>t.clientWidth+1)i.className='nm';if(t.scrollWidth>t.clientWidth+1)i.className='no';});
       box.querySelectorAll('.se-bar i').forEach(i=>{const t=i.querySelector('span');t.style.visibility=t.offsetWidth+4>i.clientWidth?'hidden':'';});};
@@ -6077,7 +6079,7 @@ function enhanceSol(root){
     const av=root.querySelector('.sol-avoid'),grid=root.querySelector('.sol-grid');
     if(av&&grid){
       av.querySelectorAll('.sol-av').forEach(v=>{const w=v.querySelector('b')?.textContent||'';
-        grid.insertAdjacentHTML('beforeend',`<div class="sol-card sol-card-x" data-done="1"><div class="sol-n"><span class="sc-num sc-x">✕</span><span class="sc-for">피해야 할 대응</span></div><div class="sol-t">${w}</div></div>`);});
+        grid.insertAdjacentHTML('beforeend',`<div class="sol-card sol-card-x" data-done="1"><div class="sol-n"><span class="sc-num sc-x">✕</span><span class="sc-for">피해야 할 대응</span></div><div class="sol-t">${esc(w)}</div></div>`);});
       const lb=av.previousElementSibling;if(lb&&lb.classList.contains('sol-label'))lb.remove();av.remove();
     }
   }
@@ -6091,7 +6093,7 @@ function enhanceSol(root){
     if(c.dataset.done)return;c.dataset.done=1;
     const n=c.querySelector('.sol-n');if(!n)return;
     const [num,...rest]=n.textContent.split(' · ');
-    n.innerHTML=`<span class="sc-num">${num}</span>${rest.length?`<span class="sc-for">${rest.join(' · ')}</span>`:''}`;
+    n.innerHTML=`<span class="sc-num">${esc(num)}</span>${rest.length?`<span class="sc-for">${esc(rest.join(' · '))}</span>`:''}`;
     c.querySelector('.sol-why')?.remove(); // 예전 기록에 저장된 '왜' 블록도 표시하지 않음
   });
 }
@@ -6806,7 +6808,7 @@ function showDashboard(){
           <li><strong>게스트 분석 횟수</strong> — 일일 무료 할당량 관리 목적 (자정 초기화)</li>
           <li><strong>분석 히스토리</strong> — 이전에 분석한 영상 목록 (브라우저 캐시 삭제 시 자동 삭제, 최대 30건)</li>
           <li><strong>안내 확인 여부</strong> — BYOK 안내를 처음 한 번만 자동으로 보여주기 위한 표시</li>
-          <li><strong>로그인 상태</strong> — 새로고침해도 로그인을 유지하기 위한 암호화된 세션 토큰. 분석을 요청할 때만 서버로 전송되며, API KEY와 멤버 코드는 저장하지 않습니다 (로그아웃 시 삭제)</li>
+          <li><strong>로그인 상태</strong> — 새로고침해도 로그인을 유지하기 위한 로그인 방식과 만료 시각. API KEY와 멤버 코드는 저장하지 않습니다 (로그아웃 시 삭제)</li>
         </ul>
         <div class="terms-p">이 데이터는 오직 해당 기기·브라우저에서만 접근 가능하며, 운영자 또는 제3자는 열람할 수 없습니다.</div>
 
@@ -6821,7 +6823,7 @@ function showDashboard(){
         <div class="terms-h2">④ API KEY 처리</div>
         <div class="terms-red-box">
           <div style="flex-shrink:0;margin-top:1px"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><rect x="3" y="7" width="10" height="7" rx="1.5" stroke="var(--red)" stroke-width="1.4"/><path d="M5 7V5a3 3 0 016 0v2" stroke="var(--red)" stroke-width="1.4" stroke-linecap="round"/></svg></div>
-          <p>입력하신 YouTube API KEY와 OpenRouter API KEY는 <strong>서버 메모리에서 세션 토큰으로 즉시 교환</strong>되며, 브라우저나 서버 DB에 평문으로 저장되지 않습니다. 세션 종료 시 토큰은 자동 만료됩니다.</p>
+          <p>입력하신 YouTube API KEY와 OpenRouter API KEY는 <strong>서버 메모리에서 세션 토큰으로 즉시 교환</strong>되며, 브라우저나 서버 DB에 평문으로 저장되지 않습니다. 암호화된 토큰은 페이지의 코드가 읽을 수 없는 보안 쿠키로만 보관되며, 4시간 뒤 만료되거나 로그아웃하면 삭제됩니다.</p>
         </div>
 
         <div class="terms-h2">⑤ 서버 접속 로그 (자동 수집)</div>

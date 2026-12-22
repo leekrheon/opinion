@@ -13,7 +13,7 @@
 import crypto from 'crypto';
 
 const ALGO = 'aes-256-gcm';
-const TTL_MS = 4 * 60 * 60 * 1000; // 4시간
+export const TTL_MS = 4 * 60 * 60 * 1000; // 4시간
 
 function getSecret() {
   const s = process.env.SESSION_SECRET;
@@ -51,7 +51,7 @@ export function openSession(token) {
     const tag = buf.subarray(12, 28);
     const enc = buf.subarray(28);
 
-    const decipher = crypto.createDecipheriv(ALGO, secret, iv);
+    const decipher = crypto.createDecipheriv(ALGO, secret, iv, { authTagLength: 16 });
     decipher.setAuthTag(tag);
     const plain = decipher.update(enc) + decipher.final('utf8');
 
@@ -61,9 +61,4 @@ export function openSession(token) {
   } catch {
     return null; // 위조 또는 손상된 토큰
   }
-}
-
-/** YouTube API 키만 필요할 때 */
-export function decrypt(token) {
-  return openSession(token)?.key ?? null;
 }
