@@ -18,7 +18,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .fd-card{min-width:0}
 .fd h3{margin-bottom:16px}
 .fd p{font-size:14px;line-height:1.7;color:var(--t2)}
-.fd-in{margin-bottom:14px}
+.fd-in{margin-bottom:14px}.fd-desc{margin:-4px 0 14px;color:var(--t2);font-size:14px !important;line-height:1.6;word-break:keep-all}
 .fd-in input{width:100%;height:48px;border-radius:12px;padding:0 14px;color:var(--t1);font:500 16px/1 inherit;font-family:inherit;outline:none}
 .fd-row{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}
 .fd-cnt{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
@@ -87,7 +87,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 
 page.innerHTML=`<div class="fd">
  <section class="card fd-card">
-  <div class="fd-in"><h3 class="sec-zone-title"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="8" r="4"/><circle cx="10" cy="8" r="4"/></svg>비교할 영상</h3><input id="fdB" aria-label="비교할 영상의 YouTube 주소" type="text" inputmode="url" autocomplete="off" placeholder="YouTube 주소"></div>
+  <div class="fd-in"><h3 class="sec-zone-title"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="8" r="4"/><circle cx="10" cy="8" r="4"/></svg>비교할 영상</h3><p class="fd-desc" id="fdDesc">두 영상에 모두 댓글을 단 사람을 찾아, 반응이 어떻게 달라졌는지 보여 드려요.</p><input id="fdB" aria-describedby="fdDesc" aria-label="비교할 영상의 YouTube 주소" type="text" inputmode="url" autocomplete="off" placeholder="YouTube 주소"></div>
   <div class="fd-row"><div class="fd-cnt" role="group" aria-label="비교 영상에서 모을 댓글 수"></div><button class="fd-go" type="button">팬덤 비교하기</button></div>
   <div class="fd-err" role="alert"></div>
   <div class="fd-prog" hidden><div><i></i></div><p role="status"></p></div>
