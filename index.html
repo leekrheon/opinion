@@ -2522,7 +2522,7 @@ button{white-space:nowrap}
 </style>
 <script src="crowd.js?v=20261222e" defer></script>
 <script defer src="login-bg.js?v=20261222b"></script>
-<script defer src="fandom.js?v=20261222b"></script>
+<script defer src="fandom.js?v=20261222c"></script>
 </head>
 <body>
 
@@ -5145,10 +5145,11 @@ async function aiPing(){
   return false;
 }
 function normCmt(t){return String(t||'').replace(/\s+/g,' ').trim()}
-const _aiStrength=new Map(),_aiEmotion=new Map();
+const _aiLabel=new Map(),_aiStrength=new Map(),_aiEmotion=new Map();
 async function aiSentimentBatch(texts,onProg){
   const map=new Map();
-  const uniq=[...new Set(texts.map(normCmt))].filter(t=>t.replace(/[\sㅋㅎㅠㅜ.!?~^]/g,'').length>=2);
+  const uniq=[...new Set(texts.map(normCmt))].filter(t=>t.replace(/[\sㅋㅎㅠㅜ.!?~^]/g,'').length>=2)
+    .filter(t=>{if(!_aiLabel.has(t))return true;map.set(t,_aiLabel.get(t));return false;}); // 이미 판정한 댓글은 다시 보내지 않아 크레딧을 아낀다
   if(!uniq.length)return map;
   const CH=200,PAR=3,chunks=[];
   for(let i=0;i<uniq.length;i+=CH)chunks.push(uniq.slice(i,i+CH));
@@ -5160,7 +5161,7 @@ async function aiSentimentBatch(texts,onProg){
       try{
         const r=await fetch('/api/sentiment',{method:'POST',headers:{'Content-Type':'application/json'},
           body:JSON.stringify({items:chunk})});
-        if(r.ok){const d=await r.json();(d.labels||[]).forEach((l,i)=>{if(L[l]){map.set(chunk[i],L[l]);if(d.strength)_aiStrength.set(chunk[i],d.strength[i]||0);if(d.emotions)_aiEmotion.set(chunk[i],d.emotions[i]||'');}});}
+        if(r.ok){const d=await r.json();(d.labels||[]).forEach((l,i)=>{if(L[l]){map.set(chunk[i],L[l]);_aiLabel.set(chunk[i],L[l]);if(d.strength)_aiStrength.set(chunk[i],d.strength[i]||0);if(d.emotions)_aiEmotion.set(chunk[i],d.emotions[i]||'');}});}
       }catch(e){/* 로컬 분석으로 대체 */}
       done++;
       if(onProg)onProg(done,chunks.length);
@@ -5297,7 +5298,7 @@ async function run(){
     if(window.Crowd){Crowd.colorize(allData);setProg(88,'감정 분석 결과 반영 중...');await new Promise(r=>setTimeout(r,1800));}
     setProg(90,'시각화 구성 중...');await tick();
     renderAll(allData);
-    window._curVid=vid;aiInsight(vInfo,allData);aiSolution(vInfo,allData);
+    window._curVid=window._fdVid=vid;aiInsight(vInfo,allData);aiSolution(vInfo,allData);
     setProg(100,'완료');
     if(window._fetchNote)document.getElementById('barErr').textContent=window._fetchNote;
     await new Promise(r=>setTimeout(r,350));
@@ -6199,6 +6200,7 @@ function loadHistory(idx){
   const channelEl=document.getElementById('videoChannel');
   if(thumbEl)thumbEl.src=h.thumbUrl||'';
   if(titleEl)titleEl.textContent=h.title||'—';
+  window._fdVid=h.vid||''; // 팬덤 화면의 '지금 영상'
   if(channelEl)channelEl.textContent=h.channel||'—';
   setVideoLink(h.vid);document.getElementById('videoInfoSec').style.display='block';
   if(h.data&&h.data.length){
