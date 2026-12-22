@@ -11,6 +11,12 @@
 import { decrypt } from './_crypto.js';
 
 const YT_BASE = 'https://www.googleapis.com/youtube/v3';
+const YT_TIMEOUT = 8000; // 유튜브가 응답하지 않을 때 함수 제한 시간까지 기다리지 않도록
+
+/* 오류 종류만 로그에 남김 (키·URL은 남기지 않음) → Vercel Logs에서 원인 확인용 */
+function logYtError(action, err) {
+  console.error('[/api/yt] youtube:', action, err.code, err.errors?.[0]?.reason || err.status || '');
+}
 
 export default async function handler(req, res) {
   const origin = req.headers['origin'] || '';
@@ -39,10 +45,13 @@ export default async function handler(req, res) {
       if (!vid) return res.status(400).json({ error: { code: 400, message: 'vid required' } });
 
       const url = `${YT_BASE}/videos?part=snippet&id=${encodeURIComponent(vid)}&key=${key}`;
-      const r = await fetch(url);
+      const r = await fetch(url, { signal: AbortSignal.timeout(YT_TIMEOUT) });
       const d = await r.json();
 
-      if (d.error) return res.status(200).json({ error: d.error });
+      if (d.error) {
+        logYtError(action, d.error);
+        return res.status(200).json({ error: d.error });
+      }
       if (!d.items?.length) return res.status(200).json({ title: '—', channel: '—' });
 
       const s = d.items[0].snippet;
@@ -63,16 +72,17 @@ export default async function handler(req, res) {
       if (pageToken) params.set('pageToken', pageToken);
 
       const url = `${YT_BASE}/commentThreads?${params.toString()}`;
-      const r = await fetch(url);
+      const r = await fetch(url, { signal: AbortSignal.timeout(YT_TIMEOUT) });
       const d = await r.json();
 
+      if (d.error) logYtError(action, d.error);
       return res.status(200).json(d);
     }
 
     return res.status(400).json({ error: { code: 400, message: `Unknown action: ${action}` } });
 
   } catch (e) {
-    console.error('[/api/yt] error:', e.message);
+    console.error('[/api/yt] error:', e.name, String(e.message || '').replace(/key=[^&\s]+/gi, 'key=REDACTED'));
     return res.status(500).json({ error: { code: 500, message: '서버 오류가 발생했습니다.' } });
   }
 }
