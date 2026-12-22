@@ -21,7 +21,7 @@
 
 <!-- ── 사이트 기본 정보 ── -->
 <title>Opinionㅣ한 눈에 보는 유튜브 여론</title> <!-- SITE_TITLE -->
-<meta name="description" content="유튜브 영상 여론을 가장 심도 있게 보는 방법"> <!-- SITE_SUBTITLE -->
+<meta name="description" content="유튜브 여론을 가장 재밌고 심도 있게 보는 방법"> <!-- SITE_SUBTITLE -->
 <meta name="author" content="Opinion by IMBY"> <!-- SITE_AUTHOR -->
 <meta name="theme-color" content="#121314"> <!-- THEME_COLOR -->
 <link rel="canonical" href="https://opinion.ai.kr/"> <!-- SITE_URL -->
@@ -38,7 +38,7 @@
 <meta property="og:site_name" content="Opinion"> <!-- SITE_NAME -->
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="Opinionㅣ한 눈에 보는 유튜브 여론"> <!-- SITE_TITLE -->
-<meta property="og:description" content="유튜브 영상 여론을 가장 심도 있게 보는 방법"> <!-- SITE_SUBTITLE -->
+<meta property="og:description" content="유튜브 여론을 가장 재밌고 심도 있게 보는 방법"> <!-- SITE_SUBTITLE -->
 <meta property="og:url" content="https://opinion.ai.kr/"> <!-- SITE_URL -->
 <meta property="og:image" content="https://opinion.ai.kr/og-image.jpg"> <!-- OG_IMAGE -->
 <meta property="og:image:type" content="image/jpeg">
@@ -49,7 +49,7 @@
 <!-- ── Twitter / X 미리보기 ── -->
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="Opinionㅣ한 눈에 보는 유튜브 여론"> <!-- SITE_TITLE -->
-<meta name="twitter:description" content="유튜브 영상 여론을 가장 심도 있게 보는 방법"> <!-- SITE_SUBTITLE -->
+<meta name="twitter:description" content="유튜브 여론을 가장 재밌고 심도 있게 보는 방법"> <!-- SITE_SUBTITLE -->
 <meta name="twitter:image" content="https://opinion.ai.kr/og-image.jpg"> <!-- OG_IMAGE -->
 <link rel="stylesheet" as="style" onload="this.rel='stylesheet'"
   href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css"
@@ -6748,7 +6748,7 @@ function showDashboard(){
         </div>
         <div>
           <div class="terms-hdr-title">이용약관 및 개인정보 처리방침</div>
-          <div class="terms-hdr-sub">Opinion by IMBY · 최종 수정 2026년 4월</div>
+          <div class="terms-hdr-sub">Opinion by IMBY · 최종 수정 2026년 12월</div>
         </div>
       </div>
       <button class="terms-close" onclick="closeTermsModal()">
@@ -6809,35 +6809,36 @@ function showDashboard(){
       <div class="terms-section" id="terms-privacy">
         <div class="terms-green-box">
           <div style="flex-shrink:0;margin-top:1px"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M8 2l5 2v4c0 3-2.5 5.5-5 6.5C5.5 13.5 3 11 3 8V4l5-2z" stroke="var(--green)" stroke-width="1.4" stroke-linejoin="round"/><path d="M5.5 8l2 2 3-3" stroke="var(--green)" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
-          <p><strong>Opinion은 사용자의 개인정보를 수집·저장·판매하지 않습니다.</strong><br>서비스 이용에 회원가입이 필요 없으며, 어떠한 계정 정보도 요구하지 않습니다.</p>
+          <p><strong>Opinion은 회원가입 없이 이용하며, 이름·이메일 같은 계정 정보를 요구하지 않습니다.</strong><br>댓글을 서버 DB에 저장하거나 데이터를 판매하지 않습니다. 접속 기록처럼 자동으로 처리되는 정보는 아래에 모두 적었습니다.</p>
         </div>
 
         <div class="terms-h1">수집하는 정보</div>
         <div class="terms-h2">① 수집하지 않는 정보</div>
         <ul class="terms-ul">
-          <li>이름, 이메일, 전화번호 등 <strong>개인 식별 정보 일체 수집 없음</strong></li>
+          <li><strong>이름, 이메일, 전화번호</strong> 수집 없음</li>
           <li>결제 정보 수집 없음</li>
           <li>기기 고유 식별자(IMEI, MAC 등) 수집 없음</li>
           <li>위치 정보 수집 없음</li>
         </ul>
 
         <div class="terms-h2">② 브라우저 로컬 저장 (기기 내 한정)</div>
-        <div class="terms-p">아래 정보는 사용자 <strong>기기의 브라우저(localStorage)에만</strong> 저장되며, 서버로 전송되거나 외부에 공유되지 않습니다.</div>
+        <div class="terms-p">아래 정보는 사용자 <strong>기기의 브라우저(localStorage)</strong>에 저장되며, 서버 DB에는 저장되지 않습니다.</div>
         <ul class="terms-ul">
           <li><strong>게스트 분석 횟수</strong> — 일일 무료 할당량 관리 목적 (자정 초기화)</li>
-          <li><strong>분석 히스토리</strong> — 이전에 분석한 영상 목록 (브라우저 캐시 삭제 시 자동 삭제, 최대 30건)</li>
-          <li><strong>안내 확인 여부</strong> — BYOK 안내를 처음 한 번만 자동으로 보여주기 위한 표시</li>
+          <li><strong>분석 히스토리</strong> — 분석한 영상의 정보, 수집한 댓글(내용·좋아요 수·작성 시각·답글)과 분석 결과. 최근 30건까지 보관하며 댓글 작성자의 이름과 채널 ID는 넣지 않습니다. 히스토리의 <strong>‘기록 전체 삭제’</strong>를 누르거나 브라우저의 사이트 데이터를 지우면 삭제됩니다</li>
+          <li><strong>안내 확인 여부</strong> — BYOK 안내와 처음 이용 안내를 한 번만 보여주기 위한 표시</li>
           <li><strong>로그인 상태</strong> — 새로고침해도 로그인을 유지하기 위한 로그인 방식과 만료 시각. API KEY와 멤버 코드는 저장하지 않습니다 (로그아웃 시 삭제)</li>
         </ul>
-        <div class="terms-p">이 데이터는 오직 해당 기기·브라우저에서만 접근 가능하며, 운영자 또는 제3자는 열람할 수 없습니다.</div>
+        <div class="terms-p">운영자는 이 저장 내용을 열람할 수 없습니다. 같은 기기와 브라우저를 함께 쓰는 사람은 볼 수 있으니, 공용 기기에서는 이용 후 기록을 삭제해 주세요.</div>
 
         <div class="terms-h2">③ YouTube 댓글 데이터</div>
         <ul class="terms-ul">
-          <li>댓글 데이터는 <strong>분석 세션 중에만 메모리에 임시 보관</strong>됩니다.</li>
-          <li>페이지를 새로고침하거나 탭을 닫으면 즉시 소멸됩니다.</li>
-          <li>수집된 댓글 데이터는 서버 DB에 저장되지 않습니다.</li>
-          <li>팬덤(베타)은 두 영상에 모두 댓글을 쓴 사람을 세기 위해 <strong>댓글 작성자의 공개 채널 ID</strong>를 브라우저 메모리에서만 잠시 사용합니다. 화면에 표시하거나 저장하지 않습니다.</li>
-          <li>CSV·JSON 내보내기 기능을 직접 실행하지 않는 한, 어떠한 파일도 저장되지 않습니다.</li>
+          <li>YouTube API Services로 <strong>공개된 영상 정보와 댓글</strong>(내용·좋아요 수·작성 시각·답글)을 가져와 여론 분석에만 사용합니다.</li>
+          <li>가져온 댓글은 서버를 거쳐 브라우저로 전달되며 <strong>서버 DB에 저장되지 않습니다.</strong> 분석이 끝난 결과는 위 ②의 분석 히스토리에 남습니다.</li>
+          <li>감정 분석, 요약, 솔루션을 만들기 위해 <strong>댓글 내용과 영상 제목·채널명</strong>을 AI 서비스(OpenRouter)로 보냅니다. 댓글 작성자의 이름과 채널 ID는 보내지 않습니다.</li>
+          <li>팬덤(베타)은 두 영상에 모두 댓글을 쓴 사람을 세기 위해 <strong>댓글 작성자의 공개 채널 ID</strong>를 브라우저 메모리에서만 잠시 사용합니다. 화면에 표시하거나 저장하지 않으며, 새로고침하거나 탭을 닫으면 사라집니다.</li>
+          <li>본인이 쓴 댓글의 처리에 대해 문의하거나 삭제를 요청하려면 아래 연락처로 알려 주세요. YouTube에서 댓글을 지우면 이후 새로 하는 분석에는 포함되지 않습니다.</li>
+          <li>CSV·JSON 등 내보내기 파일은 사용자가 직접 실행할 때만 만들어집니다.</li>
         </ul>
 
         <div class="terms-h2">④ API KEY 처리</div>
@@ -6846,37 +6847,46 @@ function showDashboard(){
           <p>입력하신 YouTube API KEY와 OpenRouter API KEY는 <strong>서버 메모리에서 세션 토큰으로 즉시 교환</strong>되며, 브라우저나 서버 DB에 평문으로 저장되지 않습니다. 암호화된 토큰은 페이지의 코드가 읽을 수 없는 보안 쿠키로만 보관되며, 4시간 뒤 만료되거나 로그아웃하면 삭제됩니다.</p>
         </div>
 
-        <div class="terms-h2">⑤ 서버 접속 로그 (자동 수집)</div>
+        <div class="terms-h2">⑤ 쿠키</div>
+        <div class="terms-p">서비스 이용에 꼭 필요한 쿠키만 사용하며, 광고용 쿠키는 사용하지 않습니다.</div>
+        <ul class="terms-ul">
+          <li><strong>로그인 쿠키</strong> — 암호화된 세션 토큰 (4시간 뒤 만료, 로그아웃 시 삭제)</li>
+          <li><strong>멤버스 코드 보호 쿠키</strong> — 코드를 잘못 입력한 횟수 (1시간 뒤 만료)</li>
+        </ul>
+
+        <div class="terms-h2">⑥ 서버 접속 로그 (자동 수집)</div>
         <div class="terms-p">서비스 서버는 모든 HTTP 요청에 대해 아래 항목을 <strong>자동으로 기록</strong>합니다. 이는 별도의 코드 없이 서버 인프라(Vercel) 수준에서 수집되는 표준 접속 로그입니다.</div>
         <ul class="terms-ul">
-          <li><strong>IP 주소</strong> — 비정상 접근·DDoS 공격 탐지 및 차단, 과도한 API 호출 방지 목적으로만 사용됩니다. 사용자를 개인으로 식별하거나 추적하는 데 활용하지 않습니다.</li>
+          <li><strong>IP 주소</strong> — 비정상 접근·DDoS 공격 탐지 및 차단, 과도한 API 호출 방지 목적으로만 사용됩니다. 요청 횟수를 제한하기 위해 서버 메모리에도 잠시 보관됩니다. 사용자를 개인으로 식별하거나 추적하는 데 활용하지 않습니다.</li>
           <li><strong>요청 시각</strong> — 서비스 장애 원인 분석 및 디버깅 목적</li>
           <li><strong>HTTP 상태코드 및 엔드포인트</strong> — 오류 모니터링 및 서비스 안정성 유지 목적</li>
         </ul>
         <div class="terms-p">위 로그는 <strong>최대 30일간 보관</strong>된 후 자동 삭제됩니다. 로그는 운영·보안 목적 외에 사용되지 않으며, 제3자에게 제공되지 않습니다. 단, 수사기관의 적법한 요청이 있는 경우에는 법령에 따라 제공될 수 있습니다.</div>
 
-        <div class="terms-h2">⑥ 서비스 이용 통계 (Vercel Analytics)</div>
+        <div class="terms-h2">⑦ 서비스 이용 통계 (Vercel Analytics)</div>
         <div class="terms-p">본 서비스는 <strong>Vercel Analytics</strong>를 통해 페이지뷰, 방문자 수 등 집계된 통계 데이터를 수집합니다. 이 데이터는 개인을 식별할 수 없는 형태로 집계되며, 서비스 품질 개선 목적으로만 활용됩니다. Vercel의 데이터 처리 방식은 <a href="https://vercel.com/legal/privacy-policy" target="_blank" style="color:var(--yellow);text-decoration:underline;text-underline-offset:2px">Vercel 개인정보처리방침</a>을 확인하세요.</div>
 
         <div class="terms-divider"></div>
         <div class="terms-h1">제3자 서비스</div>
-        <div class="terms-p">본 서비스는 아래 제3자 서비스를 사용하며, 각 서비스의 개인정보 처리방침이 별도로 적용됩니다.</div>
+        <div class="terms-p">본 서비스는 아래 제3자 서비스를 사용하며, 각 서비스의 개인정보 처리방침이 별도로 적용됩니다. 이 과정에서 정보가 해외 서버에서 처리될 수 있습니다.</div>
         <ul class="terms-ul">
-          <li><strong>YouTube Data API v3 (Google LLC)</strong> — <a href="https://policies.google.com/privacy" target="_blank" style="color:var(--yellow)">Google 개인정보처리방침</a> 및 <a href="https://www.youtube.com/t/terms" target="_blank" style="color:var(--yellow)">YouTube 이용약관</a> 적용</li>
+          <li><strong>YouTube API Services (Google LLC)</strong> — 영상 정보, 댓글, 썸네일 제공. 본 서비스를 이용하면 <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener" style="color:var(--yellow);text-decoration:underline;text-underline-offset:2px">YouTube 서비스 약관</a>에도 동의하는 것으로 봅니다. <a href="https://policies.google.com/privacy" target="_blank" rel="noopener" style="color:var(--yellow);text-decoration:underline;text-underline-offset:2px">Google 개인정보처리방침</a> 적용</li>
+          <li><strong>OpenRouter (OpenRouter, Inc.)</strong> — AI 분석 요청 전달. 댓글 내용과 영상 제목·채널명이 전송되며, OpenRouter를 거쳐 Google 등 AI 모델 제공사가 처리합니다. <a href="https://openrouter.ai/privacy" target="_blank" rel="noopener" style="color:var(--yellow);text-decoration:underline;text-underline-offset:2px">OpenRouter 개인정보처리방침</a> 적용</li>
           <li><strong>Vercel (Vercel Inc.)</strong> — 서비스 호스팅 및 Analytics 제공. <a href="https://vercel.com/legal/privacy-policy" target="_blank" style="color:var(--yellow)">Vercel 개인정보처리방침</a> 적용</li>
+          <li><strong>jsDelivr, unpkg</strong> — 글꼴과 화면 표시용 프로그램 파일 제공. 파일을 받을 때 IP 주소 등 접속 정보가 전달될 수 있습니다</li>
         </ul>
 
         <div class="terms-h1" style="margin-top:18px">개인정보 관련 문의</div>
-        <div class="terms-p">서버 로그 열람·삭제 요청 등 개인정보 관련 문의는 <a href="mailto:support@inmybackyard.kr" style="color:var(--yellow);text-decoration:underline;text-underline-offset:2px">support@inmybackyard.kr</a>로 연락주세요. 접수 후 영업일 기준 7일 이내 답변 드립니다.</div>
+        <div class="terms-p">서버 로그나 댓글 처리에 관한 열람·삭제 요청 등 개인정보 관련 문의는 <a href="mailto:support@inmybackyard.kr" style="color:var(--yellow);text-decoration:underline;text-underline-offset:2px">support@inmybackyard.kr</a>로 연락주세요. 접수 후 영업일 기준 7일 이내 답변 드립니다.</div>
 
-        <div class="terms-date">시행일: 2025년 1월 1일 · 최종 수정: 2026년 4월</div>
+        <div class="terms-date">시행일: 2025년 1월 1일 · 최종 수정: 2026년 12월</div>
       </div>
 
       <!-- ③ YouTube API 이용 -->
       <div class="terms-section" id="terms-youtube">
         <div class="terms-alert">
           <div class="terms-alert-icon"><svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.5" stroke="var(--yellow)" stroke-width="1.4"/><path d="M8 5v3.5" stroke="var(--yellow)" stroke-width="1.5" stroke-linecap="round"/><circle cx="8" cy="11" r=".8" fill="var(--yellow)"/></svg></div>
-          <p>본 서비스는 <strong>YouTube Data API v3</strong>를 사용하며, Google LLC의 서비스 약관 및 API 정책을 준수합니다.</p>
+          <p>본 서비스는 <strong>YouTube API Services</strong>(YouTube Data API v3)를 사용합니다. 서비스를 이용하면 <a href="https://www.youtube.com/t/terms" target="_blank" rel="noopener" style="color:var(--yellow);text-decoration:underline;text-underline-offset:2px">YouTube 서비스 약관</a>에도 동의하는 것으로 봅니다. 감정 분석, 요약, 코어 팬 수치는 YouTube가 제공한 값이 아니라 Opinion이 따로 계산한 결과입니다.</p>
         </div>
 
         <div class="terms-h1">YouTube API 서비스 이용 안내</div>
@@ -6900,8 +6910,8 @@ function showDashboard(){
         <div class="terms-h2">데이터 사용 제한</div>
         <ul class="terms-ul">
           <li>YouTube API를 통해 수집한 데이터를 독립된 데이터베이스로 구축·저장하지 않습니다.</li>
-          <li>댓글 작성자의 채널 ID, 프로필 사진 등 식별 정보를 수집하지 않습니다.</li>
-          <li>수집한 댓글 텍스트·좋아요 수·작성 시각은 분석 세션이 종료되면 즉시 폐기됩니다.</li>
+          <li>댓글 작성자의 공개 채널 ID는 팬덤(베타)에서 같은 사람을 세는 데만 브라우저 메모리에서 잠시 쓰고, 표시하거나 저장하지 않습니다. 프로필 사진은 사용하지 않습니다.</li>
+          <li>수집한 댓글 내용·좋아요 수·작성 시각은 서버에 저장하지 않으며, 사용자 브라우저의 분석 히스토리에만 최근 30건까지 남습니다. 사용자가 언제든 삭제할 수 있습니다.</li>
         </ul>
 
         <div class="terms-h2">Google 정책 관련 외부 링크</div>
@@ -6912,7 +6922,7 @@ function showDashboard(){
           <li><a href="https://developers.google.com/youtube/terms/developer-policies" target="_blank" style="color:var(--yellow)">YouTube API Developer Policies</a></li>
         </ul>
 
-        <div class="terms-date">YouTube API Terms 기준: 2024년 · 최종 수정: 2026년 4월</div>
+        <div class="terms-date">YouTube API Terms 기준: 2024년 · 최종 수정: 2026년 12월</div>
       </div>
 
       <!-- ④ 면책조항 -->
@@ -6948,14 +6958,14 @@ function showDashboard(){
           <p>
             <strong>본 서비스는 다음 사항을 명시적으로 보장합니다:</strong><br>
             · 분석에 사용된 YouTube 댓글 데이터는 서버에 저장되지 않습니다.<br>
-            · 사용자의 개인 식별 정보는 수집·저장·판매되지 않습니다.<br>
+            · 이름·이메일 등 계정 정보를 요구하지 않으며, 어떤 데이터도 판매하지 않습니다.<br>
             · API KEY는 세션 토큰으로 즉시 교환되어 평문 저장되지 않습니다.<br>
             · 분석 히스토리는 사용자 기기의 브라우저에만 존재하며, 서버에서 열람 불가합니다.<br>
             · 이 서비스로 인해 사용자의 YouTube 계정 정보에 접근하지 않습니다.
           </p>
         </div>
 
-        <div class="terms-date">시행일: 2025년 1월 1일 · 최종 수정: 2026년 4월</div>
+        <div class="terms-date">시행일: 2025년 1월 1일 · 최종 수정: 2026년 12월</div>
       </div>
 
     </div><!-- /terms-body -->
