@@ -2277,6 +2277,59 @@ body *{letter-spacing:-.01em !important}
 .se-tag::after{display:none}
 .se-tag{display:block}
 .sc-x{background:rgba(229,72,77,.16) !important;color:#f08a8e !important}.sol-card-x .sc-for{color:#f08a8e;background:rgba(229,72,77,.1)}
+.int-bar{display:flex;height:30px;border-radius:8px;overflow:hidden;gap:2px;margin-bottom:14px}
+.int-bar i{display:flex;align-items:center;justify-content:center;font-style:normal;min-width:0}
+.int-bar i span{font-size:11.5px;font-weight:600;color:#fff}
+.int-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:14px}
+.int-cell{background:#202124;border-radius:10px;padding:12px}
+.int-h{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--t2)}
+.int-dot{width:8px;height:8px;border-radius:2px}
+.int-v{font-size:20px;font-weight:600;color:var(--t1);margin:6px 0 4px;font-variant-numeric:tabular-nums}
+.int-v small{font-size:11.5px;font-weight:500;color:var(--t3);margin-left:3px}
+.int-m{font-size:11.5px;color:var(--t3)}
+.int-ins{display:flex;flex-direction:column;gap:6px;font-size:13.5px;line-height:1.6;color:var(--t2)}
+.int-ins b{color:var(--t1);font-weight:600}
+@media(max-width:900px){.int-grid{grid-template-columns:repeat(2,1fr)}}
+/* 감성 추이 인사이트 */
+.ts-ins{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px;margin-top:14px}
+.tsi{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;border:none;border-radius:10px;background:#202124;color:var(--t1);text-align:left;cursor:pointer;font-family:inherit}
+.tsi:hover{background:#26272a}
+.tsi-n{flex-shrink:0;width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;color:#fff;background:#e5e7eb}
+.tsi-n.pos{background:#1fae6c}.tsi-n.neg{background:#e04a50}.tsi-n.trend{color:#121314}
+.tsi-b{display:flex;flex-direction:column;gap:3px;min-width:0}
+.tsi-b b{font-size:13.5px;line-height:1.4}
+.tsi-b span{font-size:12px;color:var(--t3);line-height:1.45}
+.tsi-n{animation:tsiBlink 1.88s ease-in-out infinite}
+@keyframes tsiBlink{50%{opacity:.4}}
+@media(prefers-reduced-motion:reduce){.tsi-n{animation:none}}
+/* 요약 앞 초록 태그 제거 (예전 히스토리에 저장된 것도 숨김) */
+.ai-ins-tag:not(.loading){display:none !important}
+.ai-ins-tag.loading{background:none !important;color:var(--t3) !important;padding:0 !important}
+.ts-fb.active{background:#fafafa !important;color:#121314 !important}
+/* 상황 진단: 여론 유형 / 권장 대응 톤 / 설명 */
+.sol-diag2{margin-bottom:22px;display:flex;flex-direction:column;gap:8px}
+.sd-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px}
+.sd-cell,.sd-sit{background:#202124;border-radius:10px;padding:14px 16px}
+.sd-k{font-size:12px;font-weight:500;color:var(--t3);margin-bottom:5px}
+.sd-v{font-size:15px;font-weight:600;color:var(--t1);line-height:1.45}
+.sd-sit p{margin:0;font-size:14px;line-height:1.7;color:var(--t1)}
+@media print{
+  #printReport .sd-cell,#printReport .sd-sit{background:#f6f6f7 !important;border-radius:2mm;padding:3mm;break-inside:avoid}
+  #printReport .sd-k,#printReport .se-t,#printReport .se-q,#printReport .sc-for,#printReport .sc-k,#printReport .sol-why{color:#666 !important}
+  #printReport .sd-v,#printReport .sd-sit p,#printReport .se-top b,#printReport .se-v,#printReport .sol-t,#printReport .sol-how{color:#1a1a1a !important}
+  #printReport .se-tag,#printReport .se-tags i::after,#printReport .sc-num,#printReport .sc-for,#printReport .sc-k{background:#e9e9eb !important;color:#1a1a1a !important}
+  #printReport .sol-card-x .sc-num,#printReport .sol-card-x .sc-for{background:#fbe3e4 !important;color:#b3262c !important}
+  #printReport .se-row,#printReport .sol-why{border-color:#ddd !important}
+}
+/* 댓글 응답 예시: 답글 블록을 위에 나란히, 근거는 아래 같은 줄에 */
+.sol-replies{display:grid !important;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:0 12px !important}
+.sol-reply{display:grid;grid-row:span 3;grid-template-rows:subgrid;margin-bottom:14px}
+.sol-reply .sol-bubble{background:#202124;font-size:13.5px;padding:14px 16px}
+.sol-reply .sol-why{margin-top:10px;padding:0 2px;color:var(--t3)}
+@media print{
+  #printReport .se-bar i,#printReport .se-dot{background:var(--c) !important}
+  #printReport .se-bar i:nth-child(n+3) span{color:#fff !important}
+}
 </style>
 <script src="crowd.js?v=20261221j" defer></script>
 </head>
@@ -2895,6 +2948,10 @@ body *{letter-spacing:-.01em !important}
         </div>
         <div id="solBody"></div>
       </div>
+      <div class="sum-main fu" id="intSec" style="margin-bottom:24px;display:none">
+        <div class="sec-zone-title" style="margin-bottom:16px"><svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 13V9M6 13V6M10 13V3M14 13V7" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>감정 강도</div>
+        <div id="intBody"></div>
+      </div>
       <!-- 전체 감성 분포 바 -->
       <div class="sbar-wrap fu" style="margin-bottom:24px">
         <div class="sbar-header"><div class="sec-zone-title" style="font-size:15px;font-weight:800;letter-spacing:1.5px;color:var(--white)">긍/부정 감성 분포</div></div>
@@ -3000,7 +3057,7 @@ body *{letter-spacing:-.01em !important}
       <div class="sum-main fu">
         <div class="sec-zone-title" style="margin-bottom:16px">
           <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 4h12M2 8h8M2 12h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-          분석 요약
+          AI 분석 요약
         </div>
         <div class="sum-txt" id="sumTxt"></div>
         <div class="kchips" id="sumChips"></div>
@@ -3025,6 +3082,7 @@ body *{letter-spacing:-.01em !important}
           <button class="ts-fb" onclick="tsSentFilter('neu',this)">중립</button>
         </div>
         <div class="ts-chart-wrap"><canvas id="tsSentCanvas"></canvas></div>
+        <div id="tsInsights" class="ts-ins" style="display:none"></div>
         <div class="ts-hint">그래프의 구간을 클릭하면 그 시간대 주요 키워드를 볼 수 있어요</div>
         <div id="tsKwPanel"></div>
       </div>
@@ -4641,6 +4699,7 @@ function filterCmt(type,btn){
 function showMore(){dispCount+=50;renderCmts()}
 
 function renderAll(data){
+  try{renderIntensity(data);}catch(e){}
   // 사이드바 아이템 locked 해제 (데이터 로드 완료)
   document.querySelectorAll('.sidebar-item.locked').forEach(b=>b.classList.remove('locked'));
   const n=data.length;
@@ -4811,7 +4870,7 @@ async function aiSentimentBatch(texts){
 async function aiInsight(vInfo,data){
   const el=document.getElementById('sumTxt');if(!el||!data.length)return;
   const localTxt=el.textContent;
-  el.innerHTML=`<span class="ai-ins-tag loading">AI 인사이트 생성 중…</span> ${esc(localTxt)}`;
+  el.innerHTML=`<span class="ai-ins-tag loading">AI가 요약하는 중…</span> ${esc(localTxt)}`;
   const code={Positive:'P',Negative:'N',Neutral:'U'};
   const byLike=[...data].sort((a,b)=>(b.likes||0)-(a.likes||0));
   const pick=[...byLike.slice(0,40),...byLike.filter(d=>d.sentiment==='Positive').slice(0,10),...byLike.filter(d=>d.sentiment==='Negative').slice(0,10)];
@@ -4822,7 +4881,7 @@ async function aiInsight(vInfo,data){
     const r=await fetch('/api/insight',{method:'POST',headers:{'Content-Type':'application/json'},
       body:JSON.stringify({session:_SESSION_TOKEN,title:vInfo.title,channel:vInfo.channel,stats,keywords,samples})});
     const d=r.ok?await r.json():null;
-    if(d&&d.insight){el.innerHTML=`<span class="ai-ins-tag">AI 인사이트</span> ${esc(d.insight)}`;patchHistory(window._curVid,{insightHTML:el.innerHTML});return;}
+    if(d&&d.insight){el.innerHTML=esc(d.insight);patchHistory(window._curVid,{insightHTML:el.innerHTML});return;}
   }catch(e){}
   el.textContent=localTxt;
 }
@@ -5323,7 +5382,7 @@ function drawHourChart(labels,counts,sents){
   dsWatch(canvas,()=>drawHourChart(labels,counts,sents));
   const cssW=Math.max(320,canvas.parentElement.clientWidth-40),cssH=260;
   const ctx=setupHiDpiCanvas(canvas,cssW,cssH);
-  const W=cssW,H=cssH,PL=44,PR=12,PT=26,PB=44,cw=W-PL-PR,ch=H-PT-PB;
+  const W=cssW,H=cssH,PL=44,PR=12,PT=34,PB=44,cw=W-PL-PR,ch=H-PT-PB;
   const max=dsNiceMax(Math.max(...counts,1));
   const n=counts.length,slot=cw/n,bw=Math.min(36,slot*0.5);
   const hot=new Set(detectHotBuckets(counts));
@@ -5334,10 +5393,11 @@ function drawHourChart(labels,counts,sents){
     for(let i=0;i<=4;i++){const y=PT+ch*(1-i/4);
       ctx.strokeStyle=i===0?DS_C.axis:DS_C.grid;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(PL,Math.round(y)+.5);ctx.lineTo(W-PR,Math.round(y)+.5);ctx.stroke();
       ctx.fillStyle=DS_C.t3;ctx.fillText((max*i/4).toLocaleString(),PL-10,y+4);}
+    const tops=[],peak=n>1&&Math.max(...counts)>0?counts.indexOf(Math.max(...counts)):-1;
     counts.forEach((c,i)=>{
       const cx=PL+slot*i+slot/2,x=cx-bw/2,s=sents[i];
       const delay=i/n*0.35,pp=Math.max(0,Math.min(1,(p-delay)/(1-delay||1)));
-      const h=(c/max)*ch*dsEase(pp),y=PT+ch-h;
+      const h=(c/max)*ch*dsEase(pp),y=PT+ch-h;tops.push([cx,y]);
       const dim=hover>=0&&hover!==i;
       if(hover===i){ctx.fillStyle='rgba(255,255,255,.04)';ctx.fillRect(PL+slot*i+2,PT,slot-4,ch);}
       ctx.globalAlpha=dim?.35:1;
@@ -5351,10 +5411,21 @@ function drawHourChart(labels,counts,sents){
         if(ctx.roundRect)ctx.roundRect(x,yy-hh,bw,hh,top?[4,4,1,1]:[1,1,1,1]);else ctx.rect(x,yy-hh,bw,hh);
         ctx.fill();yy-=v;});
       if(hot.has(i)&&p>=1&&h>0){ctx.save();ctx.globalAlpha=1;ctx.strokeStyle=`rgba(255,255,255,${(.2+.6*pulse).toFixed(3)})`;ctx.lineWidth=1.5;ctx.shadowColor='rgba(255,255,255,.5)';ctx.shadowBlur=8*pulse;ctx.beginPath();if(ctx.roundRect)ctx.roundRect(x-2,y-2,bw+4,h+2,[6,6,2,2]);else ctx.rect(x-2,y-2,bw+4,h+2);ctx.stroke();ctx.restore();ctx.globalAlpha=dim?.35:1;}
-      if(c>0&&pp>.6){ctx.globalAlpha=(dim?.35:1)*Math.min(1,(pp-.6)/.4);ctx.textAlign='center';ctx.font=DS_FONT(slot<46?10:11,hot.has(i)?600:500);ctx.fillStyle=hot.has(i)?'#fafafa':DS_C.t2;ctx.fillText(c.toLocaleString(),cx,y-8);}
+      if(c>0&&pp>.6&&i!==peak){ctx.globalAlpha=(dim?.35:1)*Math.min(1,(pp-.6)/.4);ctx.textAlign='center';ctx.font=DS_FONT(slot<46?10:11,hot.has(i)?600:500);ctx.fillStyle=hot.has(i)?'#fafafa':DS_C.t2;ctx.fillText(c.toLocaleString(),cx,y-11);}
       ctx.globalAlpha=dim?.4:1;ctx.textAlign='center';ctx.font=DS_FONT(11);ctx.fillStyle=hover===i?'#fafafa':DS_C.t3;if(slot>=46||i%2===0||hover===i)dsLabel2(ctx,labels[i],cx,H-PB+18);
       ctx.globalAlpha=1;
     });
+    // 댓글 수 흐름을 잇는 꺾은선
+    if(tops.length>1){ctx.globalAlpha=Math.min(1,p*1.2);ctx.beginPath();
+      tops.forEach(([x,y],i)=>{if(!i)ctx.moveTo(x,y);else{const [px,py]=tops[i-1],m=(px+x)/2;ctx.bezierCurveTo(m,py,m,y,x,y);}});
+      ctx.strokeStyle='rgba(250,250,250,.8)';ctx.lineWidth=1.4;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();
+      tops.forEach(([x,y],i)=>{ctx.beginPath();ctx.arc(x,y,hover===i?4:3,0,Math.PI*2);ctx.fillStyle=hover===i?'#fafafa':'#18191b';ctx.fill();ctx.strokeStyle='#fafafa';ctx.lineWidth=1.5;ctx.stroke();});
+      if(peak>=0&&p>.6){const [x,y]=tops[peak],t=`최다 ${counts[peak].toLocaleString()}개`;ctx.globalAlpha=Math.min(1,(p-.6)/.4);ctx.font=DS_FONT(11,600);
+        const w=ctx.measureText(t).width+16,bx=Math.max(PL,Math.min(W-w,x-w/2)),by=Math.max(0,y-30);
+        ctx.beginPath();if(ctx.roundRect)ctx.roundRect(bx,by,w,20,6);else ctx.rect(bx,by,w,20);ctx.fillStyle='#fafafa';ctx.fill();
+        ctx.fillStyle='#121314';ctx.textAlign='center';ctx.fillText(t,bx+w/2,by+14);
+        ctx.beginPath();ctx.arc(x,y,4,0,Math.PI*2);ctx.fillStyle='#fafafa';ctx.fill();}
+      ctx.globalAlpha=1;}
   }
   st.pulse=0;
   const t0=performance.now();
@@ -5373,12 +5444,45 @@ function drawHourChart(labels,counts,sents){
   canvas.onclick=e=>{const i=idxAt(e);if(i<0)return;dsTipHide();toggleTsBucketPanel(i);frame(st.p,st.hover,st.pulse);};
 }
 
+/* 감성 추이에서 눈여겨볼 지점 찾기: 역전 · 급변 · 최근 격차 추세 · 최대 격차
+   댓글이 적은 구간은 비율이 크게 흔들리므로 제외하고, 변화는 두 비율 차이 검정(z)을 통과한 것만 쓴다 */
+function sentInsights(labels,sents){
+  const V=sents.map((s,i)=>({i,n:s.total,pos:s.total?s.pos/s.total:0,neg:s.total?s.neg/s.total:0})).filter(v=>v.n>=8);
+  if(V.length<3)return [];
+  V.forEach(v=>v.gap=v.pos-v.neg);
+  const P=x=>Math.round(x*100),L=i=>String(labels[i]).replace(/\n/g,' ');
+  const z=(a,b,k)=>{const q=(a[k]*a.n+b[k]*b.n)/(a.n+b.n),se=Math.sqrt(q*(1-q)*(1/a.n+1/b.n));return se?Math.abs(a[k]-b[k])/se:0;};
+  const out=[],used=new Set();
+  const add=o=>{if(used.has(o.i))return;used.add(o.i);out.push(o);};
+  let last=null;
+  V.forEach(v=>{if(Math.abs(v.gap)<.05)return;
+    if(last&&Math.sign(v.gap)!==Math.sign(last.gap)&&Math.max(z(last,v,'pos'),z(last,v,'neg'))>=1.64){const up=v.gap>0;
+      add({i:v.i,w:3+Math.abs(v.gap-last.gap),k:up?'pos':'neg',t:up?'긍정이 부정을 앞질렀어요':'부정이 긍정을 앞질렀어요',d:`${L(v.i)} · 긍정 ${P(v.pos)}% / 부정 ${P(v.neg)}%`});}
+    last=v;});
+  const T=V.slice(-3),g=T.map(v=>Math.abs(v.gap)),same=T.every(v=>Math.sign(v.gap)===Math.sign(T[0].gap)),df=g[2]-g[0];
+  if(same&&Math.abs(df)>=.1&&(g[1]-g[0])*df>=0&&(g[2]-g[1])*df>=0&&Math.max(z(T[0],T[2],'pos'),z(T[0],T[2],'neg'))>=1.64)
+    add({i:T[2].i,from:T[0].i,w:2.5+Math.abs(df),k:'trend',t:df<0?'긍정·부정 격차가 좁아지고 있어요':'긍정·부정 격차가 벌어지고 있어요',d:`최근 3개 구간 · 격차 ${P(g[0])}%p → ${P(g[2])}%p`});
+  let best=null;
+  for(let j=1;j<V.length;j++)['neg','pos'].forEach(k=>{const a=V[j-1],b=V[j],c=b[k]-a[k];if(Math.abs(c)>=.15&&z(a,b,k)>=1.96&&!used.has(b.i)&&(!best||Math.abs(c)>Math.abs(best.c)))best={i:b.i,k,c,a,b};});
+  if(best)add({i:best.i,w:2+Math.abs(best.c),k:best.k,t:`${best.k==='pos'?'긍정':'부정'}이 갑자기 ${best.c>0?'늘었어요':'줄었어요'}`,d:`${L(best.i)} · ${P(best.a[best.k])}% → ${P(best.b[best.k])}%`});
+  const w=[...V].sort((a,b)=>Math.abs(b.gap)-Math.abs(a.gap))[0];
+  if(Math.abs(w.gap)>=.2)add({i:w.i,w:1,k:w.gap>0?'pos':'neg',t:`${w.gap>0?'긍정':'부정'} 쏠림이 가장 컸어요`,d:`${L(w.i)} · 긍정 ${P(w.pos)}% / 부정 ${P(w.neg)}%`});
+  return out.sort((a,b)=>b.w-a.w).slice(0,4).sort((a,b)=>a.i-b.i);
+}
+function renderSentInsights(list){
+  const el=document.getElementById('tsInsights');if(!el)return;
+  el.style.display=list.length?'':'none';
+  el.innerHTML=list.map((o,j)=>`<button class="tsi" data-j="${j}"><span class="tsi-n ${o.k}">${j+1}</span><span class="tsi-b"><b>${o.t}</b><span>${esc(o.d)}</span></span></button>`).join('');
+  const cv=document.getElementById('tsSentCanvas'),foc=j=>{if(cv&&cv._focus)cv._focus(j);};
+  el.querySelectorAll('.tsi').forEach(b=>{const j=+b.dataset.j;b.onmouseenter=b.onfocus=()=>foc(j);b.onmouseleave=b.onblur=()=>foc(-1);b.onclick=()=>showTsKwPanel(list[j].i);});
+}
+
 function drawSentChart(labels,sents,filter){
   const canvas=document.getElementById('tsSentCanvas');if(!canvas)return;
   dsWatch(canvas,()=>{canvas._vals=null;canvas._alpha=null;drawSentChart(labels,sents,filter);});
   const cssW=Math.max(320,canvas.parentElement.clientWidth-40),cssH=260;
   const ctx=setupHiDpiCanvas(canvas,cssW,cssH);
-  const W=cssW,H=cssH,PL=44,PR=16,PT=36,PB=44,cw=W-PL-PR,ch=H-PT-PB;
+  const W=cssW,H=cssH,PL=44,PR=16,PT=48,PB=44,cw=W-PL-PR,ch=H-PT-PB;
   const n=labels.length,stepX=cw/(n-1||1);
   const ALL=[{key:'pos',label:'긍정'},{key:'neg',label:'부정'},{key:'neu',label:'중립'}];
   const on=k=>filter==='all'||filter===k;
@@ -5387,6 +5491,8 @@ function drawSentChart(labels,sents,filter){
   const fromA=canvas._alpha||{pos:0,neg:0,neu:0};
   const st={hover:-1,cur:null,alpha:null,p:0};
   const X=i=>PL+i*stepX,Y=v=>PT+ch-v*ch;
+  const marks=filter==='all'?sentInsights(labels,sents):[];let focus=-1,pulse=1;renderSentInsights(marks);
+  const MC={pos:DS_C.pos,neg:DS_C.neg,trend:'#e5e7eb'};
   function path(vals){ctx.beginPath();vals.forEach((v,i)=>{const x=X(i),y=Y(v);if(!i)ctx.moveTo(x,y);else{const px=X(i-1),py=Y(vals[i-1]),mx=(px+x)/2;ctx.bezierCurveTo(mx,py,mx,y,x,y);}});}
   function frame(p,hover){
     st.p=p;ctx.clearRect(0,0,W,H);
@@ -5398,15 +5504,28 @@ function drawSentChart(labels,sents,filter){
     ALL.forEach(({key})=>{if(al[key]<=0.01)return;const c=DS_C[key];ctx.globalAlpha=al[key];
       const g=ctx.createLinearGradient(0,PT,0,PT+ch);g.addColorStop(0,hexToRgba(c,.18));g.addColorStop(1,hexToRgba(c,0));
       path(cur[key]);ctx.lineTo(X(n-1),PT+ch);ctx.lineTo(X(0),PT+ch);ctx.closePath();ctx.fillStyle=g;ctx.fill();
-      path(cur[key]);ctx.strokeStyle=c;ctx.lineWidth=2;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();
-      if(hover>=0){ctx.beginPath();ctx.arc(X(hover),Y(cur[key][hover]),4.5,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();ctx.strokeStyle='#18191b';ctx.lineWidth=2;ctx.stroke();}
+      path(cur[key]);ctx.strokeStyle=c;ctx.lineWidth=1.4;ctx.lineJoin='round';ctx.lineCap='round';ctx.stroke();
+      if(hover>=0){ctx.beginPath();ctx.arc(X(hover),Y(cur[key][hover]),3,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();ctx.strokeStyle='#18191b';ctx.lineWidth=1.5;ctx.stroke();}
+      ctx.globalAlpha=1;});
+    marks.forEach((m,j)=>{const x=X(m.i),c=MC[m.k],f=focus===j;ctx.globalAlpha=p*(focus>=0&&!f?.3:1);const A=ctx.globalAlpha,bl=f?1:pulse;
+      if(m.from!=null){ctx.fillStyle=`rgba(255,255,255,${f?.09:.045})`;ctx.fillRect(X(m.from),PT,x-X(m.from),ch);}
+      ctx.globalAlpha=A*(.25+.75*bl);ctx.strokeStyle=c;ctx.lineWidth=f?1.5:1;ctx.setLineDash([4,4]);ctx.beginPath();ctx.moveTo(x,PT+4);ctx.lineTo(x,PT+ch);ctx.stroke();ctx.setLineDash([]);
+      (m.k==='trend'?['pos','neg']:[m.k]).forEach(k=>{const y=Y(cur[k][m.i]);ctx.globalAlpha=A*.35*(1-bl);ctx.beginPath();ctx.arc(x,y,4+6*bl,0,Math.PI*2);ctx.fillStyle=DS_C[k];ctx.fill();ctx.globalAlpha=A*(.35+.65*bl);ctx.beginPath();ctx.arc(x,y,f?4:3,0,Math.PI*2);ctx.fillStyle='#18191b';ctx.fill();ctx.strokeStyle=DS_C[k];ctx.lineWidth=1.5;ctx.stroke();});
+      ctx.globalAlpha=A*(.45+.55*bl);ctx.beginPath();ctx.arc(x,PT-5,8,0,Math.PI*2);ctx.fillStyle=c;ctx.fill();ctx.fillStyle=m.k==='trend'?'#121314':'#fff';ctx.font=DS_FONT(11,600);ctx.textAlign='center';ctx.fillText(j+1,x,PT-1);
       ctx.globalAlpha=1;});
     ctx.textAlign='center';ctx.font=DS_FONT(11);labels.forEach((l,i)=>{if(stepX<46&&i%2&&hover!==i)return;ctx.fillStyle=hover===i?'#fafafa':DS_C.t3;dsLabel2(ctx,l,X(i),H-PB+18);});
     let lx=PL;ctx.textAlign='left';ctx.font=DS_FONT(12,500);
     ALL.forEach(({key,label})=>{ctx.globalAlpha=on(key)?1:.35;ctx.fillStyle=DS_C[key];if(ctx.roundRect){ctx.beginPath();ctx.roundRect(lx,9,8,8,2);ctx.fill();}else ctx.fillRect(lx,9,8,8);ctx.fillStyle=DS_C.t2;ctx.fillText(label,lx+13,17);lx+=ctx.measureText(label).width+30;});
     ctx.globalAlpha=1;
   }
-  dsAnimate(canvas,p=>frame(p,st.hover),650);
+  canvas._focus=j=>{focus=j;frame(st.p,st.hover);};
+  { // 등장 애니메이션이 끝나면 표시 지점만 계속 깜빡인다(움직임 줄이기 설정이면 고정)
+    if(canvas._raf)cancelAnimationFrame(canvas._raf);
+    const blink=marks.length&&!matchMedia('(prefers-reduced-motion: reduce)').matches,t0=performance.now();
+    const loop=now=>{const t=Math.max(0,Math.min(1,(now-t0)/650));if(t<1||canvas.offsetParent){pulse=blink&&t>=1?(Math.cos((now-t0-650)/300)+1)/2:1;frame(dsEase(t),st.hover);}
+      if(t<1||blink)canvas._raf=requestAnimationFrame(loop);};
+    canvas._raf=requestAnimationFrame(loop);
+  }
   canvas._vals=target;canvas._alpha={pos:on('pos')?1:0,neg:on('neg')?1:0,neu:on('neu')?1:0};
   canvas.onmousemove=e=>{const r=canvas.getBoundingClientRect(),mx=e.clientX-r.left;if(mx<PL-stepX/2||mx>W-PR+stepX/2){if(st.hover!==-1){st.hover=-1;frame(st.p,-1);}dsTipHide();return;}
     const i=Math.max(0,Math.min(n-1,Math.round((mx-PL)/stepX)));if(st.hover!==i){st.hover=i;frame(st.p,i);}dsTipShow(e,dsTipHtml(labels[i],sents[i]));};
@@ -5653,11 +5772,18 @@ function enhanceSol(root){
     box.dataset.done=1;
     const items=[...box.querySelectorAll('.sol-emo')].map(e=>({n:e.querySelector('.sol-emo-n')?.textContent||'',t:(e.querySelector('.sol-emo-t')?.textContent||'').replace(/^→\s*/,''),v:parseInt(e.querySelector('.sol-emo-v')?.textContent)||0,q:e.querySelector('.sol-emo-q')?.textContent||''}));
     const sum=items.reduce((a,b)=>a+b.v,0)||1;
-    const seg=items.map((m,i)=>`<i style="flex:${m.v/sum};background:${SOL_EMO_C[i%SOL_EMO_C.length]}" title="${m.n} ${m.v}%"><span>${Math.round(m.v/sum*100)}%</span></i>`).join('');
-    const rows=items.map((m,i)=>`<div class="se-row"><span class="se-dot" style="background:${SOL_EMO_C[i%SOL_EMO_C.length]}"></span><div class="se-main"><div class="se-top"><b>${m.n}</b>${m.t?`<span class="se-t">${m.t}</span>`:''}<span class="se-v">${Math.round(m.v/sum*100)}%</span></div>${m.q?`<div class="se-q">${m.q}</div>`:''}</div></div>`).join('');
+    const seg=items.map((m,i)=>`<i style="flex:${m.v/sum};--c:${SOL_EMO_C[i%SOL_EMO_C.length]};background:var(--c)" title="${m.n} ${m.v}%"><span>${Math.round(m.v/sum*100)}%</span></i>`).join('');
+    const rows=items.map((m,i)=>`<div class="se-row"><span class="se-dot" style="--c:${SOL_EMO_C[i%SOL_EMO_C.length]};background:var(--c)"></span><div class="se-main"><div class="se-top"><b>${m.n}</b>${m.t?`<span class="se-t">${m.t}</span>`:''}<span class="se-v">${Math.round(m.v/sum*100)}%</span></div>${m.q?`<div class="se-q">${m.q}</div>`:''}</div></div>`).join('');
     const tags=items.map((m,i)=>`<i style="flex:${m.v/sum}">${m.t?`<span class="se-tag"><b>${m.n}</b>→ ${m.t}</span>`:''}</i>`).join('');
     box.className='sol-emos2';box.innerHTML=`<div class="se-tags">${tags}</div><div class="se-bar">${seg}</div><div class="se-rows">${rows}</div>`;
   }
+  root.querySelectorAll('.sol-reply .sol-why').forEach(w=>{if(!w.dataset.k&&w.textContent.trim()){w.dataset.k=1;w.insertAdjacentHTML('afterbegin','<span class="sc-k">근거</span>');}});
+  root.querySelectorAll('.sol-diag').forEach(d=>{ // 알약 두 개 → 이름표가 붙은 칸
+    const pills=d.querySelector('.sol-pills');if(!pills)return;
+    const type=pills.querySelector('.sol-pill:not(.ghost)')?.textContent.trim()||'',tone=(pills.querySelector('.sol-pill.ghost')?.textContent||'').replace(/^\s*톤\s*·\s*/,'').trim(),sit=d.querySelector('p')?.textContent.trim()||'';
+    const cell=(k,v)=>v?`<div class="sd-cell"><div class="sd-k">${k}</div><div class="sd-v">${esc(v)}</div></div>`:'';
+    d.className='sol-diag2';d.innerHTML=`<div class="sd-top">${cell('여론 유형',type)}${cell('권장 대응 톤',tone)}</div>${sit?`<div class="sd-sit"><div class="sd-k">상황 진단</div><p>${esc(sit)}</p></div>`:''}`;
+  });
   { // 피해야 할 대응 → 콘텐츠 대응 카드 묶음에 합치기
     const av=root.querySelector('.sol-avoid'),grid=root.querySelector('.sol-grid');
     if(av&&grid){
@@ -5673,6 +5799,30 @@ function enhanceSol(root){
     n.innerHTML=`<span class="sc-num">${num}</span>${rest.length?`<span class="sc-for">${rest.join(' · ')}</span>`:''}`;
     const why=c.querySelector('.sol-why');if(why&&why.textContent.trim())why.innerHTML=`<span class="sc-k">왜</span>${why.innerHTML}`;
   });
+}
+
+/* 감정 강도: 강한/약한 긍정·부정 분포와 그룹별 반응 */
+function renderIntensity(data){
+  const sec=document.getElementById('intSec'),b=document.getElementById('intBody');if(!sec||!b)return;
+  const G=[{k:'p2',n:'강한 긍정',c:'#0f9a5c',f:d=>d.sentiment==='Positive'&&d.strength>=2},{k:'p1',n:'약한 긍정',c:'#3fb27f',f:d=>d.sentiment==='Positive'&&!(d.strength>=2)},{k:'u',n:'중립',c:'#5b5f66',f:d=>d.sentiment!=='Positive'&&d.sentiment!=='Negative'},{k:'n1',n:'약한 부정',c:'#e2666b',f:d=>d.sentiment==='Negative'&&!(d.strength>=2)},{k:'n2',n:'강한 부정',c:'#d32f36',f:d=>d.sentiment==='Negative'&&d.strength>=2}];
+  const N=data.length;if(!N){sec.style.display='none';return;}
+  const S=G.map(g=>{const a=data.filter(g.f);const likes=a.reduce((x,d)=>x+(+d.likes||0),0);const len=a.reduce((x,d)=>x+(d.text||'').length,0);return {...g,cnt:a.length,pct:a.length/N*100,avgL:a.length?likes/a.length:0,avgLen:a.length?len/a.length:0};});
+  const pos=S[0].cnt+S[1].cnt,neg=S[3].cnt+S[4].cnt,strong=S[0].cnt+S[4].cnt;
+  const hasStr=data.some(d=>d.strength>=2);
+  const fmt=v=>v>=1000?(v/1000).toFixed(1)+'k':Math.round(v).toLocaleString();
+  const bar=S.filter(g=>g.cnt).map(g=>`<i style="flex:${g.cnt};background:${g.c}" title="${g.n} ${g.cnt}개">${g.pct>=6?`<span>${Math.round(g.pct)}%</span>`:''}</i>`).join('');
+  const top=[...S].filter(g=>g.cnt>=3).sort((a,b)=>b.avgL-a.avgL)[0];
+  const pS=pos?S[0].cnt/pos*100:0,nS=neg?S[4].cnt/neg*100:0;
+  let ins=[];
+  if(hasStr){
+    ins.push(`전체 댓글의 <b>${Math.round(strong/N*100)}%</b>가 강한 감정을 드러냈어요.`);
+    if(neg&&pos)ins.push(nS>pS+10?`부정 댓글이 긍정보다 감정이 더 격해요 (강한 비율 ${Math.round(nS)}% vs ${Math.round(pS)}%).`:pS>nS+10?`긍정 댓글이 부정보다 더 열정적이에요 (강한 비율 ${Math.round(pS)}% vs ${Math.round(nS)}%).`:`긍정·부정의 감정 세기는 비슷해요.`);
+    if(top)ins.push(`좋아요를 가장 많이 받는 건 <b>${top.n}</b> 댓글이에요 (평균 ${fmt(top.avgL)}개).`);
+  }else ins.push('이 기록은 강도 정보가 없어 강·약을 나누지 못했어요. 새로 분석하면 표시됩니다.');
+  b.innerHTML=`<div class="int-bar">${bar}</div>
+  <div class="int-grid">${S.map(g=>`<div class="int-cell"><div class="int-h"><span class="int-dot" style="background:${g.c}"></span>${g.n}</div><div class="int-v">${g.cnt.toLocaleString()}<small>개 · ${Math.round(g.pct)}%</small></div><div class="int-m">평균 좋아요 ${fmt(g.avgL)} · 평균 ${Math.round(g.avgLen)}자</div></div>`).join('')}</div>
+  <div class="int-ins">${ins.map(x=>`<div>${x}</div>`).join('')}</div>`;
+  sec.style.display='';
 }
 function patchHistory(vid,patch){
   if(!vid)return;const tryPatch=(n)=>{const list=loadHistoryList();const h=list.find(x=>x.vid===vid);
