@@ -3070,8 +3070,8 @@ body *{letter-spacing:-.01em !important}
     <div id="subpage-timeseries" class="sub-page" style="display:none">
       <div class="ts-section fu" style="animation-delay:.08s">
         <div class="sec-zone-title" style="margin-bottom:8px">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M2 2v10.5A1.5 1.5 0 0 0 3.5 14H14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M5 10.5c2 0 1.8-5.5 4-5.5s2 3 4.8 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
-          감정 추이
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M1.5 11.5l4.2-4.2 2.8 2.8 5.8-5.8M10.3 4.3h4v4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          시간별 감정 흐름
         </div>
         <div class="ts-sent-filters" style="display:flex;gap:8px;margin-bottom:16px;flex-wrap:wrap">
           <button class="ts-fb active" onclick="tsSentFilter('all',this)">전체 비율</button>
@@ -3085,7 +3085,7 @@ body *{letter-spacing:-.01em !important}
       </div>
       <div class="ts-section fu" style="margin-top:24px">
         <div class="sec-zone-title" style="margin-bottom:18px">
-          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M4.6 8h1.6M9.8 8h1.6" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="2.7" cy="8" r="1.7" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="8" r="2" fill="currentColor"/><circle cx="13.3" cy="8" r="1.7" stroke="currentColor" stroke-width="1.4"/></svg>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6.3" stroke="currentColor" stroke-width="1.5"/><path d="M8 4.4V8l2.4 1.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
           타임라인
         </div>
         <div id="tsInfo" style="font-size:13px;font-weight:700;color:var(--white);background:rgba(255,255,255,.04);border-radius:10px;padding:12px 18px;margin-bottom:18px;letter-spacing:.1px;line-height:1.6"></div>
@@ -5343,7 +5343,7 @@ function buildTimeSeries(data){
   _tsBucketSlices=bucketSlices;
 
   drawHourChart(bucketLabels,bucketCounts,bucketSent);
-  drawSentChart(bucketLabels,bucketSent,'all');
+  drawSentChart(bucketLabels,bucketSent,'all'); document.querySelectorAll('.ts-fb').forEach((b,i)=>b.classList.toggle('active',i===0)); // 그래프가 전체로 돌아가면 버튼도 함께
   tsCurSentFilter='all';
   renderHotBuckets(bucketCounts,bucketLabels,bucketSlices);
 
