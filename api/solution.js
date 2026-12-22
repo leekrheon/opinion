@@ -7,7 +7,8 @@
  * POST body: { session, title, channel, stats, keywords, samples:[{t,s,l}] }
  * 응답: { solution: { situation, type, tone, actions:[{title,how,why,ref}], replies:[{text,ref}], avoid:[{what,why}] } }
  */
-import { decrypt } from './_crypto.js';
+import { openSession } from './_crypto.js';
+import { AI_URL, AI_MODEL, aiKeyOf, ownKeyError } from './_ai.js';
 
 const KB = `[근거 지식 베이스 — 웹 검색으로 확인한 연구. 이 목록의 이론만 근거로 인용한다]
 
@@ -72,9 +73,10 @@ export default async function handler(req, res) {
   if (origin) { let oh = ''; try { oh = new URL(origin).hostname; } catch {} if (oh !== host) return res.status(403).json({ error: 'Forbidden' }); }
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method Not Allowed' });
   const { session, title, channel, stats, keywords, samples } = req.body ?? {};
-  if (!session || !decrypt(session)) return res.status(401).json({ error: '세션이 만료되었습니다.' });
+  const s = session && openSession(session);
+  if (!s) return res.status(401).json({ error: '세션이 만료되었습니다.' });
   if (!stats || !Array.isArray(samples)) return res.status(400).json({ error: 'stats, samples 필요' });
-  const apiKey = process.env.OPENROUTER_API_KEY;
+  const apiKey = aiKeyOf(s);
   if (!apiKey) return res.status(503).json({ error: 'AI 분석이 설정되지 않았습니다.' });
 
   const S = { P: '긍정', N: '부정', U: '중립' };
@@ -90,17 +92,21 @@ export default async function handler(req, res) {
 ${lines}`;
 
   try {
-    const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    const r = await fetch(AI_URL, {
       method: 'POST',
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json', 'X-Title': 'Opinion' },
       body: JSON.stringify({
-        model: process.env.OPENROUTER_INSIGHT_MODEL || process.env.OPENROUTER_MODEL || 'google/gemini-3.1-flash-lite',
+        model: process.env.OPENROUTER_INSIGHT_MODEL || AI_MODEL(),
         messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: user }],
         temperature: 0.3, max_tokens: 2400, response_format: { type: 'json_object' }, reasoning: { enabled: false },
       }),
     });
-    if (!r.ok) return res.status(502).json({ error: 'AI 요청 실패' });
-    const d = await r.json();
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok || d.error) {
+      const own = s.own && ownKeyError(r.ok ? d.error?.code : r.status);
+      if (own) return res.status(402).json(own);
+      return res.status(502).json({ error: 'AI 요청 실패' });
+    }
     let txt = d?.choices?.[0]?.message?.content || '';
     txt = txt.replace(/^```(?:json)?\s*|\s*```$/g, '');
     const m = txt.match(/\{[\s\S]*\}/);

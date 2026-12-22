@@ -9,12 +9,13 @@
  * 응답: { labels: ('P'|'N'|'U'|null)[] }   null = 모델이 판정 못함 → 클라이언트가 로컬 분석으로 대체
  *
  * Vercel 환경변수:
- *   OPENROUTER_API_KEY  — OpenRouter 키 (필수, 코드에 절대 쓰지 말 것)
+ *   OPENROUTER_API_KEY  — 게스트·멤버스용 OpenRouter 키 (BYOK는 사용자 키만 사용)
  *   OPENROUTER_MODEL    — 선택, 기본 google/gemini-3.1-flash-lite
  *   SESSION_SECRET      — 기존과 동일
  */
 
-import { decrypt } from './_crypto.js';
+import { openSession } from './_crypto.js';
+import { AI_URL, AI_MODEL, aiKeyOf, ownKeyError } from './_ai.js';
 
 const MAX_ITEMS = 200;     // 요청당 댓글 수
 const MAX_CHARS = 600;     // 이 길이까지는 전문 그대로 전송
@@ -45,14 +46,15 @@ export default async function handler(req, res) {
   if (req.method !== 'POST') return res.status(405).json({ error: 'Method Not Allowed' });
 
   const { session, items } = req.body ?? {};
-  if (!session || !decrypt(session)) {
+  const s = session && openSession(session);
+  if (!s) {
     return res.status(401).json({ error: '세션이 만료되었습니다. 다시 로그인해주세요.' });
   }
   if (!Array.isArray(items) || !items.length || items.length > MAX_ITEMS) {
     return res.status(400).json({ error: `items는 1~${MAX_ITEMS}개 배열이어야 합니다.` });
   }
 
-  const apiKey = process.env.OPENROUTER_API_KEY;
+  const apiKey = aiKeyOf(s);
   if (!apiKey) return res.status(503).json({ error: 'AI 분석이 설정되지 않았습니다.' });
 
   const lines = items.map((t, i) =>
@@ -60,7 +62,7 @@ export default async function handler(req, res) {
   ).join('\n');
 
   try {
-    const r = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+    const r = await fetch(AI_URL, {
       method: 'POST',
       headers: {
         Authorization: `Bearer ${apiKey}`,
@@ -68,7 +70,7 @@ export default async function handler(req, res) {
         'X-Title': 'Opinion',
       },
       body: JSON.stringify({
-        model: process.env.OPENROUTER_MODEL || 'google/gemini-3.1-flash-lite',
+        model: AI_MODEL(),
         temperature: 0,
         reasoning: { enabled: false },   // 사고 토큰 끄기 → 비용·속도 절감
         max_tokens: items.length * 6 + 20,
@@ -81,6 +83,8 @@ export default async function handler(req, res) {
     const d = await r.json();
     if (!r.ok || d.error) {
       console.error('[/api/sentiment] upstream:', d.error?.message || r.status);
+      const own = s.own && ownKeyError(r.ok ? d.error?.code : r.status);
+      if (own) return res.status(402).json(own);
       return res.status(502).json({ error: 'AI 분석 요청 실패' });
     }
 
