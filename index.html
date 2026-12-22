@@ -2066,6 +2066,7 @@ canvas{display:block}
 .cb-t{line-height:1.45;font-weight:400;word-break:keep-all;overflow-wrap:anywhere}
 .cb-l3 .cb-t,.cb-l2 .cb-t{font-weight:500}
 .cb-meta{display:flex;gap:8px;font-size:10.5px;font-weight:600;opacity:.6}
+.cb-emo{align-self:flex-start;font-size:.82em;font-weight:600;line-height:1.3;opacity:.8;margin-bottom:2px}
 .cb-ts{align-self:flex-start;font-size:10px;font-weight:700;padding:2px 6px;border-radius:6px;background:rgba(0,0,0,.08)}
 .cb[data-s="pos"] .cb-in{--bg:#1fae6c;--fg:#ffffff}
 .cb[data-s="neg"] .cb-in{--bg:#e04a50;--fg:#ffffff}
@@ -2519,7 +2520,7 @@ button{white-space:nowrap}
 #mobileHistBtn:active{background:var(--fill-h) !important}
 .th-tag{position:absolute;left:0;top:0;padding:4px 9px;border-radius:8px;background:rgba(18,19,20,.72);color:#fff;font-size:11px;font-weight:600;line-height:1.3;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .4s}
 </style>
-<script src="crowd.js?v=20261222d" defer></script>
+<script src="crowd.js?v=20261222e" defer></script>
 <script defer src="login-bg.js?v=20261222b"></script>
 <script defer src="fandom.js?v=20261222b"></script>
 </head>
@@ -5144,7 +5145,7 @@ async function aiPing(){
   return false;
 }
 function normCmt(t){return String(t||'').replace(/\s+/g,' ').trim()}
-const _aiStrength=new Map();
+const _aiStrength=new Map(),_aiEmotion=new Map();
 async function aiSentimentBatch(texts,onProg){
   const map=new Map();
   const uniq=[...new Set(texts.map(normCmt))].filter(t=>t.replace(/[\sㅋㅎㅠㅜ.!?~^]/g,'').length>=2);
@@ -5159,7 +5160,7 @@ async function aiSentimentBatch(texts,onProg){
       try{
         const r=await fetch('/api/sentiment',{method:'POST',headers:{'Content-Type':'application/json'},
           body:JSON.stringify({items:chunk})});
-        if(r.ok){const d=await r.json();(d.labels||[]).forEach((l,i)=>{if(L[l]){map.set(chunk[i],L[l]);if(d.strength)_aiStrength.set(chunk[i],d.strength[i]||0);}});}
+        if(r.ok){const d=await r.json();(d.labels||[]).forEach((l,i)=>{if(L[l]){map.set(chunk[i],L[l]);if(d.strength)_aiStrength.set(chunk[i],d.strength[i]||0);if(d.emotions)_aiEmotion.set(chunk[i],d.emotions[i]||'');}});}
       }catch(e){/* 로컬 분석으로 대체 */}
       done++;
       if(onProg)onProg(done,chunks.length);
@@ -5289,7 +5290,8 @@ async function run(){
       sentiment:sentOf(c.text),
       strength:_aiStrength.get(normCmt(c.text))??(sentOf(c.text)==='Neutral'?0:1),
       strengthAI:aiMap.has(normCmt(c.text)),
-      replies:(c.replies||[]).map(r=>({...r,sentiment:sentOf(r.text)})),
+      emotion:_aiEmotion.get(normCmt(c.text))||'', // 댓글 분석 AI가 고른 세부 감정(군중 동작에 사용)
+      replies:(c.replies||[]).map(r=>({...r,sentiment:sentOf(r.text),strength:_aiStrength.get(normCmt(r.text)),emotion:_aiEmotion.get(normCmt(r.text))||''})),
     }));
     filtered=allData;
     if(window.Crowd){Crowd.colorize(allData);setProg(88,'감정 분석 결과 반영 중...');await new Promise(r=>setTimeout(r,1800));}

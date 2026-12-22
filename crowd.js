@@ -7,6 +7,8 @@
    · 좋아요             → 영향력. 같은 감정의 사람들이 좋아요 많은 사람 주위로 모이고, 몸·말풍선이 커진다.
    · 답글               → 모여 있는 무리 = 답글이 많은 댓글. 가운데가 원댓글 작성자, 둘러선 사람이 실제 답글 작성자다(재생 화면).
                          답글이 없는 사람은 무리를 짓지 않고 자기 시간대 근처를 거닌다.
+   · 세부 감정(AI)      → 동작. 분노=주먹 흔들기·던지기, 실망=고개 떨굼, 불안=머리 감싸고 두리번, 조롱=손가락질하며 비웃기,
+                         혐오=고개 돌리고 밀어내기, 응원=두 팔 흔들기, 호감=머리 위 하트, 유머=배 잡고 웃기. AI가 고른 감정이 없으면 동작도 없다.
    · 감정 강도(AI 1/2)  → 색 농도와 반응 크기.
    · 감정 전염          → 누군가 반응하면 주변의 같은 감정은 따라 하고, 반대 감정은 물러서며, 중립은 그쪽을 본다.
    API: start(el)→Promise · feed(count,max,items) · colorize(data) · timeline(data) · active() · stop() */
@@ -148,9 +150,28 @@
     if(st.sentMap)paint(p,true);
     st.people.push(p);return p;
   }
+  /* 세부 감정 → 동작. 값은 댓글 분석 AI가 고른 것만 쓴다 */
+  const EMO={A:['분노','fist',1.9],D:['실망·서운함','slump',3.2],W:['불안·걱정','worry',2.8],M:['경멸·조롱','scorn',2.4],H:['혐오·비난','disgust',2.4],C:['동정·응원','cheer',2.6],L:['기대·호감','heart',2.6],F:['유머·밈','laugh',1.8]};
+  function actOf(p){
+    const e=EMO[p.emo];
+    if(e)return p.emo==='A'&&p.strength>=2?['throw',1.15]:[e[1],e[2]];
+    return !st.hasEmo&&p.strength>=2?(p.sent==='pos'?['laugh',1.8]:p.sent==='neg'?['throw',1.15]:null):null; // 세부 감정이 없는 예전 기록
+  }
+  /* u=0~1 진행도. y=위로, tx/tz=몸 기울기, h*=고개, aL·aR=팔 들기(음수=위), zL·zR=팔 벌림 */
+  function pose(k,u,t,ph){
+    const e=Math.min(1,u*6,(1-u)*6),S=(f,a)=>Math.sin(t*f+ph)*a;
+    const q=k==='fist'?{y:Math.abs(S(9,.04)),tx:.1,hx:.05,aR:-2.35+S(13,.4),aL:-.25,zR:.05,zL:-.2}
+      :k==='slump'?{tx:.3,hx:.55,hy:S(2.6,.22),aL:-.3,aR:-.3,zL:.04,zR:-.04}
+      :k==='worry'?{tz:S(16,.025),tx:.08,hx:.1,hy:S(3.4,.65),aL:-2.6,aR:-2.6,zL:.5,zR:-.5}
+      :k==='scorn'?{y:Math.abs(S(11,.025)),tx:-.16,hx:-.2+S(11,.06),aR:-1.5+S(7,.14),zR:0,aL:-.2,zL:-.3}
+      :k==='disgust'?{tx:-.24,hy:.95,hx:.05,aL:-1.4+S(6,.2),aR:-1.4+S(6,.2),zL:0,zR:0}
+      :k==='cheer'?{y:Math.abs(S(5,.09)),tz:S(5,.07),aL:-2.95,aR:-2.95,zL:-.2+S(5,.35),zR:.2+S(5,.35)}
+      :k==='heart'?{y:Math.abs(S(3.5,.03)),tz:S(3.5,.12),aL:-2.8,aR:-2.8,zL:.55,zR:-.55}:{};
+    const o={};['y','tx','tz','hx','hy'].forEach(n=>o[n]=(q[n]||0)*e);['aL','aR','zL','zR'].forEach(n=>o[n]=q[n]||0);return o;
+  }
   function paint(p,now){
     const s=st.sentMap.get(p.c.text);if(!s)return;
-    p.sent=K[s.sentiment]||'neu';p.strength=s.strength??(p.sent==='neu'?0:1);
+    p.sent=K[s.sentiment]||'neu';p.strength=s.strength??(p.sent==='neu'?0:1);p.emo=EMO[s.emotion]?s.emotion:'';
     p.target=lin(colorOf(p.sent,p.strength));if(now)p.mat.color.copy(p.target);
   }
   function removePerson(p){
@@ -228,6 +249,7 @@
         if(d2<minD*minD){const d=Math.sqrt(d2)||.01;const k=(minD-d)*10;fx-=dx/d*k;fz-=dz/d*k;}}
       if(!spot&&st.threads)for(const t of st.threads.values()){if(!t.on)continue;const dx=ax-t.x,dz=az-t.z,d=Math.hypot(dx,dz)||1,keep=(2.75+.07*t.n)*st.cs;if(d<keep){const k=(keep-d)*14+.6,s2=dx*a.vz-dz*a.vx>=0?1:-1;fx+=dx/d*k-dz/d*s2*.8;fz+=dz/d*k+dx/d*s2*.8;}} // 대화 무리 사이로 끼어들지 않는다
       if(!spot&&a.react==='recoil'&&st.t<a.reactUntil&&a.reactSrc){const dx=ax-a.reactSrc.g.position.x,dz=az-a.reactSrc.g.position.z,d=Math.hypot(dx,dz)||1;fx+=dx/d*1.8;fz+=dz/d*1.8;}
+      if(a.act&&!a.inTh){fx*=.15;fz*=.15;a.vx*=Math.pow(.02,dt);a.vz*=Math.pow(.02,dt);} // 감정 동작 중에는 멈춰 선다
       a.fx=fx;a.fz=fz;
     }
     const maxV=1.05*walkMul;
@@ -342,7 +364,7 @@
       const max=[90,110,130,150][lv]; // 웬만한 길이는 다 보여 주고, 아주 긴 댓글만 더보기
       const body=tr.ts?(tr.t.replace(tr.ts,'').trim()||tr.t):tr.t;
       const cut=body.length>max;
-      inner=`${tr.ts?`<span class="cb-ts">▶ ${tr.ts}</span>`:''}<span class="cb-t">${typeHTML(cut?body.slice(0,max-1)+'…':body)}</span>${cut?'<button class="cb-more">더보기</button>':''}`;
+      inner=`${EMO[p.emo]?`<span class="cb-emo">${EMO[p.emo][0]}</span>`:''}${tr.ts?`<span class="cb-ts">▶ ${tr.ts}</span>`:''}<span class="cb-t">${typeHTML(cut?body.slice(0,max-1)+'…':body)}</span>${cut?'<button class="cb-more">더보기</button>':''}`;
     }
     b.innerHTML=`<div class="cb-in">${inner}<i class="cb-tail"></i></div>`;
     if(p.sent)b.dataset.s=p.sent;
@@ -353,6 +375,7 @@
     const o={p,el:b,born:st.t,life:kind==='big'?Math.max(5,2.6+shown/5):2.2,big:kind==='big'}; p.talkUntil=st.t+o.life; // 읽는 속도 기준
     st.bub.push(o);p.lastTalk=st.t;
     requestAnimationFrame(()=>requestAnimationFrame(()=>b.classList.add('on')));
+    if(kind==='big'&&!p.act&&actOf(p))p.nextAct=st.t+.25; // 말하면서 그 감정의 동작을 한다
     if(kind==='big'||p.strength>=2)contagion(p);
     if(kind==='big'&&p.goal&&p.state==='talk'){const q=p.goal;setTimeout(()=>{if(st&&q.g.parent&&!st.bub.some(x=>x.p===q)&&st.t-q.lastTalk>1.5)tryBig(q);},1600);}
     // 답글이 있으면 잠시 후 답글 작성자가 이어서 말한다
@@ -361,7 +384,7 @@
   }
   function project(p,out){out.copy(p.g.position);out.y=1.95*p.size*st.cs+p.g.position.y;out.project(st.cam);return [(out.x*.5+.5)*st.W,(-out.y*.5+.5)*st.H];}
   /* 큰 말풍선은 화면 위 사각형이 다른 큰 말풍선과 겹치지 않을 때만 */
-  function estRect(p){const [x,y]=project(p,st.tmp);const lv=Math.min(3,Math.floor(Math.log10(1+p.tr.likes)));const w=[125,150,175,200][lv],fs=[9,10,11.5,13][lv],len=Math.min([90,110,130,150][lv],p.tr.t.length),lines=Math.max(1,Math.ceil(len*fs*1.02/(w-20))),h=16+lines*fs*1.45+(p.tr.ts?16:0);return {l:x-w/2,r:x+w/2,t:y-h-12,b:y};}
+  function estRect(p){const [x,y]=project(p,st.tmp);const lv=Math.min(3,Math.floor(Math.log10(1+p.tr.likes)));const w=[125,150,175,200][lv],fs=[9,10,11.5,13][lv],len=Math.min([90,110,130,150][lv],p.tr.t.length),lines=Math.max(1,Math.ceil(len*fs*1.02/(w-20))),h=16+lines*fs*1.45+(p.tr.ts?16:0)+(p.emo?14:0);return {l:x-w/2,r:x+w/2,t:y-h-12,b:y};}
   function overlaps(r){
     for(const b of st.bub){const e=b.el.firstChild.getBoundingClientRect(),s=st.el.getBoundingClientRect();
       const q={l:e.left-s.left-18,r:e.right-s.left+18,t:e.top-s.top-14,b:e.bottom-s.top+14};
@@ -492,7 +515,7 @@
 
     for(const p of st.people){
       p.g.scale.setScalar((p.viaDoor?Math.min(1,.4+Math.max(0,st.t-(p.entry?p.entry.t0:p.born))*1.2):Math.min(1,(st.t-p.born)*2.2))*p.size*st.cs);
-      const moving=p.speed>.25;
+      const moving=p.speed>.25&&!p.act;
       // 바라보기: 반응 중이면 반응 대상(물러설 땐 반대), 답글이면 원댓글, 이동 중이면 진행 방향, 아니면 가까운 영향력자
       let tx=null,tz=null;
       const reacting=st.t<p.reactUntil&&p.reactSrc&&p.reactSrc.g.parent;
@@ -507,12 +530,11 @@
       p.g.rotation.y+=((yaw-p.g.rotation.y+Math.PI*3)%(Math.PI*2)-Math.PI)*Math.min(1,dt*2.6);
       // 동작
       const tr=p.tr,talking=st.t-p.lastTalk<1.5;
-      let y=0,tiltX=0,tiltZ=0,headX=0,headZ=0;
-      if(p.strength>=2&&(p.sent==='pos'||p.sent==='neg')&&!moving&&!st.paused){
-        if(p.nextAct==null)p.nextAct=st.t+3+Math.random()*8;
-        if(!p.act&&st.t>p.nextAct&&st.t>=(p.talkUntil||0)){p.act={k:p.sent==='pos'?'laugh':'throw',t0:st.t,dur:p.sent==='pos'?1.8:1.15,thrown:false};}
-      }
-      if(p.act&&(moving||st.t-p.act.t0>p.act.dur)){p.act=null;p.nextAct=st.t+7+Math.random()*10;}
+      let y=0,tiltX=0,tiltZ=0,headX=0,headY=0,headZ=0,ps=null;
+      {const A=!st.paused&&!p.act&&!p.entry&&!(p.inTh&&!p.settled)&&actOf(p);
+        if(A){if(p.nextAct==null)p.nextAct=st.t+2+Math.random()*7;
+          if(st.t>p.nextAct)p.act={k:A[0],t0:st.t,dur:A[1],thrown:false};}}
+      if(p.act&&st.t-p.act.t0>p.act.dur){p.act=null;p.nextAct=st.t+(p.strength>=2?6:9)+Math.random()*9;}
       if(moving){const ph=p.walkPh||0;y=Math.abs(Math.cos(ph))*Math.min(.03,p.speed*.015);tiltZ=Math.sin(ph)*.015;tiltX=.03;}
       else{
         y=Math.sin(st.t*2+p.phase)*.012;headX=Math.sin(st.t*1.8+p.phase)*.07;
@@ -532,9 +554,10 @@
       }
       if(p.act){const u=(st.t-p.act.t0)/p.act.dur,env=Math.sin(Math.min(1,u)*Math.PI);
         if(p.act.k==='laugh'){y=Math.abs(Math.sin(st.t*14))*.045*env;tiltX=-.2*env;headX=-.32*env;}
+        else if(p.act.k!=='throw'){ps=pose(p.act.k,u,st.t,p.phase);y=ps.y;tiltX=ps.tx;tiltZ=ps.tz;headX=ps.hx;headY=ps.hy;headZ=0;}
         else{const w=u<.45?u/.45:u<.65?1-(u-.45)/.2*1.6:-.6+(u-.65)/.35*.6;tiltX=w<0?.18*(-w/.6):-.06*w;
           if(!p.act.thrown&&u>=.52){p.act.thrown=true;throwObj(p);}}}
-      p.g.position.y=y;p.body.rotation.x=tiltX;p.body.rotation.z=tiltZ;p.head.rotation.x=headX;p.head.rotation.z=headZ;
+      p.g.position.y=y;p.body.rotation.x=tiltX;p.body.rotation.z=tiltZ;p.head.rotation.x=headX;p.head.rotation.y=headY;p.head.rotation.z=headZ;
       // 팔다리: 걷기 = 다리·팔 교차 스윙, 말하기 = 한 팔을 들어 제스처, 환호 = 두 팔 위로, 물러섬 = 두 팔 앞으로
       {const L=Math.min(1,dt*10);let lA=0,lB=0,aL=0,aR=0,zL=.06,zR=-.06;
        // 보폭 연동: 실제 이동 거리만큼만 다리 위상이 진행(한 걸음 ≈ 0.42m×크기), 진폭도 속도에 비례
@@ -542,7 +565,7 @@
        const amp=Math.min(.38,p.speed*.32);p.walkAmp=(p.walkAmp||0)+(amp-(p.walkAmp||0))*Math.min(1,dt*6);
        if(p.walkAmp>.01){lA=Math.sin(p.walkPh)*p.walkAmp;lB=-lA;aL=-lA*.7;aR=lA*.7;}
        const speaking=st.t<(p.talkUntil||0);
-       if(!speaking&&p.huddling&&st.t<p.huddleUntil)p.head.rotation.x=Math.sin(st.t*2.2+p.phase)*.08; // 듣는 사람 끄덕임
+       if(!speaking&&!p.act&&p.huddling&&st.t<p.huddleUntil)p.head.rotation.x=Math.sin(st.t*2.2+p.phase)*.08; // 듣는 사람 끄덕임
        if(speaking){ // 팔 동작은 댓글 내용에 근거: 기본은 작은 손짓
          const t=p.tr.t,sw=Math.sin(st.t*4.5+p.phase);
          const praise=/최고|사랑|응원|대박|감사|고마|레전드|미쳤|좋아/.test(t),complain=/왜|별로|실망|짜증|화나|어이없|아쉽|이해가 안|최악/.test(t);
@@ -551,7 +574,8 @@
          else if(p.sent==='pos'&&p.strength>=2&&praise){aL=aR=-1.35+sw*.1;zL=.25;zR=-.25;} // 강한 칭찬 → 두 팔 들어 환호
          else if(p.sent==='neg'&&p.strength>=2&&complain){aL=aR=-.35;zL=.45;zR=-.45;}      // 강한 불만 → 팔 벌려 어이없음
          else{aR=-.38+sw*.12;zR=-.12;}}                                     // 그 외 → 가벼운 손짓
-       if(p.act&&!speaking){const u=(st.t-p.act.t0)/p.act.dur;
+       if(ps){aL=ps.aL;aR=ps.aR;zL=ps.zL;zR=ps.zR;}
+       else if(p.act){const u=(st.t-p.act.t0)/p.act.dur;
          if(p.act.k==='laugh'){aL=aR=-.55;zL=-.35;zR=.35;}                     // 배를 잡고 웃음
          else{if(u<.45){aR=-2.6*(u/.45);zR=-.1;}else if(u<.65){aR=-2.6+(u-.45)/.2*2.1;zR=-.1;}else{aR=-.5*(1-(u-.65)/.35);}}} // 팔을 뒤로 들었다 앞으로 내리꽂음
        if(reacting&&!speaking&&!p.act){if(p.react==='cheer'){aR=-.7;zR=-.15;}else if(p.react==='recoil'){aL=aR=-.45;}else if(p.react==='stomp'){zL=.25;zR=-.25;}}
@@ -650,7 +674,7 @@
     },
     colorize(data){
       if(!st||!Array.isArray(data))return;
-      st.sentMap=new Map();data.forEach(d=>{st.sentMap.set(d.text,d);(d.replies||[]).forEach(r=>st.sentMap.set(r.text,r));});
+      st.sentMap=new Map();st.hasEmo=data.some(d=>d.emotion);data.forEach(d=>{st.sentMap.set(d.text,d);(d.replies||[]).forEach(r=>st.sentMap.set(r.text,r));});
       [...st.people].sort((a,b)=>a.g.position.x-b.g.position.x).forEach((p,i)=>setTimeout(()=>{if(st)paint(p);},i*16));
     },
     timeline(data,opt={}){
