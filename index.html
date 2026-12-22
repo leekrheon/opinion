@@ -2519,7 +2519,7 @@ button{white-space:nowrap}
 #mobileHistBtn{width:40px !important;height:40px !important;padding:0 !important;display:flex !important;align-items:center;justify-content:center;border:none !important;border-radius:10px;background:transparent !important;color:var(--t1)}
 #mobileHistBtn:active{background:var(--fill-h) !important}
 </style>
-<script src="crowd.js?v=20261222i" defer></script>
+<script src="crowd.js?v=20261222j" defer></script>
 <script defer src="login-bg.js?v=20261222b"></script>
 <script defer src="fandom.js?v=20261222i"></script>
 </head>
@@ -5134,6 +5134,14 @@ async function aiPing(){
 }
 function normCmt(t){return String(t||'').replace(/\s+/g,' ').trim()}
 const _aiLabel=new Map(),_aiStrength=new Map(),_aiEmotion=new Map();
+/* 군중의 대화 무리에 나오는 답글: 답글이 많은 댓글 6개 × 답글 5개. 감정이 쓰이는 답글은 이것뿐이라 AI에도 이만큼만 보낸다(crowd.js도 같은 함수를 쓴다) */
+function crowdRoots(data,n=6){return data.filter(c=>c.replies&&c.replies.length>=2).sort((a,b)=>(b.replyCount||0)-(a.replyCount||0)).slice(0,n);}
+function crowdKids(c){const T=r=>Date.parse(r.publishedAt)||0;return [...c.replies].sort((a,b)=>T(a)-T(b)).slice(0,5);}
+/* 기록에 남은 AI 판정을 되살려, 같은 댓글을 AI에 다시 보내지 않는다 */
+function seedAI(data){
+  const keep=(c,ai)=>{const k=normCmt(c.text||'');if(!ai||!k||_aiLabel.has(k))return;_aiLabel.set(k,c.sentiment);_aiStrength.set(k,c.strength||0);_aiEmotion.set(k,c.emotion||'');};
+  (data||[]).forEach(c=>{if(!('emotion' in c))return;keep(c,c.strengthAI);(c.replies||[]).forEach(q=>keep(q,q.strength!=null));});
+}
 async function aiSentimentBatch(texts,onProg){
   const map=new Map();
   const uniq=[...new Set(texts.map(normCmt))].filter(t=>t.replace(/[\sㅋㅎㅠㅜ.!?~^]/g,'').length>=2)
@@ -5279,7 +5287,9 @@ async function run(){
     setProg(74,`${raw.length}개 댓글 AI 분석 중...`);
     await tick();
     const allTexts=[];
-    raw.forEach(c=>{allTexts.push(c.text);(c.replies||[]).forEach(r=>allTexts.push(r.text));});
+    raw.forEach(c=>allTexts.push(c.text));
+    const shown=new Set(crowdRoots(raw).flatMap(crowdKids));shown.forEach(r=>allTexts.push(r.text));
+    seedAI(loadHistoryList().find(h=>h.vid===vid)?.data);
     const aiMap=await aiSentimentBatch(allTexts);
     const sentOf=t=>aiMap.get(normCmt(t))||getSentiment(t);
     const aiCnt=allTexts.filter(t=>aiMap.has(normCmt(t))).length;
@@ -5291,7 +5301,7 @@ async function run(){
       strength:_aiStrength.get(normCmt(c.text))??(sentOf(c.text)==='Neutral'?0:1),
       strengthAI:aiMap.has(normCmt(c.text)),
       emotion:_aiEmotion.get(normCmt(c.text))||'', // 댓글 분석 AI가 고른 세부 감정(군중 동작에 사용)
-      replies:(c.replies||[]).map(r=>({...r,sentiment:sentOf(r.text),strength:_aiStrength.get(normCmt(r.text)),emotion:_aiEmotion.get(normCmt(r.text))||''})),
+      replies:(c.replies||[]).map(r=>shown.has(r)||aiMap.has(normCmt(r.text))?{...r,sentiment:sentOf(r.text),strength:_aiStrength.get(normCmt(r.text)),emotion:_aiEmotion.get(normCmt(r.text))||''}:{...r}), // 판정하지 않은 답글에는 감정을 붙이지 않는다
     }));
     filtered=allData;
     if(window.Crowd){Crowd.colorize(allData);setProg(88,'감정 분석 결과 반영 중...');await new Promise(r=>setTimeout(r,1800));}
@@ -6190,9 +6200,7 @@ function loadHistory(idx){
   setVideoLink(h.vid);document.getElementById('videoInfoSec').style.display='block';
   if(h.data&&h.data.length){
     allData=h.data;
-    /* 기록에 남은 AI 판정을 되살려, 팬덤 비교 때 같은 댓글을 AI에 다시 보내지 않는다 */
-    const keep=(c,ai)=>{const k=normCmt(c.text||'');if(!ai||!k||_aiLabel.has(k))return;_aiLabel.set(k,c.sentiment);_aiStrength.set(k,c.strength||0);_aiEmotion.set(k,c.emotion||'');};
-    allData.forEach(c=>{if(!('emotion' in c))return;keep(c,c.strengthAI);(c.replies||[]).forEach(q=>keep(q,q.strength!=null));});
+    seedAI(allData);
     filtered=allData;
     const guide=document.getElementById('usageGuide');
     if(guide)guide.style.display='none';

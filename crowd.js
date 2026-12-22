@@ -17,7 +17,7 @@
   let loading=null;
   const loadThree=()=>window.THREE?Promise.resolve():(loading||(loading=new Promise((res,rej)=>{const s=document.createElement('script');s.src=THREE_URL;s.crossOrigin='anonymous';s.integrity='sha384-RRHfJ6w1mTlKUBMYT/hvnRiOzEB/vyRV3DrQOseb6oYfvaZSfdd0byS4bHps0k2R';s.onload=res;s.onerror=rej;document.head.appendChild(s);})));
 
-  const CAP=120,PLAY_SEC=45,MAX_BIG=12,MAX_REPLY=5,MAX_THREAD=6;
+  const CAP=120,PLAY_SEC=45,MAX_BIG=12,MAX_THREAD=6;
   const COL={base:0x4b4e55,neu:0x8c9098,pos2:0x0f9a5c,pos1:0x3fb27f,neg2:0xd32f36,neg1:0xe2666b}; // 사이트 차트 색(DS_C)과 동일, 약한 감정은 옅게
   const K={Positive:'pos',Negative:'neg',Neutral:'neu'};
   const DOOR={x:12.6,z:-1.2,ry:-Math.PI/2+.35},X0=-11.5,X1=9.5;
@@ -676,7 +676,7 @@
     },
     colorize(data){
       if(!st||!Array.isArray(data))return;
-      st.sentMap=new Map();st.hasEmo=data.some(d=>d.emotion);data.forEach(d=>{st.sentMap.set(d.text,d);(d.replies||[]).forEach(r=>st.sentMap.set(r.text,r));});
+      st.sentMap=new Map();st.hasEmo=data.some(d=>d.emotion);data.forEach(d=>{st.sentMap.set(d.text,d);(d.replies||[]).forEach(r=>{if(r.sentiment)st.sentMap.set(r.text,r);});});
       [...st.people].sort((a,b)=>a.g.position.x-b.g.position.x).forEach((p,i)=>setTimeout(()=>{if(st)paint(p);},i*16));
     },
     timeline(data,opt={}){
@@ -701,12 +701,12 @@
       });
       st.sample={n:pool.length,N,e};st.cs=Math.max(.5,Math.min(1,Math.sqrt(72/pool.length)));
       /* 답글이 많은 댓글 상위 MAX_THREAD개는 표본에 없어도 불러와 대화 무리로 세운다(감정 비율 계산에서는 제외) */
-      const roots=data.filter(c=>c.replies&&c.replies.length>=2).sort((a,b)=>(b.replyCount||0)-(a.replyCount||0)).slice(0,st.W<600?4:MAX_THREAD);
+      const roots=crowdRoots(data,st.W<600?4:MAX_THREAD);
       const inPool=new Set(pool);st.extra=new Set(roots.filter(c=>!inPool.has(c)));
       const T0=c=>Date.parse(c.publishedAt)||st.tmin,sched=[...pool,...st.extra].map(c=>({c,t:T0(c),done:false}));
       st.threads=new Map();let rc=0;
       [...roots].sort((a,b)=>T0(a)-T0(b)).forEach((c,i,A)=>{
-        const kids=[...c.replies].sort((a,b)=>T0(a)-T0(b)).slice(0,MAX_REPLY);rc+=kids.length;
+        const kids=crowdKids(c);rc+=kids.length;
         st.threads.set(c,{x:A.length>1?-9.2+i/(A.length-1)*17:0,z:i%2?2.9:-3.1,n:kids.length,kids});
         kids.forEach(r=>sched.push({c:r,parentC:c,t:Math.max(T0(r),T0(c)),done:false}));
       });
