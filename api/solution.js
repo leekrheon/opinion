@@ -67,9 +67,16 @@ ${KB}
  "replies":[{"text":"실제로 달 댓글(80자 이내, 대화체로 진정성 있게)","ref":"근거"}] 정확히 2개,
  "avoid":[{"what":"하지 말 것","why":"이유와 근거"}] 2~3개}`;
 
+const EMO = { A: '분노', D: '실망·서운함', W: '불안·걱정', M: '경멸·조롱', H: '혐오·비난', C: '동정·응원', L: '기대·호감', F: '유머·밈' };
+/* 세부 감정이 이미 댓글마다 판정된 경우: AI가 다시 세지 않고, 받은 비율을 그대로 진단에 쓴다 */
+const SYSTEM_COUNTED = SYSTEM
+  .replace(/^1\) 감정 진단:.*$/m, '1) 감정 진단: 세부 감정은 이미 댓글마다 판정되어 비율로 주어진다. 다시 분류하거나 비율을 바꾸지 말고, 주어진 감정과 비율을 근거로 진단한다.')
+  .replace(/^- evidence에는.*\n/m, '')
+  .replace(/\{"emotions":\[.*?개,\n/, '{"emotions":[{"name":"주어진 감정명 그대로","target":"그 감정이 향하는 대상(15자 이내)"}] 주어진 감정 전부,\n');
+
 export default async function handler(req, res) {
   if (blocked(req, res)) return;
-  const { title, channel, stats, keywords, samples } = req.body ?? {};
+  const { title, channel, stats, keywords, samples, emotions } = req.body ?? {};
   const s = readSession(req);
   if (!s) return res.status(401).json({ error: '세션이 만료되었습니다.' });
   if (!stats || !Array.isArray(samples)) return res.status(400).json({ error: 'stats, samples 필요' });
@@ -80,11 +87,12 @@ export default async function handler(req, res) {
 
   const S = { P: '긍정', N: '부정', U: '중립' };
   const n = v => Math.max(0, parseInt(v) || 0);
-  const lines = samples.slice(0, 1000).map((c, i) =>
-    `${i + 1}. [${S[c.s] || '중립'}·좋아요 ${n(c.l)}] ${String(c.t ?? '').replace(/\s+/g, ' ').trim().slice(0, 200)}`).join('\n');
+  const emos = (Array.isArray(emotions) ? emotions : []).filter(e => e && Object.hasOwn(EMO, e.k)).slice(0, 8);
+  const lines = samples.filter(Boolean).slice(0, 1000).map((c, i) =>
+    `${i + 1}. [${Object.hasOwn(EMO, c.e) ? EMO[c.e] : S[c.s] || '중립'}·좋아요 ${n(c.l)}] ${String(c.t ?? '').replace(/\s+/g, ' ').trim().slice(0, 200)}`).join('\n');
   const user = `영상 제목: ${String(title || '').slice(0, 150)}
 채널: ${String(channel || '').slice(0, 80)}
-분석 댓글 ${n(stats.total)}개 · 긍정 ${n(stats.pos)} · 부정 ${n(stats.neg)} · 중립 ${n(stats.neu)}
+분석 댓글 ${n(stats.total)}개 · 긍정 ${n(stats.pos)} · 부정 ${n(stats.neg)} · 중립 ${n(stats.neu)}${emos.length ? `\n세부 감정(전체 댓글 중 비율): ${emos.map(e => `${EMO[e.k]} ${Math.min(100, n(e.share))}%`).join(', ')}` : ''}
 자주 나온 키워드: ${(Array.isArray(keywords) ? keywords : []).slice(0, 10).map(k => String(k).slice(0, 30)).join(', ')}
 
 층화 표본 댓글(좋아요순, 감성 비율은 전체와 같음):
@@ -96,7 +104,7 @@ ${lines}`;
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json', 'X-Title': 'Opinion' },
       body: JSON.stringify({
         model: process.env.OPENROUTER_INSIGHT_MODEL || AI_MODEL(),
-        messages: [{ role: 'system', content: SYSTEM }, { role: 'user', content: user }],
+        messages: [{ role: 'system', content: emos.length ? SYSTEM_COUNTED : SYSTEM }, { role: 'user', content: user }],
         temperature: 0.3, max_tokens: 2400, response_format: { type: 'json_object' }, reasoning: { enabled: false },
       }),
     });

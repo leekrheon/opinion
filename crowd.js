@@ -320,17 +320,19 @@
       if(hit)r.tag.style.opacity=0;else taken.push(b);});
   }
 
-  /* 대화 무리 아래에 실제 답글 수를 적는다(화면에는 최대 5명만 서 있으므로) */
+  /* 원댓글 작성자가 들어와 있는 무리만 주변 자리를 비워 둔다 */
   function updateThreads(){
     if(!st.threads)return;
-    for(const [c,t] of st.threads){
-      const p=st.people.find(q=>q.c===c);t.on=!!p;t.live=!!(p&&p.settled&&p.kids.length);
-      if(!t.tag){t.tag=document.createElement('div');t.tag.className='th-tag';t.tag.textContent=`답글 ${t.total.toLocaleString()}개`;st.bubbles.prepend(t.tag);}
-      if(!t.disc){const T=st.T;t.disc=new T.Mesh(st.discGeo||(st.discGeo=new T.CircleGeometry(1,72)),new T.MeshBasicMaterial({color:0xffffff,transparent:true,opacity:0,depthWrite:false}));
-        t.disc.rotation.x=-Math.PI/2;t.disc.position.set(t.x,.005,t.z);t.disc.scale.setScalar((1.75+.07*t.n)*st.cs);st.scene.add(t.disc);}
-      t.disc.material.opacity+=((t.live?.1:0)-t.disc.material.opacity)*.06;
-      const v=st.tmp.set(t.x,0,t.z+2.2*st.cs);v.project(st.cam);
-      t.tag.style.transform=`translate3d(${((v.x*.5+.5)*st.W).toFixed(1)}px,${((-v.y*.5+.5)*st.H).toFixed(1)}px,0) translate(-50%,0)`;t.tag.style.opacity=t.live?1:0;
+    for(const [c,t] of st.threads){const p=st.people.find(q=>q.c===c);t.on=!!p;t.p=p;}
+    /* 무리가 모이면 가운데(원댓글)가 반드시 자기 댓글을 말한다. 자리를 가리는 다른 말풍선은 내리고, 이후에도 돌아가며 다시 말한다 */
+    if(st.paused||st.t-(st.leadAt||-9)<2.2)return;
+    const due=[...st.threads.values()].filter(t=>t.p&&t.p.settled&&t.p.kids.filter(k=>k.settled).length>=Math.min(2,t.n)&&st.t>=(t.next||0)&&t.p.tr.t&&!st.bub.some(b=>b.p===t.p&&b.big)).sort((a,b)=>(a.next||0)-(b.next||0));
+    for(const t of due){
+      const e=estRect(t.p),box=st.el.getBoundingClientRect(),w=e.r-e.l,cx=Math.max(w/2+10,Math.min(st.W-w/2-10,(e.l+e.r)/2)),q={l:cx-w/2-8,r:cx+w/2+8,t:Math.min(e.t,0<e.t?e.t:0)-8,b:Math.max(e.b,e.b-e.t+22)+8};
+      const hit=st.bub.filter(b=>{const r=b.el.firstChild.getBoundingClientRect();return b.p===t.p||(r.left-box.left<q.r&&r.right-box.left>q.l&&r.top-box.top<q.b&&r.bottom-box.top>q.t);});
+      if(hit.some(b=>b.lead||b.el.classList.contains('cb-pin')))continue; // 다른 무리의 원댓글이나 눌러서 연 말풍선은 끝날 때까지 기다린다
+      hit.forEach(b=>b.life=0);
+      const o=bubble(t.p,'big');o.lead=true;t.next=st.t+o.life+11;st.leadAt=st.t;break;
     }
   }
 
@@ -379,7 +381,7 @@
     if(kind==='big'||p.strength>=2)contagion(p);
     if(kind==='big'&&p.goal&&p.state==='talk'){const q=p.goal;setTimeout(()=>{if(st&&q.g.parent&&!st.bub.some(x=>x.p===q)&&st.t-q.lastTalk>1.5)tryBig(q);},1600);}
     // 답글이 있으면 잠시 후 답글 작성자가 이어서 말한다
-    if(kind==='big'&&p.kids.length){const k=[...p.kids].sort((a,b)=>(a.spoke||0)-(b.spoke||0)||a.tr.time-b.tr.time)[0];k.spoke=(k.spoke||0)+1;setTimeout(()=>{if(st&&k.g.parent&&!st.bub.some(x=>x.p===k))tryBig(k,true);},1300);}
+    if(kind==='big'&&p.kids.length){const k=[...p.kids].sort((a,b)=>(a.spoke||0)-(b.spoke||0)||a.tr.time-b.tr.time)[0];k.spoke=(k.spoke||0)+1;setTimeout(()=>{if(st&&k.g.parent&&!st.bub.some(x=>x.p===k))tryBig(k,true);},p.inTh?o.life*1000+350:1300);}
     return o;
   }
   function project(p,out){out.copy(p.g.position);out.y=1.95*p.size*st.cs+p.g.position.y;out.project(st.cam);return [(out.x*.5+.5)*st.W,(-out.y*.5+.5)*st.H];}
@@ -398,7 +400,7 @@
     bubble(p,'big');return true;
   }
   function speak(){
-    const ready=st.people.filter(p=>st.t-p.born>1.2&&st.t-p.lastTalk>Math.max(1.6,4.5-Math.log2(1+p.tr.reply)*.7)&&(st.mode==='play'||p.state==='talk'||p.infl>1.5||p.tr.reply>=3)&&!st.bub.some(b=>b.p===p));
+    const ready=st.people.filter(p=>!(st.threads&&st.threads.has(p.c))&&st.t-p.born>1.2&&st.t-p.lastTalk>Math.max(1.6,4.5-Math.log2(1+p.tr.reply)*.7)&&(st.mode==='play'||p.state==='talk'||p.infl>1.5||p.tr.reply>=3)&&!st.bub.some(b=>b.p===p));
     if(!ready.length)return;
     const w=ready.map(p=>1+p.infl*2+Math.log2(1+p.tr.reply)*1.6+(p.strength>=2?1.5:0)+(p.kids.length?6:0)+(p.state==='talk'?3:0));
     let r=Math.random()*w.reduce((a,b)=>a+b,0),p=ready[0];
@@ -604,7 +606,7 @@
     });
     // 말풍선끼리 겹치면 나중에 뜬 쪽을 일찍 내린다(큰 말풍선 우선)
     {const live=st.bub.filter(b=>b.el.classList.contains('on')&&st.t-b.born>.15&&!b.el.classList.contains('cb-pin')).map(b=>{const r=b.el.firstChild.getBoundingClientRect();return {b,r};});
-     live.sort((x,y)=>(y.b.big-x.b.big)||(x.b.born-y.b.born));
+     live.sort((x,y)=>(!!y.b.lead-!!x.b.lead)||(y.b.big-x.b.big)||(x.b.born-y.b.born));
      for(let i=0;i<live.length;i++)for(let j=0;j<i;j++){const A=live[i].r,B=live[j].r;
        if(A.left<B.right+6&&A.right>B.left-6&&A.top<B.bottom+6&&A.bottom>B.top-6){const bb=live[i].b;bb.life=Math.min(bb.life,st.t-bb.born);break;}}}
     updateRings(dt);updateThreads();
@@ -686,13 +688,13 @@
       const up=Date.parse(opt.uploadedAt||'')||0;
       st.tmin=up&&up<=Math.min(...ts)?up:Math.min(...ts);st.tmax=Math.max(...ts);if(st.tmax<=st.tmin)st.tmax=st.tmin+60000;
       st.uploaded=!!(up&&up===st.tmin);
-      /* 표본 설계(여론 대응 솔루션과 같은 방식): 모집단 N에서 Cochran 공식 + 유한모집단 보정.
+      /* 표본은 여론 대응 솔루션과 같은 것을 opt.pool로 받는다. 없으면 같은 방식으로 뽑는다. 모집단 N에서 Cochran 공식 + 유한모집단 보정.
          3D 인원 한계를 고려해 신뢰수준 95%, 허용오차 ±6%(p=.5). 감정 비율대로 층화하고, 각 층 좋아요 상위 30%는 확정, 나머지는 무작위. */
       const N=data.length,z=1.96,e=.06,n0=z*z*.25/(e*e);
       const n=Math.min(N,Math.ceil(n0/(1+(n0-1)/N)));
       const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
-      const pool=[];
-      ['Negative','Positive','Neutral'].forEach(k=>{
+      const pool=Array.isArray(opt.pool)&&opt.pool.length?[...opt.pool]:[];
+      if(!pool.length)['Negative','Positive','Neutral'].forEach(k=>{
         const S=data.filter(d=>d.sentiment===k);if(!S.length)return;
         const q=Math.round(n*S.length/N);const top=[...S].sort((a,b)=>(b.likes||0)-(a.likes||0));
         const fixed=top.slice(0,Math.ceil(q*.3));pool.push(...fixed,...shuffle(top.slice(fixed.length)).slice(0,q-fixed.length));
@@ -702,10 +704,10 @@
       const roots=data.filter(c=>c.replies&&c.replies.length>=2).sort((a,b)=>(b.replyCount||0)-(a.replyCount||0)).slice(0,st.W<600?4:MAX_THREAD);
       const inPool=new Set(pool);st.extra=new Set(roots.filter(c=>!inPool.has(c)));
       const T0=c=>Date.parse(c.publishedAt)||st.tmin,sched=[...pool,...st.extra].map(c=>({c,t:T0(c),done:false}));
-      (st.threads?[...st.threads.values()]:[]).forEach(t=>{t.tag&&t.tag.remove();if(t.disc){st.scene.remove(t.disc);t.disc.material.dispose();}});st.threads=new Map();let rc=0;
+      st.threads=new Map();let rc=0;
       [...roots].sort((a,b)=>T0(a)-T0(b)).forEach((c,i,A)=>{
         const kids=[...c.replies].sort((a,b)=>T0(a)-T0(b)).slice(0,MAX_REPLY);rc+=kids.length;
-        st.threads.set(c,{x:A.length>1?-9.2+i/(A.length-1)*17:0,z:i%2?2.9:-3.1,n:kids.length,kids,total:Math.max(c.replyCount||0,kids.length)});
+        st.threads.set(c,{x:A.length>1?-9.2+i/(A.length-1)*17:0,z:i%2?2.9:-3.1,n:kids.length,kids});
         kids.forEach(r=>sched.push({c:r,parentC:c,t:Math.max(T0(r),T0(c)),done:false}));
       });
       const sl=st.hud.querySelector('.ch-sample');if(sl)sl.textContent=`표본 ${pool.length.toLocaleString()}명 / 전체 ${N.toLocaleString()}개 댓글 · 신뢰수준 95%, 허용오차 ±6%, 감정 층화${rc?` · 답글 대화 ${st.threads.size}무리(답글 ${rc}명)`:''}`;

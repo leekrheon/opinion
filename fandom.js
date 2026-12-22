@@ -45,6 +45,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .fd-lead{font-size:17px !important;line-height:1.6 !important;color:var(--t1) !important;font-weight:500;margin-top:8px}
 .fd-ov{display:flex;height:44px;margin:24px 0 12px;border-radius:12px;overflow:hidden;gap:2px}
 .fd-ov i{min-width:6px;background:var(--fill-h)}.fd-ov i.k{background:linear-gradient(100deg,#8f9299,#fafafa 45%,#a9acb3 75%,#e9eaec)}
+.fd-big .ab{margin:0 8px 0 0}.fd-sub{font-size:13px;font-weight:500;color:var(--t2);margin-top:28px}.fd-sub+.fd-kpi{margin-top:12px}
 .fd-key{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--t2);line-height:1.5}
 .fd-key b{display:block;color:var(--t1);font-size:15px;font-weight:600}.fd-key span:nth-child(2){text-align:center}.fd-key span:last-child{text-align:right}
 .fd-kpi{display:grid;grid-template-columns:repeat(4,1fr);gap:20px 16px;margin-top:26px}
@@ -82,7 +83,7 @@ document.head.insertAdjacentHTML('beforeend',`<style>
  .fd-card{padding:20px 18px}.fd h2{font-size:20px}.fd-in,.fd-vids,.fd-wds{grid-template-columns:1fr}.fd-in{margin-top:18px}
  .fd-go{width:100%}.fd-cnt span{width:100%}.fd-vid img{width:96px}.fd-big{font-size:42px}.fd-lead{font-size:15.5px !important}
  .fd-kpi{grid-template-columns:1fr 1fr}.fd-chg{gap:10px}.fd-chg b{font-size:24px}
- .fd-act{grid-template-columns:1fr;gap:18px}.fd-tb .w{width:44%}.fd-type th:nth-child(3),.fd-type td:nth-child(3),.fd-heat th:nth-child(2),.fd-heat td:nth-child(2),.fd-heat th:nth-child(5),.fd-heat td:nth-child(5){display:none}.fd-heat{min-width:0}.fd-heat .dl{width:84px}.fd-tb th:first-child{padding-right:10px}.fd-col{height:140px}
+ .fd-act{grid-template-columns:1fr;gap:18px}.fd-tb .w{width:44%}.fd-type th:nth-child(3),.fd-type td:nth-child(3),.fd-heat th:nth-child(2),.fd-heat td:nth-child(2),.fd-heat th:nth-child(5),.fd-heat td:nth-child(5){display:none}.fd-heat{min-width:0}.fd-heat thead th{white-space:normal;padding:0 4px 10px;vertical-align:bottom}.fd-heat .dl{width:84px}.fd-tb th:first-child{padding-right:10px}.fd-col{height:140px}
  .fd-pair{grid-template-columns:1fr;gap:8px}.fd-pair>svg{transform:rotate(90deg)}
  .fd-flow text{font-size:20px}.fd-flow .s{font-size:18px}
 }
@@ -106,18 +107,18 @@ page.innerHTML=`<div class="fd">
  <div class="fd" id="fdOut"></div>
 </div>`;
 
-let max=2000,busy=false,cur=null;
+let max=1500,busy=false,cur=null;
 /* 분석해 둔 영상이 있으면 그 영상은 이미 들어가 있고, 비교할 링크 하나만 받는다 */
 function setCur(v){
   cur=v;$('#fdCur').hidden=!v;$('#fdAw').hidden=!!v;$('#fdBl').textContent=v?'비교할 영상':'두 번째 영상';
-  $('#fdLead').textContent=(v?'비교할 영상 링크 하나만 넣으면':'영상 두 개를 넣으면')+' 양쪽에 모두 댓글을 단 사람을 찾아, 핵심 팬이 얼마나 되고 반응이 어떻게 변했는지 보여줘요. 순서는 올린 날짜로 자동으로 정해요.';
+  $('#fdLead').textContent=v?'비교할 영상을 넣으면 두 영상에 모두 댓글을 단 핵심 팬과 반응 변화를 볼 수 있어요.':'영상 두 개를 넣으면 두 곳에 모두 댓글을 단 핵심 팬과 반응 변화를 볼 수 있어요.';
   if(!v)return;
   $('#fdCur').innerHTML=`<label>지금 영상</label><div class="fd-cur"><img src="https://img.youtube.com/vi/${v.vid}/mqdefault.jpg" alt=""><b>${esc(v.title)}</b><button type="button">변경</button></div>`;
   $('#fdCur button').onclick=()=>{if(!busy){setCur(null);$('#fdA').focus();}};
 }
 function counts(){
-  const g=_lsCurrentMode==='guest',o=g?[1000,2000]:[1000,2000,5000,10000];if(!o.includes(max))max=2000;
-  $('.fd-cnt').innerHTML='<span>영상마다 모을 댓글</span>'+o.map(n=>`<button type="button" class="cnt-btn${n===max?' active':''}" data-n="${n}" aria-pressed="${n===max}">${num(n)}</button>`).join('');
+  const o=[500,1000,1500];if(_lsCurrentMode!=='guest')o.push(3500);if(_lsCurrentMode==='members')o.push(5000);if(!o.includes(max))max=1500; // 대시보드와 같은 기준
+  $('.fd-cnt').innerHTML='<span>영상별 댓글 수</span>'+o.map(n=>`<button type="button" class="cnt-btn${n===max?' active':''}" data-n="${n}" aria-pressed="${n===max}">${n}</button>`).join('');
 }
 $('.fd-cnt').onclick=e=>{const b=e.target.closest('[data-n]');if(b&&!busy){max=+b.dataset.n;counts();}};
 function prog(v,m){$('.fd-prog').hidden=v==null;if(v!=null){$('.fd-prog i').style.width=v+'%';$('.fd-prog p').textContent=m;}}
@@ -206,67 +207,65 @@ function render(R){
   const vid=(v,t)=>`<div class="fd-vid"><img src="https://img.youtube.com/vi/${v.vid}/mqdefault.jpg" alt=""><div><b>${esc(v.info.title)}</b><small>${t} · ${day(v.info.publishedAt)}<br>${v.c.all?`댓글 ${num(v.c.list.length)}개 모두 수집`:`최신 댓글 ${num(v.c.list.length)}개 수집${v.info.commentCount?` (답글 포함 전체 ${num(v.info.commentCount)}개)`:''}`}</small></div></div>`;
   let h=`<section class="fd-card"><div class="fd-vids">${vid(A,'이전')}${vid(B,'이후')}</div></section>`;
   const partial=!A.c.all||!B.c.all,notes=[...new Set([A.c.note,B.c.note].filter(Boolean))];
-  if(!n){out.innerHTML=h+`<section class="fd-card"><h3>양쪽에 모두 댓글을 단 사람을 찾지 못했어요</h3><p>${partial?'모으는 댓글 수를 늘리거나, ':''}같은 채널의 영상이나 올린 날짜가 가까운 영상으로 비교해 보세요.</p></section>`;return;}
+  if(!n){out.innerHTML=h+`<section class="fd-card"><h3>겹치는 댓글 작성자를 찾지 못했어요</h3><p>${partial?'모으는 댓글 수를 늘리거나, ':''}같은 채널의 영상이나 올린 날짜가 가까운 영상으로 비교해 보세요.</p></section>`;return;}
   const cb=rows.reduce((s,r)=>s+r.nb,0),tb=[...B.m.values()].flat(),lk=tb.reduce((s,c)=>s+c.likes,0),flk=rows.reduce((s,r)=>s+r.cb.reduce((q,c)=>q+c.likes,0),0);
   const heavy=rows.filter(r=>r.na>1&&r.nb>1).length;
   const up=rows.filter(r=>r.d>0).length,dn=rows.filter(r=>r.d<0).length,same=n-up-dn,p=signP(up,dn),few=n<MIN_FANS;
-  const verdict=few?`핵심 팬이 ${num(n)}명뿐이라 변화는 참고만 해 주세요.`:p<.05?(up>dn?'핵심 팬의 반응이 뚜렷하게 좋아졌어요.':'핵심 팬의 반응이 뚜렷하게 나빠졌어요.'):'핵심 팬의 반응은 뚜렷한 방향 없이 비슷해요.';
+  const verdict=few?'인원이 적어 참고용으로 봐 주세요.':p<.05?(up>dn?'이전보다 반응이 좋아졌어요.':'이전보다 반응이 나빠졌어요.'):'이전과 반응이 비슷해요.';
   const late=rows.filter(r=>r.a.at>r.b.at).length;
-  h+=`<section class="fd-card"><h3>핵심 팬층</h3>
-   <div class="fd-big">${num(n)}<small>명</small></div><p class="fd-lead">이전 영상에 댓글을 단 사람 100명 중 ${pct(n,uA)<1?'1명 미만':`약 ${pct(n,uA)}명`}이 이후 영상에도 댓글을 달았어요.</p>
+  h+=`<section class="fd-card"><h3>${partial?'추정 핵심 팬':'핵심 팬'}</h3>
+   <div class="fd-big">${partial?'<small class="ab">약</small>':''}${num(n)}<small>명</small></div><p class="fd-lead">이전 영상 댓글 작성자의 ${pct(n,uA)<1?'1% 미만':pct(n,uA)+'%'}가 이후 영상에도 댓글을 남겼어요.</p>
    <div class="fd-ov" aria-hidden="true"><i style="flex:${R.onlyA}"></i><i class="k" style="flex:${n}"></i><i style="flex:${R.onlyB}"></i></div>
-   <div class="fd-key"><span>이전에만<b>${num(R.onlyA)}명</b></span><span>핵심 팬<b>${num(n)}명</b></span><span>이후에만<b>${num(R.onlyB)}명</b></span></div>
-   <div class="fd-kpi"><div><b>${pct(n,uB)}%</b><span>이후 영상 댓글 작성자 중 핵심 팬</span></div><div><b>${pct(cb,tb.length)}%</b><span>이후 영상 댓글 중 핵심 팬이 쓴 댓글</span></div><div><b>${lk?pct(flk,lk)+'%':'—'}</b><span>이후 영상 좋아요 중 핵심 팬이 받은 좋아요</span></div><div><b>${num(heavy)}명</b><span>두 영상 모두 댓글을 2개 이상 쓴 열성 팬</span></div></div>
-   ${partial?'<p class="fd-note" style="margin-top:22px">댓글을 전부 모은 결과가 아니라서 실제 핵심 팬은 이보다 많을 수 있어요.</p>':''}</section>`;
-  h+=`<section class="fd-card"><h3>같은 사람들의 반응 변화</h3>
-   <div class="fd-chg"><div><b style="color:#3fc588">${pct(up,n)}%</b><span>더 긍정적 ${num(up)}명</span></div><div><b>${pct(same,n)}%</b><span>그대로 ${num(same)}명</span></div><div><b style="color:#f0686d">${pct(dn,n)}%</b><span>더 부정적 ${num(dn)}명</span></div></div>
-   <p class="fd-lead">${verdict}</p>${flow(rows)}<div class="fd-key" style="margin-top:12px"><span>이전 영상에서</span><span>이후 영상에서</span></div>
-   ${late>n*.3?`<p class="fd-note" style="margin-top:18px">핵심 팬 ${num(late)}명은 이전 영상의 댓글을 이후 영상보다 나중에 썼어요. 옛 영상을 다시 찾아본 반응이 섞여 있다는 뜻이에요.</p>`:''}</section>`;
+   <div class="fd-key"><span>이전 영상만<b>${num(R.onlyA)}명</b></span><span>핵심 팬<b>${num(n)}명</b></span><span>이후 영상만<b>${num(R.onlyB)}명</b></span></div>
+   <h4 class="fd-sub">이후 영상에서 핵심 팬의 비중</h4><div class="fd-kpi"><div><b>${pct(n,uB)}%</b><span>작성자</span></div><div><b>${pct(cb,tb.length)}%</b><span>댓글</span></div><div><b>${lk?pct(flk,lk)+'%':'—'}</b><span>좋아요</span></div><div><b>${num(heavy)}명</b><span>열성 팬 · 영상마다 2개 이상</span></div></div></section>`;
+  h+=`<section class="fd-card"><h3>핵심 팬 반응 변화</h3>
+   <div class="fd-chg"><div><b style="color:#3fc588">${pct(up,n)}%</b><span>긍정 변화 ${num(up)}명</span></div><div><b>${pct(same,n)}%</b><span>유지 ${num(same)}명</span></div><div><b style="color:#f0686d">${pct(dn,n)}%</b><span>부정 변화 ${num(dn)}명</span></div></div>
+   <p class="fd-lead">${verdict}</p>${flow(rows)}<div class="fd-key" style="margin-top:12px"><span>이전 영상</span><span>이후 영상</span></div>
+   ${late>n*.3?`<p class="fd-note" style="margin-top:18px">이전 영상을 나중에 다시 찾아와 남긴 댓글도 포함돼 있어요 (${num(late)}명)</p>`:''}</section>`;
   /* 핵심 팬 유형 */
-  const types=[['계속 좋아하는 팬','긍정 → 긍정',r=>r.x==='P'&&r.y==='P',COL.P],['더 좋아진 팬','이전보다 긍정적',r=>r.d>0,'#7fd4a8'],['계속 지켜보는 팬','중립 → 중립',r=>r.x==='U'&&r.y==='U',COL.U],['식어가는 팬','이전보다 부정적',r=>r.d<0,'#f0989b'],['계속 비판하는 팬','부정 → 부정',r=>r.x==='N'&&r.y==='N',COL.N]]
+  const types=[['꾸준한 팬','긍정 유지',r=>r.x==='P'&&r.y==='P',COL.P],['호감이 커진 팬','긍정적으로 변화',r=>r.d>0,'#7fd4a8'],['지켜보는 팬','중립 유지',r=>r.x==='U'&&r.y==='U',COL.U],['마음이 식은 팬','부정적으로 변화',r=>r.d<0,'#f0989b'],['비판적인 팬','부정 유지',r=>r.x==='N'&&r.y==='N',COL.N]]
     .map(([t,s,f,c])=>{const v=rows.filter(f),cs=v.flatMap(r=>r.cb);return {t,s,c,n:v.length,cm:cs.length,lk:cs.length?cs.reduce((a,x)=>a+x.likes,0)/cs.length:0};});
   const mt=Math.max(...types.map(t=>t.n)),dec=v=>v>=10?num(Math.round(v)):v.toFixed(1);
-  h+=`<section class="fd-card"><h3>핵심 팬은 어떤 사람들인가</h3><div class="fd-scroll"><table class="fd-tb fd-type"><thead><tr><th>유형</th><th class="w">사람 수</th><th>비중</th><th>이후 댓글당 좋아요</th></tr></thead><tbody>
+  h+=`<section class="fd-card"><h3>핵심 팬 유형</h3><div class="fd-scroll"><table class="fd-tb fd-type"><thead><tr><th>유형</th><th class="w">사람 수</th><th>비중</th><th>평균 좋아요</th></tr></thead><tbody>
    ${types.map(t=>`<tr><th><b>${t.t}</b><small>${t.s}</small></th><td class="w"><div class="fd-hb"><i style="width:${t.n/mt*62}%;background:${t.c}"></i><span>${num(t.n)}명</span></div></td><td>${pct(t.n,n)}%</td><td>${t.cm?dec(t.lk):'—'}</td></tr>`).join('')}</tbody></table></div>
-   <p class="fd-note" style="margin-top:16px">댓글당 좋아요가 높을수록 그 유형의 말에 다른 시청자가 더 많이 공감했다는 뜻이에요.</p></section>`;
+   <p class="fd-note" style="margin-top:16px">평균 좋아요는 이후 영상 댓글 하나가 받은 좋아요예요.</p></section>`;
   /* 세부 감정 표 */
   if(R.E&&R.E.some(e=>Object.keys(EM).some(k=>e[k]))){
-    const cols=['이전에만','핵심 팬 이전','핵심 팬 이후','이후에만'],P=k=>R.E.map(e=>e.n?e[k]/e.n*100:null),keys=Object.keys(EM).filter(k=>R.E.some(e=>e[k])),mx=Math.max(...keys.flatMap(k=>P(k).map(v=>v||0)),1);
+    const cols=['이전 영상만','핵심 팬 · 이전','핵심 팬 · 이후','이후 영상만'],P=k=>R.E.map(e=>e.n?e[k]/e.n*100:null),keys=Object.keys(EM).filter(k=>R.E.some(e=>e[k])),mx=Math.max(...keys.flatMap(k=>P(k).map(v=>v||0)),1);
     const mv=keys.map(k=>({k,d:Math.round(P(k)[2])-Math.round(P(k)[1])})).sort((a,b)=>Math.abs(b.d)-Math.abs(a.d))[0];
-    h+=`<section class="fd-card"><h3>세부 감정은 어떻게 바뀌었나</h3>${!few&&Math.abs(mv.d)>=5?`<p class="fd-lead" style="margin:-6px 0 18px">핵심 팬에게서 가장 크게 움직인 감정은 ‘${EM[mv.k]}’이에요. ${Math.abs(mv.d)}%p ${mv.d>0?'늘었어요':'줄었어요'}.</p>`:''}
-     <div class="fd-scroll"><table class="fd-tb fd-heat"><thead><tr><th>감정</th>${cols.map(c=>`<th>${c}</th>`).join('')}<th>핵심 팬 변화</th></tr></thead><tbody>
-     ${keys.map(k=>{const p=P(k),bad='DWAMH'.includes(k),rgb=bad?'224,74,80':'31,174,108',d=Math.round(p[2])-Math.round(p[1]);return `<tr><th><b>${EM[k]}</b></th>${p.map((v,i)=>`<td${tip(`${cols[i]} · ${EM[k]}`,v==null?'자료 없음':`${num(R.E[i][k])}명 / ${num(R.E[i].n)}명`)}><span style="background:rgba(${rgb},${v?(.1+v/mx*.62).toFixed(2):0})">${v==null?'—':Math.round(v)+'%'}</span></td>`).join('')}<td class="dl">${d?`${d>0?'▲':'▼'} ${Math.abs(d)}%p`:'변화 없음'}</td></tr>`;}).join('')}</tbody></table></div>
-     <p class="fd-note" style="margin-top:16px">댓글 분석 AI가 고른 감정이에요. 숫자는 그 감정을 드러낸 사람의 비율이고, 감정이 뚜렷하지 않은 댓글도 있어 합이 100%가 아닐 수 있어요.</p></section>`;
+    h+=`<section class="fd-card"><h3>세부 감정 변화</h3>${!few&&Math.abs(mv.d)>=5?`<p class="fd-lead" style="margin:-6px 0 18px">‘${EM[mv.k]}’ 감정이 가장 크게 ${mv.d>0?'늘었어요':'줄었어요'}.</p>`:''}
+     <div class="fd-scroll"><table class="fd-tb fd-heat"><thead><tr><th>감정</th>${cols.map(c=>`<th>${c}</th>`).join('')}<th>변화</th></tr></thead><tbody>
+     ${keys.map(k=>{const p=P(k),bad='DWAMH'.includes(k),rgb=bad?'224,74,80':'31,174,108',d=Math.round(p[2])-Math.round(p[1]);return `<tr><th><b>${EM[k]}</b></th>${p.map((v,i)=>`<td${tip(`${cols[i]} · ${EM[k]}`,v==null?'자료 없음':`${num(R.E[i][k])}명 / ${num(R.E[i].n)}명`)}><span style="background:rgba(${rgb},${v?(.1+v/mx*.62).toFixed(2):0})">${v==null?'—':Math.round(v)+'%'}</span></td>`).join('')}<td class="dl">${d?`${d>0?'▲':'▼'} ${Math.abs(d)}%p`:'—'}</td></tr>`;}).join('')}</tbody></table></div>
+     <p class="fd-note" style="margin-top:16px">각 감정을 드러낸 사람의 비율이에요.</p></section>`;
   }
   /* 이후 영상: 시간에 따른 핵심 팬 비중 */
   {const fa=rows.flatMap(r=>r.cb).map(c=>c.at),ot=(R.newC||[]).map(c=>c.at),all=[...fa,...ot].filter(Boolean),t0=Math.min(...all),t1=Math.max(...all);
    if(all.length>=40&&t1>t0){const K=innerWidth<768?14:24,bn=[...Array(K)].map(()=>[0,0]),ix=t=>Math.min(K-1,Math.floor((t-t0)/(t1-t0)*K));fa.forEach(t=>bn[ix(t)][0]++);ot.forEach(t=>bn[ix(t)][1]++);
     const mx=Math.max(...bn.map(b=>b[0]+b[1])),step=(t1-t0)/K,fm=t=>new Date(t).toLocaleString('ko-KR',{timeZone:'Asia/Seoul',...(t1-t0>864e5*3?{year:'numeric',month:'short',day:'numeric'}:{month:'short',day:'numeric',hour:'numeric'})});
-    const half=t0+(t1-t0)/2,sh=f=>{const a=fa.filter(f).length,b=ot.filter(f).length;return a+b>=20?a/(a+b)*100:null;},s1=sh(t=>t<half),s2=sh(t=>t>=half);
-    h+=`<section class="fd-card"><h3>핵심 팬은 언제 움직였나</h3>${s1!=null&&s2!=null?`<p class="fd-lead" style="margin:-6px 0 18px">이후 영상 댓글 중 핵심 팬의 비중은 모은 기간의 앞 절반 ${Math.round(s1)}%, 뒤 절반 ${Math.round(s2)}%예요.</p>`:''}
-     <div class="fd-col" role="img" aria-label="이후 영상 댓글 수를 시간 순서로 나누어 핵심 팬과 다른 사람을 쌓은 막대그래프">${bn.map((b,i)=>`<div${tip(fm(t0+i*step)+'부터',`핵심 팬 ${num(b[0])}개 · 다른 사람 ${num(b[1])}개 (${pct(b[0],b[0]+b[1])}%)`)}>${b[1]?`<i style="height:${b[1]/mx*100}%"></i>`:''}${b[0]?`<i class="k" style="height:${b[0]/mx*100}%"></i>`:''}</div>`).join('')}</div>
-     <div class="fd-key" style="margin-top:10px"><span>${fm(t0)}</span><span>가장 많은 구간 ${num(mx)}개</span><span>${fm(t1)}</span></div><div class="fd-leg"><span><i style="background:#f1f1f2"></i>핵심 팬</span><span><i style="background:#62656d"></i>다른 사람</span></div></section>`;}}
+    h+=`<section class="fd-card"><h3>이후 영상 시간별 댓글 수</h3>
+     <div class="fd-col" role="img" aria-label="이후 영상 댓글 수를 시간 순서로 나누어 핵심 팬과 다른 사람을 쌓은 막대그래프">${bn.map((b,i)=>`<div${tip(fm(t0+i*step)+'부터',`핵심 팬 ${num(b[0])}개 · 그 외 ${num(b[1])}개 (${pct(b[0],b[0]+b[1])}%)`)}>${b[1]?`<i style="height:${b[1]/mx*100}%"></i>`:''}${b[0]?`<i class="k" style="height:${b[0]/mx*100}%"></i>`:''}</div>`).join('')}</div>
+     <div class="fd-key" style="margin-top:10px"><span>${fm(t0)}</span><span>${fm(t1)}</span></div><div class="fd-leg"><span><i style="background:#f1f1f2"></i>핵심 팬</span><span><i style="background:#62656d"></i>그 외</span></div></section>`;}}
   /* 활동력 비교 */
   {const fc=rows.flatMap(r=>r.cb),nc=R.newC||[],avg=(v,f)=>v.length?v.reduce((s,c)=>s+f(c),0)/v.length:0;
-   const M=[['한 사람이 쓴 댓글','개',fc.length/n,R.onlyB?nc.length/R.onlyB:0],['댓글 하나가 받은 좋아요','개',avg(fc,c=>c.likes),avg(nc,c=>c.likes)],['댓글 길이','자',avg(fc,c=>c.text.length),avg(nc,c=>c.text.length)]];
-   if(nc.length)h+=`<section class="fd-card"><h3>이후 영상에서 누가 더 활발했나</h3><div class="fd-act">${M.map(([t,u,a,b])=>{const m=Math.max(a,b)||1;return `<div><b>${t}</b><div class="fd-hb"><i style="width:${a/m*72}%;background:#f1f1f2"></i><span>${dec(a)}${u}</span></div><div class="fd-hb"><i style="width:${b/m*72}%;background:#62656d"></i><span>${dec(b)}${u}</span></div></div>`;}).join('')}</div>
-    <div class="fd-leg"><span><i style="background:#f1f1f2"></i>핵심 팬</span><span><i style="background:#62656d"></i>이후에만 댓글을 단 사람</span></div></section>`;}
+   const M=[['1인당 댓글 수','개',fc.length/n,R.onlyB?nc.length/R.onlyB:0],['댓글당 좋아요','개',avg(fc,c=>c.likes),avg(nc,c=>c.likes)],['평균 댓글 길이','자',avg(fc,c=>c.text.length),avg(nc,c=>c.text.length)]];
+   if(nc.length)h+=`<section class="fd-card"><h3>이후 영상 댓글 활동 비교</h3><div class="fd-act">${M.map(([t,u,a,b])=>{const m=Math.max(a,b)||1;return `<div><b>${t}</b><div class="fd-hb"><i style="width:${a/m*72}%;background:#f1f1f2"></i><span>${dec(a)}${u}</span></div><div class="fd-hb"><i style="width:${b/m*72}%;background:#62656d"></i><span>${dec(b)}${u}</span></div></div>`;}).join('')}</div>
+    <div class="fd-leg"><span><i style="background:#f1f1f2"></i>핵심 팬</span><span><i style="background:#62656d"></i>이후 영상만</span></div></section>`;}
   const bar=(t,d,e)=>`<div><span><b>${t}</b><em>긍정 ${pct(d.P,d.n)}% · 부정 ${pct(d.N,d.n)}%${e||''}</em></span><div class="fd-bar">${['P','U','N'].map(k=>`<i style="flex:${d[k]};background:${COL[k]}"></i>`).join('')}</div></div>`;
-  h+=`<section class="fd-card"><h3>핵심 팬과 다른 사람들</h3><div class="fd-cmp">
-   ${dA.n?bar('이전에만 댓글을 단 사람',dA):''}${bar('핵심 팬, 이전 영상',fA)}${bar('핵심 팬, 이후 영상',fB)}${dB.n?bar('이후에만 댓글을 단 사람',dB):''}</div>
+  h+=`<section class="fd-card"><h3>긍/부정 감정 비교</h3><div class="fd-cmp">
+   ${dA.n?bar('이전 영상만',dA):''}${bar('핵심 팬 · 이전',fA)}${bar('핵심 팬 · 이후',fB)}${dB.n?bar('이후 영상만',dB):''}</div>
    <div class="fd-leg">${['P','U','N'].map(k=>`<span><i style="background:${COL[k]}"></i>${L[k]}</span>`).join('')}</div></section>`;
-  h+=`<section class="fd-card" id="fdAiBox"><h3>AI 해석</h3><p class="fd-ai" id="fdAi">핵심 팬의 전후 댓글을 읽고 있어요.</p></section>`;
-  h+=`<section class="fd-card"><h3>같은 사람의 전후 댓글</h3><div class="fd-tabs"></div><div id="fdPairs"></div></section>`;
+  h+=`<section class="fd-card" id="fdAiBox"><h3>AI 요약</h3><p class="fd-ai" id="fdAi">AI가 요약하는 중…</p></section>`;
+  h+=`<section class="fd-card"><h3>핵심 팬 댓글 변화</h3><div class="fd-tabs"></div><div id="fdPairs"></div></section>`;
   /* 관심사 변화: 그 말을 쓴 핵심 팬 수의 차이 */
   const wa=words(rows,'ca'),wb=words(rows,'cb'),W=[...new Set([...wa.keys(),...wb.keys()])].map(w=>({w,a:wa.get(w)||0,b:wb.get(w)||0})).filter(x=>Math.max(x.a,x.b)>1);
   const wu=W.filter(x=>x.b>x.a).sort((x,y)=>(y.b-y.a)-(x.b-x.a)||y.b-x.b).slice(0,7),wd=W.filter(x=>x.a>x.b).sort((x,y)=>(y.a-y.b)-(x.a-x.b)||y.a-x.a).slice(0,7),wm=Math.max(1,...[...wu,...wd].map(x=>Math.max(x.a,x.b)));
-  const wl=(t,v)=>`<div><h4>${t}</h4>${v.map(x=>`<div class="fd-wd"${tip(esc(x.w),`이전 ${num(x.a)}명 → 이후 ${num(x.b)}명`)}><span>${esc(x.w)}</span><div><i style="width:${x.a/wm*100}%"></i><i class="k" style="width:${x.b/wm*100}%"></i></div><em>${x.a} → ${x.b}명</em></div>`).join('')||'<p>두 명 이상이 함께 쓴 말이 없어요.</p>'}</div>`;
-  if(wu.length||wd.length)h+=`<section class="fd-card"><h3>핵심 팬의 관심사는 어디로 옮겨 갔나</h3><div class="fd-wds">${wl('더 많이 하는 말',wu)}${wl('덜 하는 말',wd)}</div><div class="fd-leg"><span><i style="background:#62656d"></i>이전 영상</span><span><i style="background:#f1f1f2"></i>이후 영상</span></div></section>`;
-  h+=`<p class="fd-note" style="padding:0 4px">두 영상에 모두 원댓글을 쓴 채널을 핵심 팬으로 셌고, 영상 주인과 답글은 뺐어요. 누구인지 알 수 있는 정보는 표시하거나 저장하지 않아요.${R.aiOk?'':' AI에 연결하지 못해 기본 분석으로 판정했어요.'}${notes.length?' '+esc(notes.join(' ')):''}</p>`;
+  const wl=(t,v)=>`<div><h4>${t}</h4>${v.map(x=>`<div class="fd-wd"${tip(esc(x.w),`이전 ${num(x.a)}명 → 이후 ${num(x.b)}명`)}><span>${esc(x.w)}</span><div><i style="width:${x.a/wm*100}%"></i><i class="k" style="width:${x.b/wm*100}%"></i></div><em>${x.a} → ${x.b}명</em></div>`).join('')||'<p>해당하는 키워드가 없어요.</p>'}</div>`;
+  if(wu.length||wd.length)h+=`<section class="fd-card"><h3>핵심 팬 키워드 변화</h3><div class="fd-wds">${wl('늘어난 키워드',wu)}${wl('줄어든 키워드',wd)}</div><div class="fd-leg"><span><i style="background:#62656d"></i>이전 영상</span><span><i style="background:#f1f1f2"></i>이후 영상</span></div></section>`;
+  h+=`<p class="fd-note" style="padding:0 4px">핵심 팬은 두 영상에 모두 댓글을 남긴 사람이에요.${partial?' 수집한 댓글을 기준으로 한 추정치예요.':''} 작성자 정보는 저장하지 않아요.${R.aiOk?'':' AI에 연결하지 못해 기본 분석으로 판정했어요.'}${notes.length?' '+esc(notes.join(' ')):''}</p>`;
   out.innerHTML=h;
   /* 전후 댓글 탭 */
   const score=r=>Math.abs(r.d)*3+Math.log10(1+r.a.likes+r.b.likes)+Math.min(1,(r.a.text.length+r.b.text.length)/120);
-  const G={up:['더 긍정적',rows.filter(r=>r.d>0)],dn:['더 부정적',rows.filter(r=>r.d<0)],eq:['그대로',rows.filter(r=>!r.d)]};
+  const G={up:['긍정 변화',rows.filter(r=>r.d>0)],dn:['부정 변화',rows.filter(r=>r.d<0)],eq:['유지',rows.filter(r=>!r.d)]};
   const cut=t=>{t=t.replace(/\s+/g,' ').trim();return esc(t.length>160?t.slice(0,159)+'…':t);};
   const show=k=>{$('.fd-tabs').innerHTML=Object.entries(G).filter(g=>g[1][1].length).map(([q,[t,v]])=>`<button type="button" class="cnt-btn${q===k?' active':''}" data-k="${q}" aria-pressed="${q===k}">${t} ${num(v.length)}</button>`).join('');
     const side=(c,s,t)=>`<div><small><i style="background:${COL[s]}"></i>${t} · ${L[s]}</small>${cut(c.text)}</div>`;
@@ -278,7 +277,7 @@ function render(R){
   const pairs=[...rows].sort((a,b)=>score(b)-score(a)).slice(0,40).map(r=>({a:r.a.text,sa:r.x,b:r.b.text,sb:r.y}));
   const box=$('#fdAi'),inf=v=>({title:v.info.title,date:(v.info.publishedAt||'').slice(0,10)});
   fetch('/api/insight',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'fandom',a:inf(A),b:inf(B),stats:{fans:n,up,same,down:dn,posA:pct(fA.P,n),posB:pct(fB.P,n)},pairs})})
-   .then(r=>r.json()).then(d=>{if(!box.isConnected)return;if(!d.insight)throw 0;box.textContent=d.insight;}).catch(()=>{if(box.isConnected)box.textContent='AI 해석을 불러오지 못했어요. 나머지 결과는 그대로 볼 수 있어요.';});
+   .then(r=>r.json()).then(d=>{if(!box.isConnected)return;if(!d.insight)throw 0;box.textContent=d.insight;}).catch(()=>{if(box.isConnected)box.textContent='AI 요약을 불러오지 못했어요.';});
 }
 
 $('.fd-go').onclick=start;

@@ -2518,11 +2518,10 @@ button{white-space:nowrap}
 @media(max-width:420px){.ag-two{grid-template-columns:1fr}}
 #mobileHistBtn{width:40px !important;height:40px !important;padding:0 !important;display:flex !important;align-items:center;justify-content:center;border:none !important;border-radius:10px;background:transparent !important;color:var(--t1)}
 #mobileHistBtn:active{background:var(--fill-h) !important}
-.th-tag{position:absolute;left:0;top:0;padding:4px 9px;border-radius:8px;background:rgba(18,19,20,.72);color:#fff;font-size:11px;font-weight:600;line-height:1.3;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .4s}
 </style>
-<script src="crowd.js?v=20261222e" defer></script>
+<script src="crowd.js?v=20261222g" defer></script>
 <script defer src="login-bg.js?v=20261222b"></script>
-<script defer src="fandom.js?v=20261222c"></script>
+<script defer src="fandom.js?v=20261222e"></script>
 </head>
 <body>
 
@@ -2923,15 +2922,13 @@ button{white-space:nowrap}
         <svg class="nav-ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M5.7 9.6c.6.8 1.4 1.2 2.3 1.2s1.7-.4 2.3-1.2"/><path d="M6 6.3v.4M10 6.3v.4"/></svg>
         감정 분석
       </button>
-      <button class="sidebar-item locked" id="sidenav-export" onclick="openSubPage('export')">
-        <svg class="nav-ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v7.5M5 7l3 3 3-3"/><path d="M2.5 11v1.5a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V11"/></svg>
-        내보내기 및 데이터
-      </button>
-
-      <div class="sidebar-section-lbl" style="margin-top:10px">영상 비교</div>
       <button class="sidebar-item" id="sidenav-fandom" onclick="openSubPage('fandom')">
         <svg class="nav-ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="8" r="4"/><circle cx="10" cy="8" r="4"/></svg>
         팬덤<span class="nav-beta">BETA</span>
+      </button>
+      <button class="sidebar-item locked" id="sidenav-export" onclick="openSubPage('export')">
+        <svg class="nav-ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v7.5M5 7l3 3 3-3"/><path d="M2.5 11v1.5a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V11"/></svg>
+        내보내기 및 데이터
       </button>
     </nav>
 
@@ -5194,42 +5191,53 @@ async function aiInsight(vInfo,data){
 }
 
 /* ─── 여론 대응 솔루션 (/api/solution) ─── */
+const EMO_NAME={A:'분노',D:'실망·서운함',W:'불안·걱정',M:'경멸·조롱',H:'혐오·비난',C:'동정·응원',L:'기대·호감',F:'유머·밈'};
+/* 솔루션과 군중이 함께 쓰는 표본: Cochran 공식+유한모집단 보정(신뢰수준 95%, 허용오차 ±6%, p=.5).
+   감정(긍/부/중) 비율대로 층화하고, 각 층에서 좋아요 상위 30%는 확정 포함, 나머지는 무작위. 같은 분석에서는 한 번만 뽑는다 */
+let _sample={data:null,pick:[]};
+function sharedSample(data){
+  if(_sample.data===data)return _sample.pick;
+  const N=data.length,n0=1.96*1.96*.25/(.06*.06),n=Math.min(N,Math.ceil(n0/(1+(n0-1)/N))),pick=[];
+  const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
+  ['Negative','Positive','Neutral'].forEach(k=>{
+    const S=data.filter(d=>d.sentiment===k);if(!S.length)return;
+    const q=Math.round(n*S.length/N),top=[...S].sort((a,b)=>(b.likes||0)-(a.likes||0)),fixed=top.slice(0,Math.ceil(q*.3));
+    pick.push(...fixed,...shuffle(top.slice(fixed.length)).slice(0,q-fixed.length));
+  });
+  _sample={data,pick};return pick;
+}
+/* 세부 감정 비율: AI가 댓글마다 고른 감정을 전체 댓글에서 직접 센다. 군중의 동작과 같은 판정이다 */
+function emotionStats(data){
+  return Object.keys(EMO_NAME).map(k=>{const v=data.filter(d=>d.emotion===k),top=v.reduce((a,b)=>!a||(b.likes||0)>(a.likes||0)?b:a,null);
+    return {k,name:EMO_NAME[k],n:v.length,share:Math.round(v.length/data.length*100),evidence:top?top.text.replace(/<[^>]*>/g,' ').replace(/\s+/g,' ').trim():''};})
+    .filter(e=>e.share>=1).sort((a,b)=>b.n-a.n).slice(0,5);
+}
+
 async function aiSolution(vInfo,data){
   const w=document.getElementById('solWrap'),b=document.getElementById('solBody');if(!w||!b||!data.length)return;
   w.style.display='';b.innerHTML='<div class="sol-loading"><span class="ai-ins-tag loading">AI 솔루션 생성 중…</span><div class="sol-sk"></div><div class="sol-sk" style="width:70%"></div><div class="sol-sk" style="width:85%"></div></div>';
   const code={Positive:'P',Negative:'N',Neutral:'U'};
-  const byLike=[...data].sort((a,b)=>(b.likes||0)-(a.likes||0));
-  /* 표본 설계: 모집단 N에서 Cochran 공식+유한모집단 보정(신뢰수준 95%, 허용오차 ±3%, p=.5), 최대 1000개.
-     감정(긍/부/중) 비율대로 층화 추출하고, 각 층에서 좋아요 상위 30%는 확정 포함(여론 주도 댓글), 나머지는 무작위. */
-  const N=data.length,n0=1.96*1.96*.25/(.03*.03);
-  const nT=Math.min(1000,N,Math.ceil(n0/(1+(n0-1)/N)));
-  const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
-  let samplePick=[];
-  ['Negative','Positive','Neutral'].forEach(k=>{
-    const st=data.filter(d=>d.sentiment===k);if(!st.length)return;
-    const q=Math.round(nT*st.length/N);const top=[...st].sort((a,b)=>(b.likes||0)-(a.likes||0));
-    const fixed=top.slice(0,Math.ceil(q*.3));const rest=shuffle(top.slice(fixed.length)).slice(0,q-fixed.length);
-    samplePick.push(...fixed,...rest);
-  });
-  samplePick.sort((a,b)=>(b.likes||0)-(a.likes||0));
-  const samples=samplePick.slice(0,1000).map(d=>({t:d.text,s:code[d.sentiment]||'U',l:d.likes||0}));
+  const N=data.length,samples=[...sharedSample(data)].sort((a,b)=>(b.likes||0)-(a.likes||0)).map(d=>({t:d.text,s:code[d.sentiment]||'U',e:d.emotion||'',l:d.likes||0}));
+  const emos=emotionStats(data);
   window._solSampleInfo={n:samples.length,N};
   const keywords=[...document.querySelectorAll('#sumChips .kchip')].map(e=>e.textContent);
   const stats={total:data.length,pos:data.filter(d=>d.sentiment==='Positive').length,neg:data.filter(d=>d.sentiment==='Negative').length,neu:data.filter(d=>d.sentiment==='Neutral').length};
   try{
-    const r=await fetch('/api/solution',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:vInfo.title,channel:vInfo.channel,stats,keywords,samples})});
+    const r=await fetch('/api/solution',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:vInfo.title,channel:vInfo.channel,stats,keywords,samples,emotions:emos.map(e=>({k:e.k,share:e.share}))})});
     const d=await r.json().catch(()=>null);const x=r.ok&&d&&d.solution;
     if(!x){if(r.status===402&&d&&d.error){b.innerHTML=`<div class="sol-foot">${esc(d.error)}</div>`;return;}throw 0;}
     const A=a=>Array.isArray(a)?a:[];
+    /* 비율과 대표 댓글은 직접 센 값, AI에게는 감정이 향하는 대상만 받는다 */
+    if(emos.length)x.emotions=emos.map(e=>({...e,evidence:e.evidence.length>60?e.evidence.slice(0,59)+'…':e.evidence,target:(A(x.emotions).find(m=>m&&m.name===e.name)||{}).target||''}));
     b.innerHTML=`
-      ${A(x.emotions).length?`<div class="sol-label">감정 진단</div><div class="sol-emos">${A(x.emotions).map(m=>{const v=Math.max(0,Math.min(100,parseInt(m.share)||0));return `<div class="sol-emo"><div class="sol-emo-top"><span class="sol-emo-n">${esc(m.name||'')}</span><span class="sol-emo-t">→ ${esc(m.target||'')}</span><span class="sol-emo-v">${v}%</span></div><div class="sol-emo-bar"><i style="width:${v}%"></i></div>${m.evidence?`<div class="sol-emo-q">“${esc(m.evidence)}”</div>`:''}</div>`}).join('')}</div>`:''}
+      ${A(x.emotions).length?`<div class="sol-label">감정 진단</div><div class="sol-emos">${A(x.emotions).map(m=>{const v=Math.max(0,Math.min(100,parseInt(m.share)||0));return `<div class="sol-emo"><div class="sol-emo-top"><span class="sol-emo-n">${esc(m.name||'')}</span><span class="sol-emo-t">${m.target?`→ ${esc(m.target)}`:''}</span><span class="sol-emo-v">${v}%</span></div><div class="sol-emo-bar"><i style="width:${v}%"></i></div>${m.evidence?`<div class="sol-emo-q">“${esc(m.evidence)}”</div>`:''}</div>`}).join('')}</div>`:''}
       <div class="sol-diag"><div class="sol-pills"><span class="sol-pill">${esc(x.type||'')}</span>${x.tone?`<span class="sol-pill ghost">톤 · ${esc(x.tone)}</span>`:''}</div><p>${esc(x.situation||'')}</p></div>
       <div class="sol-label">콘텐츠 대응</div>
       <div class="sol-grid">${A(x.actions).map((a,i)=>`<div class="sol-card"><div class="sol-n">${String(i+1).padStart(2,'0')}${a.for?` · ${esc(a.for)}`:''}</div><div class="sol-t">${esc(a.title||'')}</div><div class="sol-how">${esc(a.how||'')}</div>${a.ref?`<div class="sol-ref">${esc(a.ref)}</div>`:''}</div>`).join('')}</div>
       <div class="sol-label">댓글 응답 예시</div>
       <div class="sol-replies">${A(x.replies).slice(0,2).map(r=>`<div class="sol-reply"><div class="sol-bubble"><span>${esc(r.text||'')}</span><button class="sol-copy" onclick="navigator.clipboard.writeText(this.previousElementSibling.textContent);this.textContent='복사됨';setTimeout(()=>this.textContent='복사',1200)">복사</button></div>${r.ref||r.why?`<div class="sol-why">근거 · ${esc(r.ref||r.why)}</div>`:''}</div>`).join('')}</div>
       ${A(x.avoid).length?`<div class="sol-label">피해야 할 대응</div><div class="sol-avoid">${A(x.avoid).map(v=>`<div class="sol-av"><span class="sol-x">✕</span><div><b>${esc(v.what||'')}</b><span>${esc(v.why||'')}</span></div></div>`).join('')}</div>`:''}
-      <div class="sol-foot">표본 ${(window._solSampleInfo?.n||0).toLocaleString()}개 / 전체 ${(window._solSampleInfo?.N||0).toLocaleString()}개 댓글 (신뢰수준 95%, 허용오차 ±3%, 감정 비율 층화 추출) · AI가 연구 원칙을 이번 댓글에 적용한 제안입니다. 실제 대응 전 사실관계를 꼭 확인하세요.</div>`;
+      <div class="sol-foot">표본 ${(window._solSampleInfo?.n||0).toLocaleString()}개 / 전체 ${(window._solSampleInfo?.N||0).toLocaleString()}개 댓글 (신뢰수준 95%, 허용오차 ±6%, 감정 비율 층화 추출)${emos.length?' · 감정 비율은 전체 댓글에서 AI가 고른 감정을 센 값':''} · AI가 연구 원칙을 이번 댓글에 적용한 제안입니다. 실제 대응 전 사실관계를 꼭 확인하세요.</div>`;
     patchHistory(window._curVid,{solHTML:b.innerHTML});enhanceSol(b);
   }catch(e){b.innerHTML='<div class="sol-foot">솔루션을 불러오지 못했어요. 잠시 후 다시 분석해 주세요.</div>';}
 }
@@ -5303,7 +5311,7 @@ async function run(){
     if(window._fetchNote)document.getElementById('barErr').textContent=window._fetchNote;
     await new Promise(r=>setTimeout(r,350));
     document.getElementById('progSec').style.display='none';
-    window.Crowd&&Crowd.timeline(allData,{uploadedAt:vInfo.publishedAt});
+    window.Crowd&&Crowd.timeline(allData,{pool:sharedSample(allData),uploadedAt:vInfo.publishedAt});
 
     // 세로 스트림 초기화
     vstreamPool=[...allData];
@@ -6066,7 +6074,7 @@ function printReport(){
   <section><h2>4. 주요 키워드</h2><table class="rp-kw">${fqs.map(([w,c],i)=>`<tr><td>${i+1}</td><th>${E(w)}</th><td><div class="rp-kb"><i style="width:${c/fmax*100}%"></i></div></td><td>${c}</td></tr>`).join('')}</table></section>
   <section><h2>5. 좋아요 상위 댓글</h2><table class="rp-top">${top.map((d,i)=>`<tr><td>${i+1}</td><td>${E(d.text)}</td><td>${(d.likes||0).toLocaleString()}</td><td><span class="rp-s ${d.sentiment}">${SL[d.sentiment]||''}</span></td></tr>`).join('')}</table></section>
   ${sol?`<section class="rp-solsec"><h2>6. AI 여론 대응 솔루션</h2><div class="rp-sol">${sol}</div></section>`:''}
-  <section class="rp-method"><h2>분석 방법</h2><p>댓글은 YouTube Data API로 수집했고, 감정(긍정·부정·중립)과 강도는 AI 분류 결과입니다. 키워드는 조사·어미를 제거한 빈도 기준입니다.${si?` AI 솔루션은 전체 ${si.N.toLocaleString()}개 댓글 중 ${si.n.toLocaleString()}개 표본(신뢰수준 95%, 허용오차 ±3%, 감정 비율 층화 추출)을 근거로 생성했습니다.`:''}</p></section>`;
+  <section class="rp-method"><h2>분석 방법</h2><p>댓글은 YouTube Data API로 수집했고, 감정(긍정·부정·중립)과 강도는 AI 분류 결과입니다. 키워드는 조사·어미를 제거한 빈도 기준입니다.${si?` AI 솔루션은 전체 ${si.N.toLocaleString()}개 댓글 중 ${si.n.toLocaleString()}개 표본(신뢰수준 95%, 허용오차 ±6%, 감정 비율 층화 추출)을 근거로 생성했습니다.`:''}</p></section>`;
   let el=document.getElementById('printReport');if(!el){el=document.createElement('div');el.id='printReport';document.body.appendChild(el);}
   el.innerHTML=html;
   const old=document.title;document.title=`Opinion 보고서 - ${title}`.slice(0,90);
@@ -6210,7 +6218,7 @@ function loadHistory(idx){
     if(guide)guide.style.display='none';
     document.getElementById('progSec').style.display='none';
     renderAll(allData);{const sw=document.getElementById("solWrap"),sb=document.getElementById("solBody");if(sw){if(h.solHTML&&sb){sb.innerHTML=h.solHTML;enhanceSol(sb);sw.style.display="";}else sw.style.display="none";}if(h.insightHTML){const st=document.getElementById("sumTxt");if(st)st.innerHTML=h.insightHTML;}}
-    if(window.Crowd&&allData.length){document.getElementById('crowdSec').style.display='block';Crowd.start(document.getElementById('crowdStage')).then(()=>Crowd.timeline(allData,{uploadedAt:h.uploadedAt}));}
+    if(window.Crowd&&allData.length){document.getElementById('crowdSec').style.display='block';Crowd.start(document.getElementById('crowdStage')).then(()=>Crowd.timeline(allData,{pool:sharedSample(allData),uploadedAt:h.uploadedAt}));}
     dispCount=50;curFilter='all';
     vstreamPool=[...allData];
     rebuildVStream();
