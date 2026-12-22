@@ -2,6 +2,7 @@
    원문(한국어)은 index.html·fandom.js·crowd.js에 그대로 두고, 영어를 고르면 화면에 나온 글자만 바꾼다.
    - TEXT: "한국어 => 영어". 새 문구를 추가하면 여기에도 한 줄 추가한다. 앞부분만 적고 …로 끝내면 그 말로 시작하는 문장 전체를 뜻한다.
    - 영어 쪽의 <0>…</0>, <1/>은 원문 안의 태그(강조·링크·줄바꿈)를 순서대로 가리킨다.
+   - 영어 앞에 빈칸을 두 칸 두면 앞 글자(숫자 등)와 한 칸 띄운다.
    - RULES: 숫자가 들어가는 문구.
    - SKIP: 댓글·영상 제목처럼 사용자가 쓴 글은 바꾸지 않는다. */
 (()=>{
@@ -327,12 +328,12 @@ AI 강도 데이터가 없어요. 영상을 다시 분석하면 표시됩니다.
 약한 부정 => Mildly negative
 약한 긍정 => Mildly positive
 강한 긍정 => Strongly positive
-긍정 댓글의 => Of positive comments,
-가 강한 긍정 · 부정 댓글의 => strongly so · Of negative comments,
-가 강한 긍정 · 부정 댓글 없음 => strongly so · No negative comments
-긍정 댓글 없음 · 부정 댓글의 => No positive comments · Of negative comments,
+긍정 댓글의 => 
+가 강한 긍정 · 부정 댓글의 =>  of positive comments are strongly positive ·
+가 강한 긍정 · 부정 댓글 없음 =>  of positive comments are strongly positive · No negative comments
+긍정 댓글 없음 · 부정 댓글의 => No positive comments ·
 긍정 댓글 없음 · 부정 댓글 없음 => No positive or negative comments
-가 강한 부정 => strongly so
+가 강한 부정 =>  of negative comments are strongly negative
 감정 키워드 없음 => No emotion keywords
 총 수집 댓글 => Comments collected
 최다 좋아요 => Most likes
@@ -605,7 +606,7 @@ R('(\\d\\.) (.+)',(n,t)=>{const x=lookup(t);return x==null?null:`${n} ${x}`;}),
 const SKIP='#videoTitle,#videoChannel,#dotPopupTxt,#wcStage,.cb-t,.vs-txt,.kchip,.hl-word,.fi-word,.emo-w,.tl-txt,.cmt-t,.ts-kw-chip,.tkp-w,.tsbp-txt,.hp-item-title,.block-tag,.fd-wd>span,.fd-vid b,.sol-emo-q,.se-q,.rp-ch,.rp-kw th,.rp-top td:nth-child(2),mark,script,style,textarea,[data-noi18n]';
 const KO=/[가-힣]/,norm=s=>s.replace(/\s+/g,' ').trim();
 const DICT=new Map(),PRE=[],BLK=new Map(),BPRE=[];
-TEXT.split('\n').forEach(l=>{const i=l.indexOf(' =>');if(i<0)return;const k=norm(l.slice(0,i)),v=l.slice(i+3).trim(),b=/<\d/.test(v);
+TEXT.split('\n').forEach(l=>{const i=l.indexOf(' =>');if(i<0)return;const k=norm(l.slice(0,i)),r=l.slice(i+3),v=(/^  \S/.test(r)?' ':'')+r.trim(),b=/<\d/.test(v);
   if(k.endsWith('…')&&(b||k.length>9)&&!/중…$/.test(k))(b?BPRE:PRE).push([k.slice(0,-1).trim(),v]);else (b?BLK:DICT).set(k,v);});
 const memo=new Map(),REV=new Map();
 /* 문구 하나를 찾는다(나누지 않음) */
