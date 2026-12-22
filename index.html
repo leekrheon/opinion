@@ -2520,9 +2520,10 @@ button{white-space:nowrap}
 #mobileHistBtn{width:40px !important;height:40px !important;padding:0 !important;display:flex !important;align-items:center;justify-content:center;border:none !important;border-radius:10px;background:transparent !important;color:var(--t1)}
 #mobileHistBtn:active{background:var(--fill-h) !important}
 </style>
+<script src="i18n.js?v=20261223a"></script>
 <script src="crowd.js?v=20261222j" defer></script>
 <script defer src="login-bg.js?v=20261222b"></script>
-<script defer src="fandom.js?v=20261223d"></script>
+<script defer src="fandom.js?v=20261223e"></script>
 </head>
 <body>
 
@@ -2695,6 +2696,21 @@ button{white-space:nowrap}
 
 <!-- 저장된 로그인이 있으면 로그인 화면을 그리기 전에 숨긴다 -->
 <script>try{var _sv=JSON.parse(localStorage.getItem('opinion_login_v1'));if(_sv&&(_sv.m==='guest'||(_sv.s&&_sv.exp>Date.now()&&_sv.k===3)))document.documentElement.classList.add('resume');}catch(e){}</script>
+<style>
+/* 언어 버튼 */
+.lang-sw{display:flex;gap:2px;margin:6px 0 4px;padding:2px;border:1px solid var(--line,rgba(255,255,255,.1));border-radius:9px}
+.lang-sw button{flex:1;min-width:0;padding:7px 8px;border:0;border-radius:7px;background:none;color:#8c9098;font:500 12px/1.2 inherit;font-family:inherit;cursor:pointer;white-space:nowrap}
+.lang-sw button:hover{color:#f1f1f2}
+.lang-sw button.on{background:rgba(255,255,255,.1);color:#f1f1f2}
+.lang-sw button:focus-visible{outline:2px solid #cfd3db;outline-offset:1px}
+.lang-sw.lang-lock{position:absolute;top:18px;right:18px;left:auto;width:auto !important;max-width:none;margin:0;z-index:5;background:rgba(18,18,20,.82)}
+.lang-lock button{padding:7px 12px}
+@media(min-width:641px) and (max-width:1100px){
+  .sidebar-footer .lang-sw{flex-direction:column}
+  .sidebar-footer .lang-sw button{font-size:0;padding:6px 0}
+  .sidebar-footer .lang-sw button::before{content:attr(data-s);font-size:11px}
+}
+</style>
 <!-- LOCK -->
 <div id="lockScreen">
   <!-- 왼쪽: 이미지 슬라이더 (56%) -->
@@ -2726,6 +2742,7 @@ button{white-space:nowrap}
 
   <!-- 오른쪽: 로그인 패널 (44%) -->
   <div class="ls-right">
+    <div class="lang-sw lang-lock" role="group" aria-label="Language" data-noi18n><button type="button" data-lang="ko" data-s="한" onclick="setLang('ko')">한국어</button><button type="button" data-lang="en" data-s="EN" onclick="setLang('en')">English</button></div>
 
     <!-- 로그인 카드: 모든 패널을 감싸는 고정 컨테이너 -->
     <div class="ls-login-card">
@@ -2949,6 +2966,7 @@ button{white-space:nowrap}
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3.5l2 2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
         분석 히스토리
       </button>
+      <div class="lang-sw" role="group" aria-label="Language" data-noi18n><button type="button" data-lang="ko" data-s="한" onclick="setLang('ko')">한국어</button><button type="button" data-lang="en" data-s="EN" onclick="setLang('en')">English</button></div>
       <button class="sidebar-item" id="logoutBtn" onclick="logout()" style="margin-top:2px;width:100%">
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M6.5 2.5H3.5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h3M10.5 11l3-3-3-3M13 8H6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
         로그아웃
@@ -3750,14 +3768,14 @@ async function resumeLogin(){
 }
 document.addEventListener('DOMContentLoaded',resumeLogin);
 /* 모드별 댓글 수. 대시보드와 팬덤이 함께 쓴다 */
-const CNT_WARN=3500; // 이 수부터 API 과다 소모 경고를 띄운다
-function cntOptions(){return _lsCurrentMode==='guest'?[500,1000,1500]:[500,1000,1500,3000,4500,6000];}
+const cntWarnAt=()=>_lsCurrentMode==='guest'?1500:3500; // 이 수부터 API 과다 소모 경고를 띄운다
+function cntOptions(){return _lsCurrentMode==='guest'?[100,500,1000,1500]:[500,1000,1500,3000,4500,6000];}
 function warnCnt(n){
   const t=document.getElementById('warnToast');clearTimeout(window._warnTimer);
-  t.classList.toggle('show',n>=CNT_WARN);
+  t.classList.toggle('show',n>=cntWarnAt());
   const r=document.getElementById('floatingSearchBar').getBoundingClientRect(); // 주소칸을 가리지 않게 검색창 바로 위 가운데에 띄운다
   if(r.height){t.style.setProperty('bottom',innerHeight-r.top+12+'px','important');t.style.setProperty('left',r.left+r.width/2+'px','important');t.style.setProperty('right','auto','important');t.style.setProperty('width','max-content','important');t.style.setProperty('max-width','calc(100vw - 28px)','important');}
-  if(n>=CNT_WARN)window._warnTimer=setTimeout(()=>t.classList.remove('show'),3800);
+  if(n>=cntWarnAt())window._warnTimer=setTimeout(()=>t.classList.remove('show'),3800);
 }
 function applyMode(){
   /* 모드별 댓글 수 버튼 제어 */
@@ -5183,7 +5201,7 @@ async function aiInsight(vInfo,data){
   const stats={total:data.length,pos:data.filter(d=>d.sentiment==='Positive').length,neg:data.filter(d=>d.sentiment==='Negative').length,neu:data.filter(d=>d.sentiment==='Neutral').length};
   try{
     const r=await fetch('/api/insight',{method:'POST',headers:{'Content-Type':'application/json'},
-      body:JSON.stringify({title:vInfo.title,channel:vInfo.channel,stats,keywords,samples})});
+      body:JSON.stringify({lang:LANG(),title:vInfo.title,channel:vInfo.channel,stats,keywords,samples})});
     const d=r.ok?await r.json():null;
     if(d&&d.insight){el.innerHTML=esc(d.insight);patchHistory(window._curVid,{insightHTML:el.innerHTML});return;}
   }catch(e){}
@@ -5223,7 +5241,7 @@ async function aiSolution(vInfo,data){
   const keywords=[...document.querySelectorAll('#sumChips .kchip')].map(e=>e.textContent);
   const stats={total:data.length,pos:data.filter(d=>d.sentiment==='Positive').length,neg:data.filter(d=>d.sentiment==='Negative').length,neu:data.filter(d=>d.sentiment==='Neutral').length};
   try{
-    const r=await fetch('/api/solution',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({title:vInfo.title,channel:vInfo.channel,stats,keywords,samples,emotions:emos.map(e=>({k:e.k,share:e.share}))})});
+    const r=await fetch('/api/solution',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang:LANG(),title:vInfo.title,channel:vInfo.channel,stats,keywords,samples,emotions:emos.map(e=>({k:e.k,share:e.share}))})});
     const d=await r.json().catch(()=>null);const x=r.ok&&d&&d.solution;
     if(!x){if(r.status===402&&d&&d.error){b.innerHTML=`<div class="sol-foot">${esc(d.error)}</div>`;return;}throw 0;}
     const A=a=>Array.isArray(a)?a:[];
@@ -5670,7 +5688,7 @@ function dsAnimate(canvas,draw,dur){
   const step=now=>{const t=Math.min(1,(now-t0)/dur);draw(dsEase(t));if(t<1)canvas._raf=requestAnimationFrame(step);};
   canvas._raf=requestAnimationFrame(step);
 }
-function dsLabel2(ctx,lbl,x,y){const parts=String(lbl).split(' ');if(parts.length>=2){ctx.fillText(parts[0],x,y);ctx.fillText(parts.slice(1).join(' '),x,y+13);}else ctx.fillText(lbl,x,y+6);}
+function dsLabel2(ctx,lbl,x,y){lbl=T(String(lbl));const parts=String(lbl).split(' ');if(parts.length>=2){ctx.fillText(parts[0],x,y);ctx.fillText(parts.slice(1).join(' '),x,y+13);}else ctx.fillText(lbl,x,y+6);}
 function dsTipHtml(lbl,s){const p=v=>s.total?Math.round(v/s.total*100):0;
   return `<b>${esc(String(lbl))}</b> · ${s.total.toLocaleString()}개`
    +`<div class="r"><i style="background:${DS_C.pos}"></i>긍정<span>${s.pos.toLocaleString()} · ${p(s.pos)}%</span></div>`
@@ -6077,7 +6095,7 @@ function printReport(){
   <section class="rp-method"><h2>분석 방법</h2><p>댓글은 YouTube Data API로 수집했고, 감정(긍정·부정·중립)과 강도는 AI 분류 결과입니다. 키워드는 조사·어미를 제거한 빈도 기준입니다.${si?` AI 솔루션은 전체 ${si.N.toLocaleString()}개 댓글 중 ${si.n.toLocaleString()}개 표본(신뢰수준 95%, 허용오차 ±5%, 감정 비율 층화 추출)을 근거로 생성했습니다.`:''}</p></section>`;
   let el=document.getElementById('printReport');if(!el){el=document.createElement('div');el.id='printReport';document.body.appendChild(el);}
   el.innerHTML=html;
-  const old=document.title;document.title=`Opinion 보고서 - ${title}`.slice(0,90);
+  const old=document.title;document.title=T(`Opinion 보고서 - ${title}`).slice(0,90);
   const imgs=[...el.querySelectorAll('img')];
   Promise.all(imgs.map(i=>i.complete?1:new Promise(r=>{i.onload=i.onerror=r;}))).then(()=>{setTimeout(()=>{window.print();setTimeout(()=>{document.title=old;},500);},100);});
 }
@@ -6100,7 +6118,7 @@ function enhanceSol(root){
   }
   root.querySelectorAll('.sol-diag').forEach(d=>{ // 알약 두 개 → 이름표가 붙은 칸
     const pills=d.querySelector('.sol-pills');if(!pills)return;
-    const type=pills.querySelector('.sol-pill:not(.ghost)')?.textContent.trim()||'',tone=(pills.querySelector('.sol-pill.ghost')?.textContent||'').replace(/^\s*톤\s*·\s*/,'').trim(),sit=d.querySelector('p')?.textContent.trim()||'';
+    const type=pills.querySelector('.sol-pill:not(.ghost)')?.textContent.trim()||'',tone=(pills.querySelector('.sol-pill.ghost')?.textContent||'').replace(/^\s*(톤|Tone)\s*·\s*/,'').trim(),sit=d.querySelector('p')?.textContent.trim()||'';
     const cell=(k,v)=>v?`<div class="sd-cell"><div class="sd-k">${k}</div><div class="sd-v">${esc(v)}</div></div>`:'';
     d.className='sol-diag2';d.innerHTML=`<div class="sd-top">${cell('여론 유형',type)}${cell('권장 대응 톤',tone)}</div>${sit?`<div class="sd-sit"><div class="sd-k">상황 진단</div><p>${esc(sit)}</p></div>`:''}`;
   });
@@ -6841,7 +6859,7 @@ function showDashboard(){
           <li><strong>안내 확인 여부</strong> — BYOK 안내와 처음 이용 안내를 한 번만 보여주기 위한 표시</li>
           <li><strong>로그인 상태</strong> — 새로고침해도 로그인을 유지하기 위한 로그인 방식과 만료 시각. API KEY와 멤버 코드는 저장하지 않습니다 (로그아웃 시 삭제)</li>
         </ul>
-        <div class="terms-p">운영자는 이 저장 내용을 열람할 수 없습니다. 같은 기기와 브라우저를 함께 쓰는 사람은 볼 수 있으니, 공용 기기에서는 이용 후 기록을 삭제해 주세요.</div>
+        <div class="terms-p">운영자는 이 저장 내용을 열람할 수 없습니다. 같은 기기와 브라우저를 함께 쓰는 사람은 볼 수 있으니, 공용 기기에서는 이용 후 기록을 삭제해 주세요. 선택한 언어도 이곳에 저장됩니다.</div>
 
         <div class="terms-h2">③ YouTube 댓글 데이터</div>
         <ul class="terms-ul">

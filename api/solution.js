@@ -74,6 +74,11 @@ const SYSTEM_COUNTED = SYSTEM
   .replace(/^- evidence에는.*\n/m, '')
   .replace(/\{"emotions":\[.*?개,\n/, '{"emotions":[{"name":"주어진 감정명 그대로","target":"그 감정이 향하는 대상(15자 이내)"}] 주어진 감정 전부,\n');
 
+/* 화면 언어가 영어면 결과도 영어로 쓴다. 감정명은 화면에서 짝을 맞추는 데 쓰므로 그대로 둔다 */
+const EN_RULE = `
+
+[출력 언어: 영어] JSON 키는 그대로 두고 모든 값을 자연스러운 영어로 쓴다(존댓말·글자 수 규칙은 적용하지 않되 짧게). 예외: emotions의 name은 주어진 한국어 감정명 그대로 쓴다. actions의 for는 영어 이름을 쓴다: 분노=Anger, 실망·서운함=Disappointment, 불안·걱정=Worry, 경멸·조롱=Contempt, 혐오·비난=Disgust, 동정·응원=Support, 기대·호감=Affection, 유머·밈=Humor. replies의 text는 시청자에게 바로 달 수 있게 댓글에서 가장 많이 쓰인 언어로 쓴다. 대괄호 빈칸은 "[actual reason]"처럼 쓴다.`;
+
 export default async function handler(req, res) {
   if (blocked(req, res)) return;
   const { title, channel, stats, keywords, samples, emotions } = req.body ?? {};
@@ -104,7 +109,7 @@ ${lines}`;
       headers: { Authorization: `Bearer ${apiKey}`, 'Content-Type': 'application/json', 'X-Title': 'Opinion' },
       body: JSON.stringify({
         model: process.env.OPENROUTER_INSIGHT_MODEL || AI_MODEL(),
-        messages: [{ role: 'system', content: emos.length ? SYSTEM_COUNTED : SYSTEM }, { role: 'user', content: user }],
+        messages: [{ role: 'system', content: (emos.length ? SYSTEM_COUNTED : SYSTEM) + (req.body?.lang === 'en' ? EN_RULE : '') }, { role: 'user', content: user }],
         temperature: 0.3, max_tokens: 2400, response_format: { type: 'json_object' }, reasoning: { enabled: false },
       }),
     });

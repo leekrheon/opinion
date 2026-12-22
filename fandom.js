@@ -273,7 +273,7 @@ function render(R){
   /* AI 해석: 바뀐 사람 위주로 최대 40쌍만 보낸다(작성자 정보 없음) */
   const pairs=[...rows].sort((a,b)=>score(b)-score(a)).slice(0,40).map(r=>({a:r.a.text,sa:r.x,b:r.b.text,sb:r.y}));
   const box=$('#fdAi'),inf=v=>({title:v.info.title,date:(v.info.publishedAt||'').slice(0,10)});
-  fetch('/api/insight',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({mode:'fandom',a:inf(A),b:inf(B),stats:{fans:n,up,same,down:dn,posA:pct(fA.P,n),posB:pct(fB.P,n)},pairs})})
+  fetch('/api/insight',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({lang:LANG(),mode:'fandom',a:inf(A),b:inf(B),stats:{fans:n,up,same,down:dn,posA:pct(fA.P,n),posB:pct(fB.P,n)},pairs})})
    .then(r=>r.json()).then(d=>{if(!box.isConnected)return;if(!d.insight)throw 0;box.textContent=d.insight;}).catch(()=>{if(box.isConnected)box.textContent='AI 요약을 불러오지 못했어요.';});
 }
 
