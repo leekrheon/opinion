@@ -710,7 +710,7 @@
         st.threads.set(c,{x:A.length>1?-9.2+i/(A.length-1)*17:0,z:i%2?2.9:-3.1,n:kids.length,kids});
         kids.forEach(r=>sched.push({c:r,parentC:c,t:Math.max(T0(r),T0(c)),done:false}));
       });
-      const sl=st.hud.querySelector('.ch-sample');if(sl)sl.textContent=`표본 ${pool.length.toLocaleString()}명 / 전체 ${N.toLocaleString()}개 댓글 · 신뢰수준 95%, 허용오차 ±5%, 감정 층화${rc?` · 답글 대화 ${st.threads.size}무리(답글 ${rc}명)`:''}`;
+      const sl=st.hud.querySelector('.ch-sample');if(sl)sl.textContent=`표본 ${pool.length.toLocaleString()}명 / 전체 ${N.toLocaleString()}개 댓글 · 신뢰수준 95%, 허용오차 ±5%, 감정 층화`;
       st.sched=sched.sort((a,b)=>a.t-b.t);st.sortedT=pool.map(c=>Date.parse(c.publishedAt)||st.tmin).sort((a,b)=>a-b);
       [...st.people].forEach(p=>removePerson(p));st.queue=[];
       st.mode='play';st.prog=0;st.paused=false;st.ended=false;
