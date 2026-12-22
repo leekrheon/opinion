@@ -12,7 +12,7 @@
 import crypto from 'crypto';
 
 export const KEEP_DAYS = 90;
-const LOG_MAX = 1000;
+const LOG_MAX = 1000; // 목록은 하루에, 그리고 한 번 읽을 때 이만큼까지
 const KST = 9 * 36e5, DAY = 864e5;
 const conf = () => ({
   url: process.env.KV_REST_API_URL || process.env.UPSTASH_REDIS_REST_URL,
@@ -56,21 +56,26 @@ return 1`;
 /** inc: {항목: 더할 값}, runs·errs: 목록에 쌓을 기록 */
 export function writeStats({ uid = '', inc = {}, runs = [], errs = [] }) {
   const d = dayKey(), f = Object.entries(inc), s = a => [a.length, ...a.map(x => JSON.stringify(x))];
-  return redis(['EVAL', WRITE, 4, `op:d:${d}`, `op:u:${d}`, 'op:runs', 'op:errs',
+  return redis(['EVAL', WRITE, 4, `op:d:${d}`, `op:u:${d}`, `op:r:${d}`, `op:e:${d}`,
     KEEP_DAYS * 86400, uid, f.length, ...f.flat(), ...s(runs), ...s(errs)]);
 }
 
 const READ = `
-local n=(#KEYS-2)/2 local o={}
-for i=1,n do o[i]={redis.call('HGETALL',KEYS[i]),redis.call('PFCOUNT',KEYS[n+i])} end
-return {o,redis.call('LRANGE',KEYS[#KEYS-1],0,-1),redis.call('LRANGE',KEYS[#KEYS],0,-1)}`;
+local n=#KEYS/4 local o={} local l={{},{}}
+for i=1,n do
+  o[i]={redis.call('HGETALL',KEYS[i]),redis.call('PFCOUNT',KEYS[n+i])}
+  for j=1,2 do
+    local left=${LOG_MAX}-#l[j]
+    if left>0 then for _,x in ipairs(redis.call('LRANGE',KEYS[(j+1)*n+i],0,left-1)) do l[j][#l[j]+1]=x end end
+  end
+end
+return {o,l[1],l[2]}`;
 
 /** 최근 n일. 최신 날짜가 앞에 온다 */
 export async function readStats(n) {
   const ds = Array.from({ length: n }, (_, i) => dayKey(i));
-  const [days, runs, errs] = await redis(['EVAL', READ, n * 2 + 2, ...ds.map(d => `op:d:${d}`), ...ds.map(d => `op:u:${d}`), 'op:runs', 'op:errs']);
-  const since = Date.parse(ds[n - 1].replace(/(....)(..)(..)/, '$1-$2-$3T00:00:00+09:00'));
-  const logs = l => l.map(x => { try { return JSON.parse(x); } catch { return null; } }).filter(x => x && x.t >= since);
+  const [days, runs, errs] = await redis(['EVAL', READ, n * 4, ...['d', 'u', 'r', 'e'].flatMap(k => ds.map(d => `op:${k}:${d}`))]);
+  const logs = l => l.map(x => { try { return JSON.parse(x); } catch { return null; } }).filter(Boolean);
   return {
     days: days.map(([h, u], i) => {
       const c = {};
