@@ -2367,8 +2367,19 @@ body *{letter-spacing:-.01em !important}
 @media(max-width:640px){#floatingSearchBar #searchBarWrap{border-radius:20px 20px 0 0 !important;border-width:1px 0 0 !important}#floatingSearchBar #barErr:not(:empty){margin:0 !important;border-radius:0}}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){#floatingSearchBar #searchBarWrap{background:#1a1b1d !important}}
 @media(prefers-reduced-transparency:reduce){#floatingSearchBar #searchBarWrap{background:#1a1b1d !important}}
+.resume #lockScreen{display:none !important}
+.resume.resume #lockBg{display:none}
+/* 로그인: 움직이는 은빛 배경 + 글라스 카드 */
+#lockBg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ls-right{position:relative;z-index:1;background:transparent !important}
+.ls-login-card{background:linear-gradient(155deg,rgba(255,255,255,.13),rgba(255,255,255,.04) 45%,rgba(255,255,255,.07)),rgba(20,20,22,.46) !important;-webkit-backdrop-filter:blur(22px) saturate(1.3);backdrop-filter:blur(22px) saturate(1.3);border:1px solid rgba(255,255,255,.2) !important;border-radius:24px !important;box-shadow:0 30px 80px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.28) !important}
+.ls-login-card .ls-mode-btn.gray{background:rgba(255,255,255,.12) !important;border-color:rgba(255,255,255,.22) !important}
+.ls-login-card input::placeholder{color:rgba(255,255,255,.55) !important}
+.ls-login-card input{border:1px solid rgba(255,255,255,.22) !important}
+.ls-login-card .ls-mode-btn.gray:hover{background:rgba(255,255,255,.2) !important}
 </style>
-<script src="crowd.js?v=20261221j" defer></script>
+<script src="crowd.js?v=20261222a" defer></script>
+<script defer src="login-bg.js?v=20261222a"></script>
 </head>
 <body>
 
@@ -2568,6 +2579,8 @@ body *{letter-spacing:-.01em !important}
   </div>
 </div>
 
+<!-- 저장된 로그인이 있으면 로그인 화면을 그리기 전에 숨긴다 -->
+<script>try{var _sv=JSON.parse(localStorage.getItem('opinion_login_v1'));if(_sv&&(_sv.m==='guest'||(_sv.s&&_sv.exp>Date.now())))document.documentElement.classList.add('resume');}catch(e){}</script>
 <!-- LOCK -->
 <div id="lockScreen">
   <!-- 왼쪽: 이미지 슬라이더 (56%) -->
@@ -2614,26 +2627,26 @@ body *{letter-spacing:-.01em !important}
         <!-- 게스트: 중간 패널 없이 바로 시작 -->
         <button class="ls-mode-btn yellow" id="lsGuestQuickBtn" style="margin-top:18px;display:flex;align-items:center;justify-content:center;gap:8px" onclick="tryGuestQuick(this)">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-          Guest
+          Guest <span style="opacity:.55;font-weight:500">(Limited)</span>
         </button>
 
         <!-- 나의 API KEY -->
         <button class="ls-mode-btn yellow" style="display:flex;align-items:center;justify-content:center;gap:8px" onclick="showKeyPanel('apikey')">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="15" r="4"/><line x1="11.5" y1="11.5" x2="21" y2="3"/><line x1="19" y1="5" x2="21" y2="7"/><line x1="16" y1="8" x2="18" y2="10"/></svg>
-          Continue With API <span style="opacity:.55;font-weight:500">(Unlimited)</span>
+          BYOK <span style="opacity:.55;font-weight:500">(Unlimited)</span>
         </button>
         <div id="lsGuestQuickHint" style="font-size:11px;margin-top:-8px;text-align:center;min-height:14px;color:#f87171;line-height:1.5"></div>
 
         <!-- 구분선 -->
         <div style="display:flex;align-items:center;gap:10px;width:100%;margin:2px 0">
-          <div style="flex:1;height:1px;background:var(--g3)"></div>
-          <span style="font-size:11px;color:var(--g3);font-weight:600;white-space:nowrap">또는</span>
-          <div style="flex:1;height:1px;background:var(--g3)"></div>
+          <div style="flex:1;height:1px;background:rgba(255,255,255,.18)"></div>
+          <span style="font-size:11px;color:rgba(255,255,255,.65);font-weight:600;white-space:nowrap">또는</span>
+          <div style="flex:1;height:1px;background:rgba(255,255,255,.18)"></div>
         </div>
 
         <!-- IMBY MEMBERS -->
-        <button class="ls-mode-btn gray" onclick="showKeyPanel('members')">
-          IMBY Members
+        <button class="ls-mode-btn gray" style="display:flex;align-items:center;justify-content:center;gap:6px" onclick="showKeyPanel('members')">
+          <img src="imby-mark.svg" alt="IMBY" style="height:12px;width:auto;display:block"> Members
         </button>
       </div>
 
@@ -2714,7 +2727,7 @@ body *{letter-spacing:-.01em !important}
     </div><!-- /.ls-login-card -->
 
     <div style="margin-top:20px;text-align:center">
-      <a href="mailto:support@inmybackyard.kr" style="font-size:12px;color:var(--g4);text-decoration:none;transition:color .18s" onmouseover="this.style.color='var(--g6)'" onmouseout="this.style.color='var(--g4)'">support@inmybackyard.kr</a>
+      <a href="mailto:support@inmybackyard.kr" style="display:inline-block;padding:6px 14px;border-radius:99px;background:rgba(20,20,22,.62);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);font-size:12px;color:rgba(255,255,255,.75);text-decoration:none">support@inmybackyard.kr</a>
     </div>
 
   </div>
@@ -2811,6 +2824,10 @@ body *{letter-spacing:-.01em !important}
       <button class="sidebar-item" id="menuBtn" onclick="toggleHistoryPanel()" style="margin-top:2px;width:100%">
         <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="currentColor" stroke-width="1.5"/><path d="M8 5v3.5l2 2" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
         분석 히스토리
+      </button>
+      <button class="sidebar-item" id="logoutBtn" onclick="logout()" style="margin-top:2px;width:100%">
+        <svg width="15" height="15" viewBox="0 0 16 16" fill="none"><path d="M6.5 2.5H3.5a1 1 0 0 0-1 1v9a1 1 0 0 0 1 1h3M10.5 11l3-3-3-3M13 8H6.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        로그아웃
       </button>
     </div>
   </aside>
@@ -3486,7 +3503,7 @@ async function tryGuestQuick(btn){
   btn.disabled=true;
   btn.innerHTML=`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="animation:spinR .7s linear infinite"><path d="M8 2a6 6 0 1 0 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> 연결 중...`;
   _lsCurrentMode='guest';
-  const _guestQuickOriginal=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg> Guest`;
+  const _guestQuickOriginal=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg> Guest <span style="opacity:.55;font-weight:500">(Limited)</span>`;
   try{
     /* 서버에서 세션 토큰 발급 (키 자체는 클라이언트에 오지 않음) */
     const res=await fetch('/api/guest-session',{method:'POST'});
@@ -3578,7 +3595,28 @@ function shakeInput(msg){
   el.classList.add('err');
   setTimeout(()=>el.classList.remove('err'),500);
 }
-function doUnlock(){
+/* ─── 로그인 유지 ───
+   서버가 준 암호화 토큰만 이 브라우저에 저장한다(API 키·멤버 코드는 저장하지 않음).
+   유효 시간은 서버 토큰(4시간)보다 5분 짧게 잡고, 게스트는 만료돼도 새 토큰을 자동으로 받는다 */
+const LOGIN_KEY='opinion_login_v1',LOGIN_MS=(4*60-5)*60*1000;
+function saveLogin(){try{localStorage.setItem(LOGIN_KEY,JSON.stringify({m:_lsCurrentMode,s:_SESSION_TOKEN,exp:Date.now()+LOGIN_MS}));}catch(e){}}
+function clearLogin(){try{localStorage.removeItem(LOGIN_KEY);}catch(e){}}
+function logout(){clearLogin();location.reload();}
+async function resumeLogin(){
+  const root=document.documentElement;if(!root.classList.contains('resume'))return;
+  let v=null;try{v=JSON.parse(localStorage.getItem(LOGIN_KEY));}catch(e){}
+  let ok=!!(v&&v.s&&v.exp>Date.now());
+  if(!ok&&v&&v.m==='guest'){
+    try{const r=await fetch('/api/guest-session',{method:'POST'}),d=await r.json();if(r.ok&&d.session){v.s=d.session;ok=true;_lsCurrentMode='guest';_SESSION_TOKEN=v.s;saveLogin();}}catch(e){}
+  }
+  if(!ok){clearLogin();root.classList.remove('resume');return;}
+  _lsCurrentMode=v.m;_SESSION_TOKEN=v.s;applyMode();
+  document.getElementById('lockScreen').style.display='none';
+  const app=document.getElementById('mainApp');app.style.display='block';
+  setTimeout(()=>{app.classList.add('on');document.getElementById('appSidebar').classList.add('sidebar-visible');},30);
+}
+document.addEventListener('DOMContentLoaded',resumeLogin);
+function applyMode(){
   /* 모드별 댓글 수 버튼 제어 */
   const btn3500=document.getElementById('btn3500');
   const btn5000=document.getElementById('btn5000');
@@ -3608,6 +3646,9 @@ function doUnlock(){
     else if(_lsCurrentMode==='members') guideCountEl.textContent='500 / 1000 / 1500 / 3500 / 5000';
     else                                guideCountEl.textContent='500 / 1000 / 1500 / 3500';
   }
+}
+function doUnlock(){
+  applyMode();saveLogin();
   document.getElementById('lockScreen').classList.add('exit');
   setTimeout(()=>{
     document.getElementById('lockScreen').style.display='none';
@@ -4848,7 +4889,7 @@ async function _ytFetch(action,params,onRetry){
 }
 function ytErrMsg(err){
   const code=err.code||0,reason=err.errors?.[0]?.reason||'';
-  if(code===401)return '세션이 만료되었습니다. 다시 로그인해주세요.';
+  if(code===401){clearLogin();return '로그인이 만료되었습니다. 새로고침한 뒤 다시 로그인해주세요.';}
   if(reason==='commentsDisabled')return '댓글이 비활성화된 영상입니다.';
   if(reason==='videoNotFound')return '영상을 찾을 수 없습니다. 주소를 확인해주세요.';
   if(/quotaExceeded|dailyLimitExceeded/.test(reason))return '오늘 사용할 수 있는 YouTube API 할당량을 모두 썼습니다. 한국 시간 오후 4~5시쯤 초기화됩니다.';
@@ -6622,6 +6663,7 @@ function showDashboard(){
         <ul class="terms-ul">
           <li><strong>게스트 분석 횟수</strong> — 일일 무료 할당량 관리 목적 (자정 초기화)</li>
           <li><strong>분석 히스토리</strong> — 이전에 분석한 영상 목록 (브라우저 캐시 삭제 시 자동 삭제, 최대 30건)</li>
+          <li><strong>로그인 상태</strong> — 새로고침해도 로그인을 유지하기 위한 암호화된 세션 토큰. 분석을 요청할 때만 서버로 전송되며, API KEY와 멤버 코드는 저장하지 않습니다 (로그아웃 시 삭제)</li>
         </ul>
         <div class="terms-p">이 데이터는 오직 해당 기기·브라우저에서만 접근 가능하며, 운영자 또는 제3자는 열람할 수 없습니다.</div>
 
