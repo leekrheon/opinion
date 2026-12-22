@@ -2521,7 +2521,7 @@ button{white-space:nowrap}
 </style>
 <script src="crowd.js?v=20261222i" defer></script>
 <script defer src="login-bg.js?v=20261222b"></script>
-<script defer src="fandom.js?v=20261222e"></script>
+<script defer src="fandom.js?v=20261222f"></script>
 </head>
 <body>
 
@@ -2922,9 +2922,9 @@ button{white-space:nowrap}
         <svg class="nav-ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="8" cy="8" r="6"/><path d="M5.7 9.6c.6.8 1.4 1.2 2.3 1.2s1.7-.4 2.3-1.2"/><path d="M6 6.3v.4M10 6.3v.4"/></svg>
         감정 분석
       </button>
-      <button class="sidebar-item" id="sidenav-fandom" onclick="openSubPage('fandom')">
+      <button class="sidebar-item locked" id="sidenav-fandom" onclick="openSubPage('fandom')">
         <svg class="nav-ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="8" r="4"/><circle cx="10" cy="8" r="4"/></svg>
-        팬덤<span class="nav-beta">BETA</span>
+        팬덤
       </button>
       <button class="sidebar-item locked" id="sidenav-export" onclick="openSubPage('export')">
         <svg class="nav-ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v7.5M5 7l3 3 3-3"/><path d="M2.5 11v1.5a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V11"/></svg>
@@ -3286,6 +3286,9 @@ button{white-space:nowrap}
       </div>
     </div>
 
+    <!-- ─── 팬덤 서브 페이지: 내용은 fandom.js가 그린다 ─── -->
+    <div id="subpage-fandom" class="sub-page" style="display:none"></div>
+
     <!-- ─── 내보내기 서브 페이지 ─── -->
     <div id="subpage-export" class="sub-page" style="display:none">
       <div class="exp-bar">
@@ -3308,8 +3311,6 @@ button{white-space:nowrap}
     </div>
   </div><!-- inner padding -->
   </div><!-- /subPageWrap -->
-  <!-- 팬덤(베타): 내용은 fandom.js가 그린다 -->
-  <div id="subpage-fandom" class="sub-page" style="display:none"></div>
 
   </div><!-- /page -->
   </div><!-- /app-content -->
@@ -4729,9 +4730,8 @@ function openSubPage(name,btnEl){
   if(el)el.style.display='block';
 
   // subPageWrap은 항상 표시 (사이드바 → 콘텐츠)
-  document.body.classList.toggle('on-fandom',name==='fandom');
-  document.getElementById('subPageWrap').style.display=name==='fandom'?'none':'block';
-  if(name==='fandom'){const ob=document.getElementById('usageGuide');if(ob)ob.style.display='none';window.Fandom&&Fandom.open();}
+  document.getElementById('subPageWrap').style.display='block';
+  if(name==='fandom'&&window.Fandom)Fandom.open();
   const adiv=document.getElementById('analysisZoneDivider');if(adiv)adiv.style.display='flex';
   currentSubPage=name;
   // 각 페이지별 빌드
@@ -6360,7 +6360,6 @@ document.addEventListener('keydown',function(e){
 
 /* ── 사이드바 대시보드 버튼 ── */
 function showDashboard(){
-  document.body.classList.remove('on-fandom');{const f=document.getElementById('subpage-fandom');if(f)f.style.display='none';}
   {const cs=document.getElementById('crowdSec');if(cs&&window.Crowd&&Crowd.active())cs.style.display='block';}
   // 사이드바 active
   document.querySelectorAll('.sidebar-item').forEach(b=>b.classList.remove('active'));
