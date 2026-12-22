@@ -5356,7 +5356,7 @@ async function run(){
    DOWNLOAD
 ═══════════════════════════════════════════ */
 function dlCSV(){const rows=allData.map(c=>`"${c.text.replace(/^(?=\s*[=+\-@])/,"'").replace(/"/g,'""').replace(/\n/g,' ')}",${c.likes},${c.sentiment}`);dl('opinion_comments.csv','Comment,Likes,Sentiment\n'+rows.join('\n'),'text/csv;charset=utf-8;')}
-function dlJSON(){dl('opinion_comments.json',JSON.stringify(allData,null,2),'application/json')}
+function dlJSON(){dl('opinion_comments.json',JSON.stringify(allData.map(({replies,...c})=>c),null,2),'application/json')}
 function dl(name,content,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\uFEFF'+content],{type}));a.download=name;a.click()}
 
 /* ═══════════════════════════════════════════
