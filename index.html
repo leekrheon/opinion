@@ -1865,6 +1865,7 @@ button,input,select{letter-spacing:-.01em}
 .sidebar-item.active{background:rgba(255,255,255,.1) !important;color:var(--t1) !important;font-weight:600 !important}
 .sidebar-item.active svg{color:var(--t1) !important}
 .sidebar-item .sidebar-badge{background:rgba(255,255,255,.08) !important;color:var(--t2) !important;font-weight:600 !important;font-size:10px !important}
+.sidebar-item .sidebar-badge.sb-beta{margin-left:auto;padding:2px 6px;border-radius:0 !important;font-family:'Pretendard',sans-serif;font-size:10.5px !important;font-weight:400 !important;line-height:1.4;letter-spacing:0}
 .sidebar-footer{border-top:1px solid var(--line) !important}
 .sidebar-guest-badge{background:transparent !important;border:1px solid var(--line2) !important;border-radius:9px !important;font-weight:500 !important;color:var(--t2) !important}
 
@@ -2521,7 +2522,7 @@ button{white-space:nowrap}
 </style>
 <script src="crowd.js?v=20261222j" defer></script>
 <script defer src="login-bg.js?v=20261222b"></script>
-<script defer src="fandom.js?v=20261223a"></script>
+<script defer src="fandom.js?v=20261223b"></script>
 </head>
 <body>
 
@@ -2924,7 +2925,7 @@ button{white-space:nowrap}
       </button>
       <button class="sidebar-item locked" id="sidenav-fandom" onclick="openSubPage('fandom')">
         <svg class="nav-ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="8" r="4"/><circle cx="10" cy="8" r="4"/></svg>
-        팬덤
+        팬덤<span class="sidebar-badge sb-beta">베타</span>
       </button>
       <button class="sidebar-item locked" id="sidenav-export" onclick="openSubPage('export')">
         <svg class="nav-ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v7.5M5 7l3 3 3-3"/><path d="M2.5 11v1.5a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V11"/></svg>

@@ -38,8 +38,13 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .fd-big{font-size:52px;font-weight:700;letter-spacing:-1.5px;line-height:1.1}
 .fd-big small{font-size:20px;font-weight:600;letter-spacing:0;margin-left:3px}
 .fd-lead{font-size:17px !important;line-height:1.6 !important;color:var(--t1) !important;font-weight:500;margin-top:8px}
-.fd-venn{display:block;width:100%;max-width:336px;height:auto;margin:22px auto 4px;font-family:inherit}.fd-venn .c{fill:var(--fill);stroke:rgba(255,255,255,.28);stroke-width:1.5}.fd-venn .k{fill:#f1f1f2}.fd-venn text{text-anchor:middle;fill:var(--t1)}.fd-venn .t{font-size:15px;font-weight:600}.fd-venn .s{font-size:13px;fill:rgba(255,255,255,.65)}.fd-venn .n{font-size:19px;font-weight:700}.fd-venn .d{fill:#121314}
-.fd-big .ab{margin:0 8px 0 0}.fd-sub{font-size:13px;font-weight:500;color:var(--t2);margin-top:28px}.fd-cnts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:24px}.fd-cnts .fd-sub{margin:0 0 8px}.fd-cnts .fd-note{margin-top:8px}.fd-big.est{color:var(--t2)}
+.fd-core{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));gap:32px 40px;align-items:center}.fd-fig{margin:0;min-width:0;text-align:center}.fd-fig figcaption{color:var(--t2);line-height:1.6;word-break:keep-all}
+.fd-venn{display:block;width:100%;max-width:336px;height:auto;margin:0 auto 14px;font-family:inherit;overflow:visible}.fd-venn .c{fill:rgba(255,255,255,.05);stroke:rgba(255,255,255,.22);stroke-width:1.2}.fd-venn .k{fill:url(#fdSilver)}.fd-venn .glow{fill:#fff;filter:blur(11px);opacity:.3}.fd-venn .shine{fill:url(#fdShine);transform:translateX(-90px)}.fd-venn text{text-anchor:middle;fill:var(--t1)}.fd-venn .t{font-size:14px;font-weight:600}.fd-venn .s{font-size:13px;fill:rgba(255,255,255,.65)}.fd-venn .n{font-size:19px;font-weight:700}.fd-venn text.d{fill:#121314}
+.fd-venn.wait .l,.fd-venn.wait .r,.fd-venn.wait .m{opacity:0}
+.fd-venn.in .l{animation:fdL .9s cubic-bezier(.22,1,.36,1) both}.fd-venn.in .r{animation:fdR .9s cubic-bezier(.22,1,.36,1) both}.fd-venn.in .m{animation:fdM .6s ease-out .6s both}
+.fd-venn.in .glow{animation:fdGlow 2.8s ease-in-out 1.2s infinite}.fd-venn.in .shine{animation:fdShine 3.6s ease-in-out 1.2s infinite}
+@keyframes fdL{from{opacity:0;transform:translateX(-46px)}}@keyframes fdR{from{opacity:0;transform:translateX(46px)}}@keyframes fdM{from{opacity:0}}@keyframes fdGlow{50%{opacity:.75}}@keyframes fdShine{0%{transform:translateX(-90px)}55%,100%{transform:translateX(190px)}}
+.fd-big .ab{margin:0 8px 0 0}.fd-sub{font-size:13px;font-weight:500;color:var(--t2);margin-top:28px}.fd-cnts{display:grid;gap:24px}.fd-cnts>div+div{border-top:1px solid rgba(255,255,255,.08);padding-top:24px}.fd-cnts .fd-sub{margin:0 0 8px}.fd-cnts .fd-note{margin-top:8px}.fd-big.est{color:var(--t2)}
 .fd-key{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--t2);line-height:1.5}
 .fd-key b{display:block;color:var(--t1);font-size:15px;font-weight:600}.fd-key span:nth-child(2){text-align:center}.fd-key span:last-child{text-align:right}
 .fd-chg{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:8px}
@@ -51,10 +56,8 @@ document.head.insertAdjacentHTML('beforeend',`<style>
 .fd-bar{display:flex;height:12px;border-radius:6px;overflow:hidden;gap:1px;background:var(--fill)}
 .fd-leg{display:flex;gap:16px;font-size:12px;color:var(--t2);margin-top:16px}.fd-leg i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px}
 .fd-tabs{display:flex;gap:6px;margin-bottom:16px;flex-wrap:wrap}.fd-tabs .cnt-btn{height:38px;padding:0 14px;border-radius:10px}
-.fd-pair{padding:18px;border-radius:14px;background:var(--fill)}.fd-pair+.fd-pair{margin-top:10px}
-.fd-mv{display:flex;align-items:center;gap:8px;margin-bottom:14px;color:var(--t2)}.fd-mv b{padding:5px 11px;border-radius:99px;font-size:13px;font-weight:600;line-height:1.2}
-.fd-ba{display:grid;grid-template-columns:1fr 1fr;gap:12px}.fd-ba>div{min-width:0;padding:12px 14px;border-radius:10px;border-left:3px solid;font-size:14px;line-height:1.6;overflow-wrap:anywhere;background:rgba(255,255,255,.03);color:var(--t2)}
-.fd-ba>div+div{background:rgba(255,255,255,.08);color:var(--t1)}.fd-ba small{display:block;font-size:12px;color:var(--t2);margin-bottom:4px}
+.fd-pair{display:grid;grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr);align-items:stretch;gap:10px}.fd-pair+.fd-pair{margin-top:12px}.fd-pair>svg{align-self:center;justify-self:center;color:var(--t2)}
+.fd-cmt{min-width:0;padding:16px 18px;border-radius:14px;background:var(--fill);color:var(--t1);font-size:14px;line-height:1.6;overflow-wrap:anywhere}.fd-cmt>span{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px;font-size:12.5px;color:var(--t2)}.fd-cmt b{padding:4px 10px;border-radius:99px;font-size:12.5px;font-weight:600;line-height:1.3}
 .fd-wds{display:grid;grid-template-columns:1fr 1fr;gap:28px}.fd-wds h4{font-size:13px;font-weight:500;color:var(--t2);margin-bottom:10px}
 .fd-wd{display:grid;grid-template-columns:92px 1fr 74px;gap:12px;align-items:center;font-size:14px;height:36px}.fd-wd>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .fd-wd i{display:block;height:6px;border-radius:0 3px 3px 0;background:#62656d}.fd-wd i+i{margin-top:2px}.fd-wd i.k{background:#f1f1f2}
@@ -72,10 +75,10 @@ document.head.insertAdjacentHTML('beforeend',`<style>
  .fd-go{width:100%}.fd-cnt span{width:100%}.fd-vid img{width:96px}.fd-big{font-size:42px}.fd-lead{font-size:15.5px !important}
  .fd-chg{gap:10px}.fd-chg b{font-size:24px}
  .fd-tb .w{width:44%}.fd-type th:nth-child(3),.fd-type td:nth-child(3),.fd-heat .gn{display:none}.fd-heat{min-width:0}.fd-heat thead th{white-space:normal;padding:0 4px 10px;vertical-align:bottom}.fd-heat .dl{width:84px}.fd-tb th:first-child{padding-right:10px}
- .fd-pair{padding:14px}.fd-ba{grid-template-columns:1fr;gap:8px}
+ .fd-pair{grid-template-columns:minmax(0,1fr);gap:6px}.fd-pair+.fd-pair{margin-top:22px}.fd-pair>svg{transform:rotate(90deg)}.fd-cmt{padding:14px 16px}
  .fd-flow text{font-size:20px}.fd-flow .s{font-size:18px}
 }
-@media(prefers-reduced-motion:reduce){.fd-prog i,.fd-flow path{transition:none}}
+@media(prefers-reduced-motion:reduce){.fd-prog i,.fd-flow path{transition:none}.fd-venn *{animation:none !important}}
 </style>`);
 
 page.innerHTML=`<div class="fd">
@@ -159,11 +162,11 @@ async function start(){
 }
 
 function flow(rows){
-  const W=640,H=300,GX=112,BW=6,gap=14,n=rows.length,K=['P','U','N'],h=H-gap*2,c={},ya={},yb={};
+  const W=640,H=300,GX=112,BW=4,gap=14,n=rows.length,K=['P','U','N'],h=H-gap*2,c={},ya={},yb={};
   K.forEach(a=>K.forEach(b=>c[a+b]=rows.filter(r=>r.x===a&&r.y===b).length));
   const ta=a=>K.reduce((s,b)=>s+c[a+b],0),tb=b=>K.reduce((s,a)=>s+c[a+b],0);
-  let y=0,o='';K.forEach(a=>{ya[a]=y;const z=ta(a)/n*h;if(z)o+=`<rect x="${GX}" y="${y}" width="${BW}" height="${z}" rx="3" fill="${COL[a]}"/><text x="${GX-14}" y="${y+z/2+1}" text-anchor="end">${L[a]} <tspan class="s">${num(ta(a))}명</tspan></text>`;y+=z+gap;});
-  y=0;K.forEach(b=>{yb[b]=y;const z=tb(b)/n*h;if(z)o+=`<rect x="${W-GX-BW}" y="${y}" width="${BW}" height="${z}" rx="3" fill="${COL[b]}"/><text x="${W-GX+14}" y="${y+z/2+1}">${L[b]} <tspan class="s">${num(tb(b))}명</tspan></text>`;y+=z+gap;});
+  let y=0,o='';K.forEach(a=>{ya[a]=y;const z=ta(a)/n*h;if(z)o+=`<rect x="${GX}" y="${y}" width="${BW}" height="${z}" fill="${COL[a]}"/><text x="${GX-14}" y="${y+z/2+1}" text-anchor="end">${L[a]} <tspan class="s">${num(ta(a))}명</tspan></text>`;y+=z+gap;});
+  y=0;K.forEach(b=>{yb[b]=y;const z=tb(b)/n*h;if(z)o+=`<rect x="${W-GX-BW}" y="${y}" width="${BW}" height="${z}" fill="${COL[b]}"/><text x="${W-GX+14}" y="${y+z/2+1}">${L[b]} <tspan class="s">${num(tb(b))}명</tspan></text>`;y+=z+gap;});
   const pa={...ya},pb={...yb},x0=GX+BW,x1=W-GX-BW,m=(x0+x1)/2;let q='';
   K.forEach(a=>K.forEach(b=>{const v=c[a+b];if(!v)return;const z=v/n*h,s=pa[a],e=pb[b];pa[a]+=z;pb[b]+=z;
     q+=`<path d="M${x0} ${s}C${m} ${s} ${m} ${e} ${x1} ${e}V${e+z}C${m} ${e+z} ${m} ${s+z} ${x0} ${s+z}Z" fill="${COL[b]}" fill-opacity="${a===b?.22:.55}"${tip(`${L[a]} → ${L[b]}`,`${num(v)}명 (${pct(v,n)}%)`)}></path>`;}));
@@ -193,6 +196,8 @@ function forecast(A,B,n){
   const f=x=>{x=Math.max(n,Math.min(cap,x));const d=x<100?1:10**(Math.floor(Math.log10(x))-1);return Math.round(x/d)*d;};
   return {v:f(n*Math.sqrt(ka*kb)),lo:f((n-q)*Math.min(ka,kb)),hi:f((n+q)*Math.max(ka,kb))};
 }
+/* 두 원(중심 222·338, 반지름 100)이 겹치는 부분 */
+const LENS='M280 60.5A100 100 0 0 1 280 223.5A100 100 0 0 1 280 60.5Z';
 function render(R){
   const {A,B,rows,fA,fB,dA,dB}=R,n=rows.length,out=$('#fdOut'),uA=A.m.size,uB=B.m.size;
   const vid=(v,t)=>`<div class="fd-vid"><img src="https://img.youtube.com/vi/${v.vid}/mqdefault.jpg" alt=""><div><b>${esc(v.info.title)}</b><small>${t} · ${day(v.info.publishedAt)}<br>${v.c.all?`댓글 ${num(v.c.list.length)}개 모두 수집`:`${v.c.dash?'대시보드':'최신'} 댓글 ${num(v.c.list.length)}개 ${v.c.dash?'사용':'수집'}${v.info.commentCount?` (답글 포함 전체 ${num(v.info.commentCount)}개)`:''}`}</small></div></div>`;
@@ -206,16 +211,14 @@ function render(R){
   const lead=`두 영상에 공통으로 댓글을 단 핵심 팬은 <b>${num(n)}명</b>${fc?`이고, 전체 댓글을 기준으로 보면 <b>약 ${num(fc.v)}명</b>으로 예상돼요.`:'이에요.'}`;
   h=`<section class="card fd-card" id="fdAiBox"><h3 class="sec-zone-title"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 2l1.5 4.5L14 8l-4.5 1.5L8 14l-1.5-4.5L2 8l4.5-1.5z"/></svg>AI 요약</h3><p class="fd-ai fd-ai1">${lead}</p><p class="fd-ai" id="fdAi" role="status">AI가 요약하는 중…</p></section>`+h;
   h+=`<section class="card fd-card"><h3 class="sec-zone-title"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="8" r="4"/><circle cx="10" cy="8" r="4"/></svg>핵심 팬</h3>
-   <div class="fd-cnts"><div><h4 class="fd-sub">댓글이 겹친 핵심 팬</h4><div class="fd-big">${num(n)}<small>명</small></div><p class="fd-note">${partial?'모은 댓글에서':'두 영상의 모든 댓글에서'} 실제로 확인한 인원이에요.</p></div>
+   <div class="fd-core"><div class="fd-cnts"><div><h4 class="fd-sub">댓글이 겹친 핵심 팬</h4><div class="fd-big">${num(n)}<small>명</small></div><p class="fd-note">${partial?'모은 댓글에서':'두 영상의 모든 댓글에서'} 실제로 확인한 인원이에요.</p></div>
    ${fc?`<div><h4 class="fd-sub">전체 핵심 팬</h4><div class="fd-big est"><small class="ab">약</small>${num(fc.v)}<small>명</small></div><p class="fd-note">모으지 않은 댓글까지 넓혀 계산한 추정치예요. (${num(fc.lo)}~${num(fc.hi)}명)${few?' 확인된 인원이 적어 참고용으로 봐 주세요.':''}</p></div>`:''}</div>
-   <svg class="fd-venn" viewBox="112 0 336 250" role="img" aria-label="원본 영상에만 댓글을 단 사람 ${num(R.onlyA)}명, 두 영상 모두에 단 핵심 팬 ${num(n)}명, 비교 영상에만 단 사람 ${num(R.onlyB)}명">
-    <defs><clipPath id="fdClip"><circle cx="222" cy="142" r="100"/></clipPath></defs>
-    <circle class="c" cx="222" cy="142" r="100"/><circle class="c" cx="338" cy="142" r="100"/><circle class="k" cx="338" cy="142" r="100" clip-path="url(#fdClip)"/>
-    <text class="t" x="180" y="24">원본 영상</text><text class="t" x="380" y="24">비교 영상</text>
-    <text class="s" x="178" y="132">여기만</text><text class="n" x="178" y="158">${num(R.onlyA)}명</text>
-    <text class="s d" x="280" y="132">둘 다</text><text class="n d" x="280" y="158">${num(n)}명</text>
-    <text class="s" x="382" y="132">여기만</text><text class="n" x="382" y="158">${num(R.onlyB)}명</text></svg>
-   <p class="fd-note" style="text-align:center">두 영상 모두에 댓글을 단 가운데 사람들이 핵심 팬이에요.${partial?' 모은 댓글 기준이에요.':''}</p></section>`;
+   <figure class="fd-fig"><svg class="fd-venn" viewBox="112 0 336 252" role="img" aria-label="원본 영상에만 댓글을 단 사람 ${num(R.onlyA)}명, 두 영상 모두에 단 핵심 팬 ${num(n)}명, 비교 영상에만 단 사람 ${num(R.onlyB)}명">
+    <defs><clipPath id="fdLens"><path d="${LENS}"/></clipPath><linearGradient id="fdSilver" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="#cfd3db"/><stop offset="1" stop-color="#f4f5f7"/></linearGradient><linearGradient id="fdShine"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient></defs>
+    <g class="l"><circle class="c" cx="222" cy="142" r="100"/><text class="t" x="222" y="24">원본 영상</text><text class="s" x="174" y="132">여기만</text><text class="n" x="174" y="158">${num(R.onlyA)}명</text></g>
+    <g class="r"><circle class="c" cx="338" cy="142" r="100"/><text class="t" x="338" y="24">비교 영상</text><text class="s" x="386" y="132">여기만</text><text class="n" x="386" y="158">${num(R.onlyB)}명</text></g>
+    <g class="m"><path class="glow" d="${LENS}"/><path class="k" d="${LENS}"/><g clip-path="url(#fdLens)"><g transform="skewX(-18)"><rect class="shine" x="250" y="50" width="46" height="190"/></g></g><text class="s d" x="280" y="132">핵심 팬</text><text class="n d" x="280" y="158">${num(n)}명</text></g></svg>
+   <figcaption class="fd-note">두 영상 모두에 댓글을 단 가운데 사람들을 핵심 팬이라고 봤어요.</figcaption></figure></div></section>`;
   h+=`<section class="card fd-card"><h3 class="sec-zone-title"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 5h9M8.5 2.5L11 5 8.5 7.5M14 11H5M7.5 8.5L5 11l2.5 2.5"/></svg>핵심 팬 반응 변화</h3>
    <div class="fd-chg"><div><b style="color:#3fc588">${pct(up,n)}%</b><span>긍정 변화 ${num(up)}명</span></div><div><b>${pct(same,n)}%</b><span>유지 ${num(same)}명</span></div><div><b style="color:#f0686d">${pct(dn,n)}%</b><span>부정 변화 ${num(dn)}명</span></div></div>
    <p class="fd-lead">${verdict}</p>${flow(rows)}<div class="fd-key" style="margin-top:12px"><span>원본 영상</span><span>비교 영상</span></div>
@@ -236,11 +239,11 @@ function render(R){
      ${keys.map(k=>{const p=P(k),bad='DWAMH'.includes(k),rgb=bad?'224,74,80':'31,174,108',d=Math.round(p[3])-Math.round(p[1]);return `<tr><th><b>${EM[k]}</b></th>${p.map((v,i)=>`<td${i%2?'':' class="gn"'}${tip(`${cols[i].join(' ')} · ${EM[k]}`,v==null?'자료 없음':`${num(E[i][k])}명 / ${num(E[i].n)}명`)}><span style="background:rgba(${rgb},${v?(.1+v/mx*.62).toFixed(2):0})">${v==null?'—':Math.round(v)+'%'}</span></td>`).join('')}<td class="dl">${d?`${d>0?'▲':'▼'} ${Math.abs(d)}%p`:'—'}</td></tr>`;}).join('')}</tbody></table></div>
      <p class="fd-note" style="margin-top:16px">각 감정을 드러낸 사람의 비율이에요.</p></section>`;
   }
+  h+=`<section class="card fd-card"><h3 class="sec-zone-title"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3h11v7.5H7L4 13v-2.5H2.5z"/></svg>핵심 팬 댓글 변화</h3><div class="fd-tabs"></div><div id="fdPairs"></div></section>`;
   const bar=(t,d)=>`<div><span><b>${t}</b><em>긍정 ${pct(d.P,d.n)}% · 부정 ${pct(d.N,d.n)}%</em></span><div class="fd-bar">${['P','U','N'].map(k=>`<i style="flex:${d[k]};background:${COL[k]}"></i>`).join('')}</div></div>`;
   h+=`<section class="card fd-card"><h3 class="sec-zone-title"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 4h12M2 8h8M2 12h10"/></svg>긍/부정 감정 비교</h3><div class="fd-cmp">
    ${[['원본 영상',dA,fA],['비교 영상',dB,fB]].map(([t,g,f])=>`<div class="fd-grp"><h4>${t}</h4>${g.n?bar('일반',g):''}${bar('핵심 팬',f)}</div>`).join('')}</div>
    <div class="fd-leg">${['P','U','N'].map(k=>`<span><i style="background:${COL[k]}"></i>${L[k]}</span>`).join('')}</div><p class="fd-note" style="margin-top:12px">일반은 두 영상 중 한 곳에만 댓글을 남긴 사람이에요.</p></section>`;
-  h+=`<section class="card fd-card"><h3 class="sec-zone-title"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 3h11v7.5H7L4 13v-2.5H2.5z"/></svg>핵심 팬 댓글 변화</h3><div class="fd-tabs"></div><div id="fdPairs"></div></section>`;
   /* 관심사 변화: 그 말을 쓴 핵심 팬 수의 차이 */
   const wa=words(rows,'ca'),wb=words(rows,'cb'),W=[...new Set([...wa.keys(),...wb.keys()])].map(w=>({w,a:wa.get(w)||0,b:wb.get(w)||0})).filter(x=>Math.max(x.a,x.b)>1);
   const wu=W.filter(x=>x.b>x.a).sort((x,y)=>(y.b-y.a)-(x.b-x.a)||y.b-x.b).slice(0,7),wd=W.filter(x=>x.a>x.b).sort((x,y)=>(y.a-y.b)-(x.a-x.b)||y.a-x.a).slice(0,7),wm=Math.max(1,...[...wu,...wd].map(x=>Math.max(x.a,x.b)));
@@ -248,14 +251,15 @@ function render(R){
   if(wu.length||wd.length)h+=`<section class="card fd-card"><h3 class="sec-zone-title"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5.5h10M3 10.5h10M6.5 2.5l-1.5 11M11 2.5l-1.5 11"/></svg>핵심 팬 키워드 변화</h3><div class="fd-wds">${wl('늘어난 키워드',wu)}${wl('줄어든 키워드',wd)}</div><div class="fd-leg"><span><i style="background:#62656d"></i>원본 영상</span><span><i style="background:#f1f1f2"></i>비교 영상</span></div></section>`;
   h+=`<p class="fd-note" style="padding:0 4px">핵심 팬은 두 영상에 모두 댓글을 남긴 사람이에요.${partial?' 반응과 감정은 모은 댓글을 기준으로 보여줘요.':''} 작성자 정보는 저장하지 않아요.${R.aiOk?'':' AI에 연결하지 못해 기본 분석으로 판정했어요.'}${notes.length?' '+esc(notes.join(' ')):''}</p>`;
   out.innerHTML=h;
+  /* 겹침 그래프는 화면에 들어올 때 움직이기 시작한다 */
+  const vn=$('.fd-venn');if(window.IntersectionObserver){vn.classList.add('wait');new IntersectionObserver((e,o)=>{if(e.some(x=>x.isIntersecting)){vn.classList.replace('wait','in');o.disconnect();}},{threshold:.35}).observe(vn);}
   /* 전후 댓글 탭 */
   const score=r=>Math.abs(r.d)*3+Math.log10(1+r.a.likes+r.b.likes)+Math.min(1,(r.a.text.length+r.b.text.length)/120);
   const G={up:['긍정 변화',rows.filter(r=>r.d>0)],dn:['부정 변화',rows.filter(r=>r.d<0)],eq:['유지',rows.filter(r=>!r.d)]};
   const cut=t=>{t=t.replace(/\s+/g,' ').trim();return esc(t.length>160?t.slice(0,159)+'…':t);};
   const show=k=>{$('.fd-tabs').innerHTML=Object.entries(G).filter(g=>g[1][1].length).map(([q,[t,v]])=>`<button type="button" class="cnt-btn${q===k?' active':''}" data-k="${q}" aria-pressed="${q===k}">${t} ${num(v.length)}</button>`).join('');
-    const side=(c,s,t)=>`<div style="border-color:${COL[s]}"><small>${t}</small>${cut(c.text)}</div>`;
-    const chip=s=>`<b style="background:${{P:'rgba(31,174,108,.2)',U:'rgba(140,144,152,.22)',N:'rgba(224,74,80,.2)'}[s]};color:${{P:'#5fd39e',U:'#c9cbd0',N:'#ff8f93'}[s]}">${L[s]}</b>`,ar='<svg width="18" height="18" viewBox="0 0 20 20" fill="none" role="img" aria-label="에서"><path d="M4 10h12M11 5l5 5-5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
-    $('#fdPairs').innerHTML=[...G[k][1]].sort((a,b)=>score(b)-score(a)).slice(0,6).map(r=>`<div class="fd-pair"><div class="fd-mv">${r.d?chip(r.x)+ar+chip(r.y):chip(r.x)+'<span>유지</span>'}</div><div class="fd-ba">${side(r.a,r.x,'원본 영상')}${side(r.b,r.y,'비교 영상')}</div></div>`).join('');};
+    const chip=s=>`<b style="background:${{P:'rgba(31,174,108,.2)',U:'rgba(140,144,152,.22)',N:'rgba(224,74,80,.2)'}[s]};color:${{P:'#5fd39e',U:'#c9cbd0',N:'#ff8f93'}[s]}">${L[s]}</b>`,side=(c,s,t)=>`<div class="fd-cmt"><span>${t}${chip(s)}</span>${cut(c.text)}</div>`;
+    $('#fdPairs').innerHTML=[...G[k][1]].sort((a,b)=>score(b)-score(a)).slice(0,6).map(r=>`<div class="fd-pair">${side(r.a,r.x,'원본 영상')}<svg width="22" height="22" viewBox="0 0 20 20" fill="none" aria-hidden="true"><path d="M4 10h12M11 5l5 5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>${side(r.b,r.y,'비교 영상')}</div>`).join('');};
   $('.fd-tabs').onclick=e=>{const b=e.target.closest('[data-k]');if(b)show(b.dataset.k);};
   show(dn>=up&&dn?'dn':up?'up':'eq');
   $('#fdOut').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'start'});
