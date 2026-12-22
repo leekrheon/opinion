@@ -2737,7 +2737,7 @@ button{white-space:nowrap}
         <!-- 게스트: 중간 패널 없이 바로 시작 -->
         <button class="ls-mode-btn yellow" id="lsGuestQuickBtn" style="margin-top:18px;display:flex;align-items:center;justify-content:center;gap:8px" onclick="tryGuestQuick(this)">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-          Guest <span style="opacity:.55;font-weight:500">(Limited)</span>
+          Guest
         </button>
 
         <!-- 나의 API KEY -->
@@ -2844,7 +2844,7 @@ button{white-space:nowrap}
     </div><!-- /.ls-login-card -->
 
     <div style="margin-top:20px;text-align:center">
-      <a href="mailto:support@inmybackyard.kr" style="font-size:12px;color:rgba(255,255,255,.9);text-shadow:0 0 3px #000,0 0 8px #000,0 1px 14px #000;text-decoration:none">support@inmybackyard.kr</a>
+      <a href="mailto:support@inmybackyard.kr" style="font-size:12px;color:rgba(255,255,255,.9);text-decoration:none">support@inmybackyard.kr</a>
     </div>
 
   </div>
@@ -3630,7 +3630,7 @@ async function tryGuestQuick(btn){
   btn.disabled=true;
   btn.innerHTML=`<svg width="16" height="16" viewBox="0 0 16 16" fill="none" style="animation:spinR .7s linear infinite"><path d="M8 2a6 6 0 1 0 6 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg> 연결 중...`;
   _lsCurrentMode='guest';
-  const _guestQuickOriginal=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg> Guest <span style="opacity:.55;font-weight:500">(Limited)</span>`;
+  const _guestQuickOriginal=`<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg> Guest`;
   try{
     /* 서버에서 세션 토큰 발급 (키 자체는 클라이언트에 오지 않음) */
     const res=await fetch('/api/guest-session',{method:'POST'});
