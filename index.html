@@ -2607,7 +2607,7 @@ button{white-space:nowrap}
 
     <div class="ag-box">
       <h2>API 키가 뭐예요?</h2>
-      <p>Opinion이 유튜브나 AI에게 일을 부탁할 때 보여주는 <strong>이용권</strong>이에요. 긴 영어와 숫자로 되어 있고, 내 이용권을 넣으면 내 몫만큼 쓰니까 Opinion의 하루 6회 제한이 없어져요.</p>
+      <p>Opinion이 유튜브나 AI에게 일을 부탁할 때 보여주는 <strong>이용권</strong>이에요. 긴 영어와 숫자로 되어 있고, 내 이용권을 넣으면 내 몫만큼 쓰니까 Opinion의 하루 5회 제한이 없어져요.</p>
       <div class="ag-two">
         <a href="#agYt" onclick="agGo('agYt');return false"><b>1. YouTube 키</b><span>영상의 댓글을 가져와요</span><em>무료 · 하루 사용량 있음</em></a>
         <a href="#agAi" onclick="agGo('agAi');return false"><b>2. AI 키</b><span>댓글의 감정을 읽고 요약해요</span><em>유료 · 쓴 만큼 차감</em></a>
@@ -2937,7 +2937,7 @@ button{white-space:nowrap}
       <!-- 게스트 사용 횟수 -->
       <div id="guestUsageBadge" style="display:none" class="sidebar-guest-badge">
         <svg width="12" height="12" viewBox="0 0 16 16" fill="none"><circle cx="8" cy="8" r="6" stroke="var(--yellow)" stroke-width="1.5"/><path d="M8 5v3.5l2 2" stroke="var(--yellow)" stroke-width="1.4" stroke-linecap="round"/></svg>
-        오늘&nbsp;<strong id="guestUsageCount" style="color:var(--yellow)">0</strong>&nbsp;/ 6회
+        오늘&nbsp;<strong id="guestUsageCount" style="color:var(--yellow)">0</strong>&nbsp;/ 5회
       </div>
       <!-- 이용약관 버튼 -->
       <button class="sidebar-item" onclick="openTermsModal()" style="width:100%;color:var(--g4)" id="termsBtn">
@@ -3396,10 +3396,10 @@ button{white-space:nowrap}
    LOCK — 모드 선택 + 게스트 + KEY 입력
 ═══════════════════════════════════════════ */
 const GUEST_KEY='opinion_guest_daily_v2';
-const GUEST_MAX=6;
+const GUEST_MAX=5;
 
 /* ── 날짜 기반 게스트 사용 횟수 관리 ─────────────────────────
-   하루 6회 제한: 오늘 날짜(YYYY-MM-DD)와 함께 카운트 저장
+   하루 5회 제한: 오늘 날짜(YYYY-MM-DD)와 함께 카운트 저장
    날짜가 바뀌면 카운트 자동 초기화
 ──────────────────────────────────────────────────────────── */
 function _todayStr(){
@@ -3417,7 +3417,7 @@ function _loadGuestRecord(){
 function _saveGuestRecord(rec){
   try{localStorage.setItem(GUEST_KEY,JSON.stringify(rec));}catch(e){}
 }
-function getGuestUses(){return _loadGuestRecord().count;}
+function getGuestUses(){return Math.min(_loadGuestRecord().count,GUEST_MAX);}
 function incGuestUses(){
   const rec=_loadGuestRecord();
   rec.count=Math.min(rec.count+1, GUEST_MAX);
@@ -3448,7 +3448,7 @@ function updateGuestUI(){
     btn.style.cursor='not-allowed';
     btn.style.transform='none';
     if(hint){
-      hint.textContent='오늘 무료 횟수(6회)를 모두 사용했어요. 내일 자정에 초기화돼요.';
+      hint.textContent='오늘 무료 횟수(5회)를 모두 사용했어요. 내일 자정에 초기화돼요.';
       hint.style.color='var(--g4)';
     }
   } else {
@@ -3544,7 +3544,7 @@ function updateGuestUsageBadge(){
         runBtn.style.background='var(--g3)';
         runBtn.style.color='var(--g5)';
         runBtn.style.cursor='not-allowed';
-        runBtn.title='오늘 무료 횟수(6회)를 모두 사용했어요. 내일 자정에 초기화돼요.';
+        runBtn.title='오늘 무료 횟수(5회)를 모두 사용했어요. 내일 자정에 초기화돼요.';
       } else {
         runBtn.style.background='var(--yellow)';
         runBtn.style.color='var(--black)';
@@ -3628,7 +3628,7 @@ async function tryGuestQuick(btn){
   const hint=document.getElementById('lsGuestQuickHint');
   if(r<=0){
     if(hint){
-      hint.textContent='오늘 무료 횟수(6회)를 모두 사용했어요. 내일 자정에 초기화돼요.';
+      hint.textContent='오늘 무료 횟수(5회)를 모두 사용했어요. 내일 자정에 초기화돼요.';
       hint.style.color='var(--g4)';
     }
     btn.disabled=true;
@@ -3664,7 +3664,7 @@ async function tryGuestUnlock(){
   const r=guestRemain();
   const hint=document.getElementById('lsGuestHint');
   if(r<=0){
-    if(hint){hint.textContent='😢 오늘의 무료 횟수(6회)를 모두 사용했습니다. 내일 자정에 초기화되거나 API KEY로 계속해 주세요.';}
+    if(hint){hint.textContent='😢 오늘의 무료 횟수(5회)를 모두 사용했습니다. 내일 자정에 초기화되거나 API KEY로 계속해 주세요.';}
     return;
   }
   const btn=document.querySelector('#lsGuestDirectPanel .ls-mode-btn');
@@ -6013,11 +6013,23 @@ function tsSentFilter(type,btn){
 ═══════════════════════════════════════════ */
 const HISTORY_KEY='opinion_history_v1';
 const HISTORY_MAX=30;
+const HISTORY_DAYS=30; // YouTube API 정책: 받아 온 데이터는 30일 안에 지우거나 새로 받아야 한다
 
 function loadHistoryList(){
   try{return JSON.parse(localStorage.getItem(HISTORY_KEY))||[];}
   catch(e){return [];}
 }
+/* 분석한 지 30일이 지난 기록을 지운다. 분석 시각이 없는 옛 기록은 지금부터 30일을 센다 */
+function pruneHistory(){
+  const list=loadHistoryList(),now=Date.now();if(!Array.isArray(list)||!list.length)return;
+  let changed=false;
+  const keep=list.filter(h=>{if(!h)return !(changed=true);if(!(h.analyzedAt>0)){h.analyzedAt=now;changed=true;}
+    const ok=now-h.analyzedAt<HISTORY_DAYS*864e5;if(!ok)changed=true;return ok;});
+  if(!changed)return;
+  try{keep.length?localStorage.setItem(HISTORY_KEY,JSON.stringify(keep)):localStorage.removeItem(HISTORY_KEY);}catch(e){console.warn('history prune error',e);}
+  if(document.getElementById('historyPanel')||document.querySelector('.hp-clear-btn'))renderHistoryList();
+}
+pruneHistory();setInterval(pruneHistory,36e5); // 열 때 한 번, 켜 둔 동안 한 시간마다
 
 /* ── PDF 보고서: 화면 전용 요소를 숨기고 A4 인쇄용 문서를 만들어 window.print (IMBY Lab 보고서 방식) ── */
 function printReport(){
@@ -6615,7 +6627,7 @@ function showDashboard(){
     <div class="ob-arrow ob-arrow-left"></div>
     <div class="ob-step-badge">5 / 5</div>
     <div class="ob-title">게스트 하루 할당량</div>
-    <div class="ob-desc">게스트 모드는 하루 <strong>6회</strong>까지 무료로 분석할 수 있어요. 남은 횟수는 여기서 확인하세요.<br><br>할당량은 매일 <strong>자정(00:00)</strong>에 자동으로 초기화돼요. 더 많이 사용하려면 <strong>BYOK</strong>에서 내 YouTube 키와 AI 키를 등록하세요.</div>
+    <div class="ob-desc">게스트 모드는 하루 <strong>5회</strong>까지 무료로 분석할 수 있어요. 남은 횟수는 여기서 확인하세요.<br><br>할당량은 매일 <strong>자정(00:00)</strong>에 자동으로 초기화돼요. 더 많이 사용하려면 <strong>BYOK</strong>에서 내 YouTube 키와 AI 키를 등록하세요.</div>
     <div class="ob-actions">
       <button class="ob-done" onclick="closeOnboard()">시작하기 ✓</button>
     </div>
@@ -6778,7 +6790,7 @@ function showDashboard(){
         <div class="terms-h1" style="margin-top:18px">제2조 이용 자격 및 방법</div>
         <ul class="terms-ul">
           <li>만 14세 이상이면 누구나 이용할 수 있습니다. 만 14세 미만은 서비스를 이용할 수 없습니다.</li>
-          <li>게스트 모드는 1일 6회 무료 분석을 제공하며, 자정(00:00 KST)에 자동 초기화됩니다.</li>
+          <li>게스트 모드는 1일 5회 무료 분석을 제공하며, 자정(00:00 KST)에 자동 초기화됩니다.</li>
           <li>자신의 YouTube Data API KEY와 OpenRouter API KEY를 함께 등록하면 서비스 자체의 횟수 제한 없이, 각 KEY의 할당량과 크레딧 한도 내에서 이용할 수 있습니다.</li>
           <li>서비스는 <strong>공개된 YouTube 댓글에 한해서만</strong> 동작하며, 비공개·삭제된 댓글에는 접근하지 않습니다.</li>
         </ul>
@@ -6825,7 +6837,7 @@ function showDashboard(){
         <div class="terms-p">아래 정보는 사용자 <strong>기기의 브라우저(localStorage)</strong>에 저장되며, 서버 DB에는 저장되지 않습니다.</div>
         <ul class="terms-ul">
           <li><strong>게스트 분석 횟수</strong> — 일일 무료 할당량 관리 목적 (자정 초기화)</li>
-          <li><strong>분석 히스토리</strong> — 분석한 영상의 정보, 수집한 댓글(내용·좋아요 수·작성 시각·답글)과 분석 결과. 최근 30건까지 보관하며 댓글 작성자의 이름과 채널 ID는 넣지 않습니다. 히스토리의 <strong>‘기록 전체 삭제’</strong>를 누르거나 브라우저의 사이트 데이터를 지우면 삭제됩니다</li>
+          <li><strong>분석 히스토리</strong> — 분석한 영상의 정보, 수집한 댓글(내용·좋아요 수·작성 시각·답글)과 분석 결과. 최근 30건까지, 분석한 날부터 <strong>최대 30일</strong> 보관하며 기간이 지난 기록은 서비스를 열 때 자동으로 삭제됩니다. 댓글 작성자의 이름과 채널 ID는 넣지 않습니다. 히스토리의 <strong>‘기록 전체 삭제’</strong>를 누르거나 브라우저의 사이트 데이터를 지우면 삭제됩니다</li>
           <li><strong>안내 확인 여부</strong> — BYOK 안내와 처음 이용 안내를 한 번만 보여주기 위한 표시</li>
           <li><strong>로그인 상태</strong> — 새로고침해도 로그인을 유지하기 위한 로그인 방식과 만료 시각. API KEY와 멤버 코드는 저장하지 않습니다 (로그아웃 시 삭제)</li>
         </ul>
@@ -6911,7 +6923,7 @@ function showDashboard(){
         <ul class="terms-ul">
           <li>YouTube API를 통해 수집한 데이터를 독립된 데이터베이스로 구축·저장하지 않습니다.</li>
           <li>댓글 작성자의 공개 채널 ID는 팬덤(베타)에서 같은 사람을 세는 데만 브라우저 메모리에서 잠시 쓰고, 표시하거나 저장하지 않습니다. 프로필 사진은 사용하지 않습니다.</li>
-          <li>수집한 댓글 내용·좋아요 수·작성 시각은 서버에 저장하지 않으며, 사용자 브라우저의 분석 히스토리에만 최근 30건까지 남습니다. 사용자가 언제든 삭제할 수 있습니다.</li>
+          <li>수집한 댓글 내용·좋아요 수·작성 시각은 서버에 저장하지 않으며, 사용자 브라우저의 분석 히스토리에만 최근 30건까지, 최대 30일 동안 남습니다. 사용자가 언제든 삭제할 수 있습니다.</li>
         </ul>
 
         <div class="terms-h2">Google 정책 관련 외부 링크</div>
