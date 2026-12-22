@@ -1,6 +1,6 @@
 /* 로그인 배경 — imby.team(2026-my-narrative)의 은빛 필드를 그대로 가져와 모양만 Opinion으로 바꾼 것.
-   같은 것: 은색 램프(rampA/B), 흐르는 왜곡(warp), 그레인, 등고선째 녹는 장면 전환, 손길·물결 반응
-   새 장면: 0 떠오르는 말풍선(댓글) · 1 엇갈리는 두 여론의 물결(긍정·부정) · 2 일렁이는 군중 */
+   같은 것: 은색 램프(rampA), 흐르는 왜곡(warp), 그레인, 등고선째 녹는 장면 전환, 손길·물결 반응
+   새 장면: 0 떠오르는 말풍선(댓글) · 1 미디어 프레이밍(카메라 틀이 비춘 댓글만 밝고, 틀 밖의 댓글은 어둡다) */
 (function(){
 const FS=`precision highp float;
 uniform vec2 uR;uniform float uU,uT,uG,uI,uF;uniform float uA,uB;
@@ -16,7 +16,6 @@ float st(float a,float b,float x){return smoothstep(a,b,x);}
 float g1(float x){return exp(-x*x);}
 float blob(vec2 p,vec2 c,float a,vec2 s){vec2 q=rot(-a)*(p-c)/s;return exp(-dot(q,q));}
 float rampA(float f){float l=.075;l=mix(l,.33,st(.04,.30,f));l=mix(l,.93,st(.26,.50,f));l=mix(l,.50,st(.50,.70,f));l=mix(l,.99,st(.76,1.04,f));return l;}
-float rampB(float f){float l=.075;l=mix(l,.27,st(.03,.20,f));l=mix(l,.68,st(.18,.30,f));l=mix(l,.46,st(.31,.44,f));l=mix(l,.98,st(.44,.66,f));l=mix(l,.72,st(.74,1.06,f));return l;}
 /* 말풍선 한 겹: 열마다 다른 속도로 떠오른다 */
 float bub(vec2 P,vec2 c,float sd,float t,float sp){
   float k=floor(P.x/c.x);float y=P.y+t*sp*(.7+.6*hi(vec2(k,sd)))+hi(vec2(k,sd+3.))*c.y*3.;
@@ -36,33 +35,36 @@ float bub(vec2 P,vec2 c,float sd,float t,float sp){
 float s0(vec2 P,float t){
   float a=bub(P+vec2(60.,0.),vec2(250.,190.),1.,t,17.),b=bub(P,vec2(370.,290.),2.,t,27.);
   return max(b,a*.55);}
-/* 긍정·부정 두 물결이 엎치락뒤치락 */
-float s1(vec2 P,float t,float Hp){
-  float f=0.;for(int i=0;i<6;i++){float k=float(i),m=mod(k,2.)*2.-1.,n=floor(k*.5);
-    float a=P.x/(190.-n*26.)+n*1.3+t*(.20+.05*n);
-    float y=Hp*.5+m*(Hp*.15*sin(a)+Hp*.05*sin(a*.47+k+t*.1))+(n-1.)*Hp*.24;
-    float dep=.5+.5*cos(a*.9+m+n),sl=m*Hp*.15/(190.-n*26.)*cos(a),e=(P.y-y)/sqrt(1.+sl*sl)/mix(20.,50.,dep);
-    float b=exp(-e*e*(e>0.?.7:2.6))*mix(.42,1.05,dep);f=mix(max(f,b),b+f*.15,st(.35,.75,b)*dep);}
-  return f;}
-/* 군중: 점마다 한 사람, 여론이 물결처럼 번진다 */
-float s2(vec2 P,float t){
-  float c=46.;vec2 u=P/c;u.x+=.5*mod(floor(u.y),2.);vec2 k=floor(u),q=(u-k-.5)*c;
-  float v=st(.22,.84,.5+.5*vn(k*.17+vec2(t*.13,-t*.09))+.10*sin(k.x*.35-k.y*.2+t*.7));
-  float R=mix(2.5,19.,v),r=length(q);
-  float ball=st(R+1.5,R-2.5,r)*(.24+.90*v*exp(-length(q-vec2(-.35,-.45)*R)/(R*1.05)));
-  return ball+.10*v*exp(-max(r-R,0.)/9.);}
-float field(float id,vec2 P,float t,float Hp){return id<.5?s0(P,t):id<1.5?s1(P,t,Hp):s2(P,t);}
+float box(vec2 p,vec2 b,float r){vec2 a=abs(p)-b+r;return length(max(a,0.))+min(max(a.x,a.y),0.)-r;}
+/* 뷰파인더: 비춘 곳의 댓글만 밝게 보인다 */
+float finder(vec2 P,vec2 c,vec2 h,float t,out float m){
+  vec2 q=P-c;float d=box(q,h,16.);m=st(3.,-3.,d);
+  vec2 a=h-abs(q);
+  float near=step(max(a.x,a.y),62.);
+  float line=st(6.5,4.,abs(d))*near+st(1.8,.6,abs(d))*.42*(1.-near);
+  float dotr=st(8.,6.,length(q-vec2(-h.x+30.,-h.y+30.)))*(.55+.45*sin(t*3.));
+  return max(max(line*1.05,dotr),.13*exp(-max(abs(d)-5.,0.)/16.));}
+float s1(vec2 P,vec2 F,float t,float Hp){
+  float X=uR.x/uU*.5,a=t*.21,m1,m2,wide=st(470.,550.,X);
+  vec2 h=vec2(min(X*.62,205.),min(X*.40,136.));
+  vec2 c1=vec2(mix(X*.24*sin(a),-X*.68+X*.07*sin(a),wide),Hp*mix(.155+.02*sin(a*1.7),.5+.25*sin(a*1.3),wide));
+  vec2 c2=vec2(mix(-X*.24*sin(a*.9),X*.68+X*.07*cos(a),wide),Hp*mix(.865+.02*cos(a*1.5),.5-.25*sin(a*1.3+.5),wide));
+  float l=max(finder(F,c1,h,t,m1),finder(F,c2,h,t+1.,m2)),m=max(m1,m2);
+  float b=bub(P,vec2(176.,138.),5.,t,13.);
+  return max(b*mix(.30,1.04,m)+m*.035,l);}
+/* P: 일렁이는 좌표(말풍선) · F: 반듯한 좌표(카메라 틀) */
+float field(float id,vec2 P,vec2 F,float t,float Hp){return id<.5?s0(P,t):s1(P,F,t,Hp);}
 void main(){
   vec2 fc=vec2(gl_FragCoord.x,uR.y-gl_FragCoord.y),P=vec2((fc.x-uR.x*.5)/uU,fc.y/uU);float Hp=uR.y/uU;
   vec2 o=vec2(h1(vec2(uG,1.7)),h1(vec2(uG,9.2)));float n=(texture2D(uN,P*2./256.+o).r-.5)*6.;
   vec2 pp=P-uPt.xy;float near=exp(-dot(pp,pp)/(120.*120.))*uPt.z;vec2 Q=P-uVel*near;
   float rp=0.;for(int i=0;i<3;i++){float a=uRip[i].z;if(uRip[i].w>0.){float L=length(P-uRip[i].xy),z=(L-a*330.)/(16.+a*52.);rp+=exp(-z*z)*uRip[i].w*exp(-a*2.6);}}
-  Q=warp(Q,240.,15.,uT*.12);
+  vec2 F=Q;Q=warp(Q,240.,15.,uT*.12);
   float b=uF,mv=b*(1.-b);
   Q+=mv*70.*vec2(vn(P/150.+vec2(uT*.2,3.)),vn(P/150.+vec2(7.,-uT*.2)));
   float add=rp*.24+n*.0022,l=0.,la=.075,lb=.075,fa=0.,fb=0.;
-  if(b<.999){fa=field(uA,Q,uT,Hp)*(1.-b)*(1.+mv*1.5)*uI;fa+=add+near*.10*(fa*2.+.28);la=mod(uA,2.)<.5?rampA(fa):rampB(fa);}
-  if(b>.001){fb=field(uB,Q,uT,Hp)*b*(1.+mv*1.5);fb+=add+near*.10*(fb*2.+.28);lb=mod(uB,2.)<.5?rampA(fb):rampB(fb);}
+  if(b<.999){fa=field(uA,Q,F,uT,Hp)*(1.-b)*(1.+mv*1.5)*uI;fa+=add+near*.10*(fa*2.+.28);la=rampA(fa);}
+  if(b>.001){fb=field(uB,Q,F,uT,Hp)*b*(1.+mv*1.5);fb+=add+near*.10*(fb*2.+.28);lb=rampA(fb);}
   l=b<=.001?la:b>=.999?lb:mix(la,lb,st(-.07,.07,fb-fa));
   l*=mix(.62,.95,st(.15,.75,length((P-vec2(0.,Hp*.5))/vec2(uR.x/uU*.5,Hp*.5))));
   vec3 c=vec3(l*.985,l*.992,l*1.004);
@@ -105,7 +107,7 @@ const on=sp(40,13),vx=sp(50,10),vy=sp(50,10),pt={x:0,y:0,t:0},rip=[[0,0,9,0],[0,
 lock.addEventListener('pointermove',e=>{const x=(e.clientX-W/2)/u,y=e.clientY/u;if(on.t){const c=v=>Math.max(-60,Math.min(60,v));vx.t=c((x-pt.x)*3);vy.t=c((y-pt.y)*3);}pt.x=x;pt.y=y;pt.t=T;on.t=1;},{passive:true});
 lock.addEventListener('pointerdown',e=>{rip[ri++%3]=[(e.clientX-W/2)/u,e.clientY/u,0,1];},{passive:true});
 
-const N=3,HOLD=9,MORPH=3.2;let T=20,age=0,last=0,raf=0,acc=0,cnt=0;
+const N=2,HOLD=9,MORPH=3.2;let T=20,age=0,last=0,raf=0,acc=0,cnt=0;
 const ease=x=>x*x*(3-2*x);
 function draw(){
   if(!ok)return;const c=HOLD+MORPH,i=Math.floor(age/c),f=Math.max(0,(age%c-HOLD)/MORPH);
