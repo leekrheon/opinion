@@ -2517,9 +2517,11 @@ button{white-space:nowrap}
 @media(max-width:420px){.ag-two{grid-template-columns:1fr}}
 #mobileHistBtn{width:40px !important;height:40px !important;padding:0 !important;display:flex !important;align-items:center;justify-content:center;border:none !important;border-radius:10px;background:transparent !important;color:var(--t1)}
 #mobileHistBtn:active{background:var(--fill-h) !important}
+.th-tag{position:absolute;left:0;top:0;padding:4px 9px;border-radius:8px;background:rgba(18,19,20,.72);color:#fff;font-size:11px;font-weight:600;line-height:1.3;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .4s}
 </style>
-<script src="crowd.js?v=20261222b" defer></script>
+<script src="crowd.js?v=20261222d" defer></script>
 <script defer src="login-bg.js?v=20261222b"></script>
+<script defer src="fandom.js?v=20261222b"></script>
 </head>
 <body>
 
@@ -2924,6 +2926,12 @@ button{white-space:nowrap}
         <svg class="nav-ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M8 2.5v7.5M5 7l3 3 3-3"/><path d="M2.5 11v1.5a1 1 0 0 0 1 1h9a1 1 0 0 0 1-1V11"/></svg>
         내보내기 및 데이터
       </button>
+
+      <div class="sidebar-section-lbl" style="margin-top:10px">영상 비교</div>
+      <button class="sidebar-item" id="sidenav-fandom" onclick="openSubPage('fandom')">
+        <svg class="nav-ic" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="6" cy="8" r="4"/><circle cx="10" cy="8" r="4"/></svg>
+        팬덤<span class="nav-beta">BETA</span>
+      </button>
     </nav>
 
     <div class="sidebar-footer">
@@ -3302,6 +3310,8 @@ button{white-space:nowrap}
     </div>
   </div><!-- inner padding -->
   </div><!-- /subPageWrap -->
+  <!-- 팬덤(베타): 내용은 fandom.js가 그린다 -->
+  <div id="subpage-fandom" class="sub-page" style="display:none"></div>
 
   </div><!-- /page -->
   </div><!-- /app-content -->
@@ -4721,7 +4731,9 @@ function openSubPage(name,btnEl){
   if(el)el.style.display='block';
 
   // subPageWrap은 항상 표시 (사이드바 → 콘텐츠)
-  document.getElementById('subPageWrap').style.display='block';
+  document.body.classList.toggle('on-fandom',name==='fandom');
+  document.getElementById('subPageWrap').style.display=name==='fandom'?'none':'block';
+  if(name==='fandom'){const ob=document.getElementById('usageGuide');if(ob)ob.style.display='none';window.Fandom&&Fandom.open();}
   const adiv=document.getElementById('analysisZoneDivider');if(adiv)adiv.style.display='flex';
   currentSubPage=name;
   // 각 페이지별 빌드
@@ -5046,14 +5058,16 @@ async function fetchVideoInfo(vid){
 }
 
 async function fetchComments(vid,max){
-  const list=[];let token='',empty=0;
-  window._fetchNote='';
+  /* 유튜브는 인기순 댓글을 300개쯤까지만 주고, 그 뒤로는 같은 댓글을 되풀이해 보낸다.
+     댓글 ID로 중복을 빼고, 새 댓글이 더 안 나오면 남은 수는 최신순으로 채운다 */
+  const list=[],seen=new Set();let token='',empty=0,order=_selectedOrder,popular=0;
+  const toLatest=()=>{if(order!=='relevance')return false;order='time';token='';empty=0;popular=list.length;return true;};
+  window._fetchNote='';window._mixNote='';
   while(list.length<max){
-    const left=max-list.length;
     setProg(Math.round(12+(list.length/max)*58),`댓글 수집 중... ${list.length}/${max}개`);
     const d=await _ytFetch('comments',{
-      vid, maxResults:Math.min(100,left),
-      order:_selectedOrder, pageToken:token||undefined
+      vid, maxResults:100,
+      order, pageToken:token||undefined
     },n=>setProg(Math.round(12+(list.length/max)*58),`유튜브 응답 지연 · 다시 시도 중 (${n}/${_YT_WAIT.length}) · ${list.length}/${max}개`));
     if(d.error){
       const msg=ytErrMsg(d.error);
@@ -5064,13 +5078,13 @@ async function fetchComments(vid,max){
     }
     /* 유튜브가 빈 페이지와 다음 페이지 토큰을 함께 주는 경우가 있어, 연속 3번까지는 넘어간다 */
     if(!d.items?.length){
-      if(!d.nextPageToken||++empty>=3)break;
+      if(!d.nextPageToken||++empty>=3){if(toLatest())continue;break;}
       token=d.nextPageToken;continue;
     }
-    empty=0;
     const _before=list.length;
     for(const item of d.items){
-      const sn=item.snippet?.topLevelComment?.snippet;if(!sn)continue;
+      const sn=item.snippet?.topLevelComment?.snippet;if(!sn||seen.has(item.id))continue;
+      seen.add(item.id);
       const replies=(item.replies?.comments||[]).map(rc=>({
         text:rc.snippet.textDisplay||'',
         likes:rc.snippet.likeCount||0,
@@ -5086,8 +5100,11 @@ async function fetchComments(vid,max){
       if(list.length>=max)break;
     }
     try{window.Crowd&&Crowd.feed(list.length,max,list.slice(_before));}catch(e){console.warn('crowd feed',e);} // 연출 오류로 수집이 멈추지 않게
-    token=d.nextPageToken||'';if(!token)break;
+    if(list.length>=max)break;
+    if(list.length===_before){if(order==='relevance'||++empty>=3){if(toLatest())continue;break;}}else empty=0;
+    token=d.nextPageToken||'';if(!token){if(toLatest())continue;break;}
   }
+  if(popular&&list.length>popular)window._mixNote=`인기 댓글 ${popular.toLocaleString()}개 + 최신 댓글 ${(list.length-popular).toLocaleString()}개`; // 유튜브가 주는 인기순 한도
   if(!list.length)throw new Error('댓글을 찾을 수 없습니다. 댓글이 비활성화된 영상일 수 있습니다.');
   return list;
 }
@@ -5128,7 +5145,7 @@ async function aiPing(){
 }
 function normCmt(t){return String(t||'').replace(/\s+/g,' ').trim()}
 const _aiStrength=new Map();
-async function aiSentimentBatch(texts){
+async function aiSentimentBatch(texts,onProg){
   const map=new Map();
   const uniq=[...new Set(texts.map(normCmt))].filter(t=>t.replace(/[\sㅋㅎㅠㅜ.!?~^]/g,'').length>=2);
   if(!uniq.length)return map;
@@ -5145,7 +5162,8 @@ async function aiSentimentBatch(texts){
         if(r.ok){const d=await r.json();(d.labels||[]).forEach((l,i)=>{if(L[l]){map.set(chunk[i],L[l]);if(d.strength)_aiStrength.set(chunk[i],d.strength[i]||0);}});}
       }catch(e){/* 로컬 분석으로 대체 */}
       done++;
-      setProg(74+Math.round(done/chunks.length*14),`AI 감정 분석 중... (${done}/${chunks.length})`);
+      if(onProg)onProg(done,chunks.length);
+      else setProg(74+Math.round(done/chunks.length*14),`AI 감정 분석 중... (${done}/${chunks.length})`);
     }
   }
   await Promise.all(Array.from({length:Math.min(PAR,chunks.length)},worker));
@@ -5264,7 +5282,7 @@ async function run(){
     const aiMap=await aiSentimentBatch(allTexts);
     const sentOf=t=>aiMap.get(normCmt(t))||getSentiment(t);
     const aiCnt=allTexts.filter(t=>aiMap.has(normCmt(t))).length;
-    if(aiCnt>0)setAiBadge('ok',`${aiCnt.toLocaleString()}/${allTexts.length.toLocaleString()}개 AI 판정`);
+    if(aiCnt>0)setAiBadge('ok',`${aiCnt.toLocaleString()}/${allTexts.length.toLocaleString()}개 AI 판정${window._mixNote?` · ${window._mixNote}`:""}`);
     else setAiBadge('fail','AI 분석 실패 · 기본(로컬) 분석 결과 표시 중');
     allData=raw.map(c=>({
       ...c,
@@ -6330,6 +6348,7 @@ document.addEventListener('keydown',function(e){
 
 /* ── 사이드바 대시보드 버튼 ── */
 function showDashboard(){
+  document.body.classList.remove('on-fandom');{const f=document.getElementById('subpage-fandom');if(f)f.style.display='none';}
   {const cs=document.getElementById('crowdSec');if(cs&&window.Crowd&&Crowd.active())cs.style.display='block';}
   // 사이드바 active
   document.querySelectorAll('.sidebar-item').forEach(b=>b.classList.remove('active'));
@@ -6817,6 +6836,7 @@ function showDashboard(){
           <li>댓글 데이터는 <strong>분석 세션 중에만 메모리에 임시 보관</strong>됩니다.</li>
           <li>페이지를 새로고침하거나 탭을 닫으면 즉시 소멸됩니다.</li>
           <li>수집된 댓글 데이터는 서버 DB에 저장되지 않습니다.</li>
+          <li>팬덤(베타)은 두 영상에 모두 댓글을 쓴 사람을 세기 위해 <strong>댓글 작성자의 공개 채널 ID</strong>를 브라우저 메모리에서만 잠시 사용합니다. 화면에 표시하거나 저장하지 않습니다.</li>
           <li>CSV·JSON 내보내기 기능을 직접 실행하지 않는 한, 어떠한 파일도 저장되지 않습니다.</li>
         </ul>
 

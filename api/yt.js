@@ -41,7 +41,7 @@ export default async function handler(req, res) {
 
   try {
     if (action === 'videoInfo') {
-      const url = `${YT_BASE}/videos?part=snippet&id=${encodeURIComponent(vid)}&key=${key}`;
+      const url = `${YT_BASE}/videos?part=snippet,statistics&id=${encodeURIComponent(vid)}&key=${key}`;
       const r = await fetch(url, { signal: AbortSignal.timeout(YT_TIMEOUT) });
       const d = await r.json();
 
@@ -52,7 +52,8 @@ export default async function handler(req, res) {
       if (!d.items?.length) return res.status(200).json({ title: '—', channel: '—' });
 
       const s = d.items[0].snippet;
-      return res.status(200).json({ title: s.title, channel: s.channelTitle, publishedAt: s.publishedAt || '' });
+      return res.status(200).json({ title: s.title, channel: s.channelTitle, publishedAt: s.publishedAt || '',
+        channelId: s.channelId || '', commentCount: parseInt(d.items[0].statistics?.commentCount) || 0 });
     }
 
     if (action === 'comments') {
